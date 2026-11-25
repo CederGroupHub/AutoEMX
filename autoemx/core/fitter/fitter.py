@@ -423,9 +423,11 @@ class XSp_Fitter:
     
         num_els_to_fit = len(elements)
     
-        total_fr = 0
-        last_el_fr_expr = '1'
-    
+        # Free fractions (stick-breaking): each element takes a share (0-1) of the mass fraction left by the elements
+        # before it, so every fraction is >= 0 and the total is <= 1 by construction (= 1 with force_fr_total, where
+        # the last element takes the rest). Fractions start equal.
+        remaining_expr = '1'
+
         for i, el in enumerate(elements):
             par_name = 'f_' + el
             if self.els_w_fr:
@@ -438,25 +440,16 @@ class XSp_Fitter:
                 fr_params.add(par_name, value=val, vary=False)
             else:
                 if self.force_fr_total and i == num_els_to_fit - 1:
-                    fr_params.add('f_' + elements[-1], expr=last_el_fr_expr, min=0, max=1)
+                    fr_params.add(par_name, expr=remaining_expr)
                 else:
-                    w_fr = 1 / num_els_to_fit
-
-                    last_el_fr_expr += '-' + par_name
-                    total_fr += w_fr
-
-                    if i == 0:
-                        fr_params.add(par_name, value=w_fr, min=0, max=1)
-                        sum_par_name_prev = par_name
-                    else:
-                        sum_par_name = 'sum' + ''.join(f'_{elements[j]}' for j in range(i + 1))
-                        fr_params.add(sum_par_name, value=total_fr, min=0, max=1)
-                        fr_params.add(par_name, expr=sum_par_name + '-' + sum_par_name_prev, vary=True, min=0, max=1)
-                        sum_par_name_prev = sum_par_name
+                    share_par_name = 'share_' + el
+                    fr_params.add(share_par_name, value=1 / (num_els_to_fit - i), min=0, max=1)
+                    fr_params.add(par_name, expr=f'{share_par_name}*({remaining_expr})')
+                    remaining_expr += '-' + par_name
     
         return fr_params
-    
-    
+
+
     def _initialise_Background_Model(self):
         """Instantiate and initialize the background model for the current spectrum."""
         bckgrnd_model_and_pars = Background_Model(

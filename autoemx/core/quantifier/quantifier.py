@@ -1330,8 +1330,8 @@ class XSp_Quantifier:
                     fitted_params['f_' + el].expr = None
     
                 if iter_counter == 2:
-                    # Fix sum fraction parameters not linked to the model anymore
-                    sum_params = [p for p in fitted_params if 'sum_' in p]
+                    # Fix the fraction share parameters, not linked to the model anymore
+                    sum_params = [p for p in fitted_params if p.startswith('share_')]
                     for param in sum_params:
                         fitted_params[param].vary = False
     
