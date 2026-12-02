@@ -53,6 +53,10 @@ microscope_ID = defaults.microscope_ID
 measurement_type = defaults.measurement_type
 measurement_mode = defaults.measurement_mode
 
+# Standards to quantify with: path of a standards file, e.g. '/path/to/EDS_Stds_20keV.json' (any name), whose
+# standards for measurement_mode are used, or a dict of standards. None = standards file in the microscope calibration folder
+standards_dict = None
+
 #%% Extract metadata
 _, spectrum_vals, metadata = load_msa(spectrum_path)
 # print(metadata)
@@ -99,6 +103,7 @@ quantifier = fit_and_quantify_spectrum(
     max_undetectable_w_fr = max_undetectable_w_fr,
     force_single_iteration = force_single_iteration,
     interrupt_fits_bad_spectra = interrupt_fits_bad_spectra,
+    standards_dict = standards_dict,
     print_results = print_results,
     quant_verbose = True,
     fitting_verbose = True

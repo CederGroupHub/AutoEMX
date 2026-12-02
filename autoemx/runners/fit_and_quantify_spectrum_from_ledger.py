@@ -36,6 +36,7 @@ import numpy as np
 import autoemx.utils.helper as utils
 import autoemx.utils.constants as cnst
 import autoemx.config.defaults as dflt
+import autoemx.calibrations as calibs
 from .fit_and_quantify_spectrum import fit_and_quantify_spectrum
 from autoemx.config.ledger_io import ledger_runtime_configs, load_sample_ledger
 
@@ -62,17 +63,17 @@ def fit_and_quantify_spectrum_from_ledger(
     spectrum_lims: Optional[tuple] = None,
     energy_range_keV: Optional[tuple] = None,
     results_path: Optional[str] = None,
-    use_instrument_background: bool = dflt.use_instrument_background,
+    use_instrument_background: Optional[bool] = None,
     quantify: bool = True,
     plot_signal: bool = True,
     zoom_plot: bool = False,
     line_to_plot: str = '',
-    fit_tol: float = dflt.fit_tolerance,
-    is_particle: bool = True,
+    fit_tol: Optional[float] = None,
+    is_particle: Optional[bool] = None,
     max_undetectable_w_fr: float = dflt.max_undetectable_w_fr,
     force_single_iteration: bool = False,
     interrupt_fits_bad_spectra: bool = False,
-    standards_dict: Optional[dict] = None,
+    standards_dict: Optional[Any] = None,
     print_results: bool = True,
     quant_verbose: bool = True,
     fitting_verbose: bool = True,
@@ -96,11 +97,16 @@ def fit_and_quantify_spectrum_from_ledger(
         Value reported in the ledger-backed Spectrum ID sequence (legacy-compatible
         with the historical 'Spectrum #' identifier from Data.csv).
     els_sample : list(str), optional
-        List of elements in the sample. If the first entry is "" or None, the rest of the list is appended to the 
-        list loaded from the ledger; otherwise, the provided list replaces it.
+        List of elements in the sample. Default: the sample elements of the active quantification in the ledger
+        (else of its sample configuration). If the first entry is "" or None, the rest of the list is appended to
+        them; otherwise, the provided list replaces them.
+    els_w_frs : dict, optional
+        Mass fractions of the elements of a standard (used if is_standard). Default: those of the active
+        quantification in the ledger, else of its sample configuration.
     els_substrate : list(str), optional
-        List of substrate elements. If the first entry is "" or None, the rest of the list is appended to the 
-        list loaded from the ledger; otherwise, the provided list replaces it.
+        List of substrate elements. Default: the substrate elements of the active quantification in the ledger
+        (else of its substrate configuration). If the first entry is "" or None, the rest of the list is appended
+        to them; otherwise, the provided list replaces them.
     is_standard : bool
         Defines whether measurement is from an experimental standard (i.e., sample of known composition)
     spectrum_lims : tuple(int, int), optional
@@ -113,7 +119,8 @@ def fit_and_quantify_spectrum_from_ledger(
     results_path : str, optional
         Base directory where results are stored. Default: autoemx/Results
     use_instrument_background : bool, optional
-        Whether to use instrument background if present. Default: False
+        Whether to use instrument background if present. Default: the setting of the active quantification in
+        the ledger, else ``defaults.use_instrument_background``.
     quantify : bool, optional
         If True (default), fit and quantify the spectrum. If False, only fit it (e.g. to measure the P/B ratios of a standard).
     plot_signal : bool, optional
@@ -125,9 +132,11 @@ def fit_and_quantify_spectrum_from_ledger(
     peaks_to_annotate : str, optional
         Which peaks to annotate in `plot_quantified_spectrum` ('all', 'main', 'most).
     fit_tol : float, optional
-        scipy fit tolerance. Defines conditions of fit convergence
+        scipy fit tolerance. Defines conditions of fit convergence. Default: the fit tolerance of the active
+        quantification in the ledger, else ``defaults.fit_tolerance``.
     is_particle : bool, optional
-        If True, treats sample as particle (powder). Uses particle geometry fitting parameters
+        If True, treats sample as particle (powder). Uses particle geometry fitting parameters. Default: the
+        setting of the active quantification in the ledger, else whether the sample surface is rough.
     max_undetectable_w_fr : float, optional
         Maximum allowed weight fraction for undetectable elements (default: 0). Total mass fraction of fitted
         elements is forced to be between [1-max_undetectable_w_fr, 1]
@@ -135,6 +144,13 @@ def fit_and_quantify_spectrum_from_ledger(
         If True, quantification will be run for a single iteration only (default: False).
     interrupt_fits_bad_spectra : bool, optional
         If True, interrupt fitting if spectrum is detected to lead to poor quantification (default: False).
+    standards_dict : dict or str or pathlib.Path, optional
+        Standards to quantify with: either the reference P/B values for the spectrum's measurement mode (dict
+        mapping 'El_line' to a list of standard entries), or the path of a standards file (any name, e.g.
+        'EDS_Stds_20keV.json'), whose standards for that mode are used. Default: the standards of the active
+        quantification in the ledger: its chosen standards file (required, a missing file raises
+        FileNotFoundError), else the project folder file if it uses project-specific standards, else the standards
+        file in the microscope calibration folder.
     print_results : bool, optional
         If True, prints all fitted parameters and their values (default: True).
     quant_verbose : bool, optional
@@ -188,6 +204,16 @@ def fit_and_quantify_spectrum_from_ledger(
     measurement_cfg      = ledger_cfgs.measurement_cfg
     sample_substrate_cfg = ledger_cfgs.sample_substrate_cfg
     quant_cfg            = ledger_cfgs.quant_cfg
+    active_quant_config  = ledger_cfgs.active_quant_config
+
+    # Settings left unspecified: those of the active quantification (else the sample config / defaults)
+    if fit_tol is None:
+        fit_tol = float(quant_cfg.fit_tolerance)
+    if use_instrument_background is None:
+        use_instrument_background = bool(quant_cfg.use_instrument_background)
+    if is_particle is None:
+        stored_is_particle = active_quant_config.options.get("is_particle") if active_quant_config else None
+        is_particle = bool(stored_is_particle if stored_is_particle is not None else sample_cfg.is_surface_rough)
 
     
     # Resolve requested spectrum directly from ledger entries.
@@ -259,16 +285,20 @@ def fit_and_quantify_spectrum_from_ledger(
         return
     
     # Sample elements
+    if active_quant_config is not None and active_quant_config.sample_elements:
+        el_to_quantify = list(active_quant_config.sample_elements)
     if els_sample is None:
         els_sample = el_to_quantify
     elif (els_sample[0] == "" or els_sample[0] is None):
         els_sample = el_to_quantify + els_sample[1:]
             
     # Substrate elements
+    ledger_els_substrate = (list(active_quant_config.substrate_elements) if active_quant_config is not None
+                            else list(sample_substrate_cfg.elements))
     if els_substrate is None:
-        els_substrate = sample_substrate_cfg.elements
+        els_substrate = ledger_els_substrate
     elif (els_substrate[0] == "" or els_substrate[0] is None):
-        els_substrate = sample_substrate_cfg.elements + els_substrate[1:]
+        els_substrate = ledger_els_substrate + els_substrate[1:]
         
     # Spectral limits: explicit channels, else explicit energy range, else the range stored in the ledger
     if spectrum_lims is None and energy_range_keV is None:
@@ -293,14 +323,29 @@ def fit_and_quantify_spectrum_from_ledger(
     if els_substrate is None:
         els_substrate = []
 
-    # Weight fractions of a standard, stored in the sample config
+    # Weight fractions of a standard, stored in the active quantification or the sample config
     if els_w_frs is None and is_standard:
-        els_w_frs = sample_cfg.w_frs
+        els_w_frs = (active_quant_config.els_w_fr if active_quant_config is not None else None) or sample_cfg.w_frs
         if els_w_frs is None:
             raise ValueError(
                 f"No 'w_frs' (element weight fractions) found for standard '{sample_ID}' in the ledger "
                 f"(sample_cfg). Pass 'els_w_frs' directly, or add 'w_frs' to the ledger."
             )
+
+    # Standards of the active quantification: its chosen file (required), else the project folder file
+    if standards_dict is None and quantify:
+        if quant_cfg.project_std_dict_path:
+            standards_dict = quant_cfg.project_std_dict_path
+            if not os.path.isfile(standards_dict):
+                raise FileNotFoundError(
+                    f"The standards file of the active quantification of '{sample_ID}' was not found: "
+                    f"{standards_dict}. Pass 'standards_dict' (the file's new path, or a dict) to quantify anyway."
+                )
+        elif quant_cfg.use_project_specific_std_dict:
+            standards_file, _ = calibs.load_standards_model(
+                measurement_cfg.type, beam_energy, std_f_dir=os.path.dirname(sample_dir)
+            )  # falls back to the calibration folder file, with a warning
+            standards_dict = standards_file.to_standards_dict().get(measurement_cfg.mode, {})
 
     quantifier = fit_and_quantify_spectrum(
         spectrum_vals = spectrum,

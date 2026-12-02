@@ -10,6 +10,7 @@ Created on Tue Jul 29 13:18:16 2025
 @author: Andrea
 """
 
+import os
 import time
 import logging
 import warnings
@@ -20,6 +21,7 @@ from autoemx.core.quantifier import XSp_Quantifier
 from autoemx.core.quantifier.peak_overlaps import warn_peak_overlaps
 import autoemx.utils.constants as cnst
 import autoemx.config.defaults as dflt
+import autoemx.calibrations as calibs
 from autoemx.utils import (
     print_double_separator,
 )
@@ -32,7 +34,25 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
 )
 
-__all__ = ["fit_and_quantify_spectrum"]
+__all__ = ["fit_and_quantify_spectrum", "load_mode_standards"]
+
+
+def load_mode_standards(standards_dict_path: str, meas_type: str, beam_energy: float, meas_mode: str) -> dict:
+    """
+    Load the standards of one measurement mode from a standards file.
+
+    Raises FileNotFoundError if the file does not exist (no fallback to the default standards file), and
+    KeyError if the file has no standards for meas_mode.
+    """
+    standards_file, standards_path = calibs.load_standards_model(meas_type, beam_energy, std_file=standards_dict_path)
+    standards_by_mode = standards_file.to_standards_dict()
+    if meas_mode not in standards_by_mode:
+        raise KeyError(
+            f"Measurement mode '{meas_mode}' not found in standards file {standards_path}. "
+            f"Available modes: {list(standards_by_mode)}"
+        )
+    logging.info(f"Quantifying with standards from {standards_path} (mode '{meas_mode}')")
+    return standards_by_mode[meas_mode]
 
 def fit_and_quantify_spectrum(
     spectrum_vals,
@@ -120,8 +140,11 @@ def fit_and_quantify_spectrum(
         If True, quantification will be run for a single iteration only (default: False).
     interrupt_fits_bad_spectra : bool, optional
         If True, interrupt fitting if spectrum is detected to lead to poor quantification (default: False).
-    standards_dict: dict, optional
-        Dictionary of standard values to use for quantification.
+    standards_dict: dict or str or pathlib.Path, optional
+        Standards to quantify with: either the reference P/B values for meas_mode (dict mapping 'El_line' to a
+        list of standard entries), or the path of a standards file (any name, e.g. 'EDS_Stds_20keV.json'), whose
+        standards for meas_mode are used. Default: None, uses the standards file in the microscope calibration
+        folder.
     plot_signal : bool, optional
         Whether to plot the fitted spectrum.
     plot_title : str
@@ -160,6 +183,8 @@ def fit_and_quantify_spectrum(
     if quantify_plot is not None:
         warnings.warn("'quantify_plot' is deprecated, use 'quantify' instead.", FutureWarning, stacklevel=2)
         quantify = quantify_plot
+    if isinstance(standards_dict, (str, os.PathLike)):  # path of a standards file
+        standards_dict = load_mode_standards(standards_dict, meas_type, beam_energy, meas_mode)
     sample_processing_time_start = time.time()
     
     # Quantification

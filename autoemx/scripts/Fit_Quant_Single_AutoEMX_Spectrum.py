@@ -30,6 +30,8 @@ https://doi.org/10.1038/s41467-026-76633-x
 # =============================================================================
 sample_ID = 'Wulfenite_example'
 
+els_sample = None  # None = elements of the active quantification; ['', 'Fe'] appends 'Fe' to them
+
 spectrum_ID = 1  # Value reported in 'Spectrum #' metadata for the sample ledger
 
 import os
@@ -38,23 +40,26 @@ results_path = os.path.dirname(os.path.abspath(__file__)) # Default: save and lo
 # =============================================================================
 # Options
 # =============================================================================
-is_particle = True
 is_standard = False
 quantify = True
 plot_signal = True
 zoom_plot = False
 line_to_plot = 'O_Ka'
-fit_tol = 1e-4
-
 
 max_undetectable_w_fr = 0
-use_instrument_background = False
 force_single_iteration = False
 interrupt_fits_bad_spectra = False
 
-# Params loaded from configuration file when left unspecified
-energy_range_keV = None  # Fitted energy range (keV), e.g. (0.1, None); None = saved range
-els_substrate = None # ['C', 'O', 'Al']
+# Params of the active quantification in the ledger when left unspecified (None)
+energy_range_keV = None  # Fitted energy range (keV), e.g. (0.1, None)
+els_substrate = None  # e.g. ['C', 'O', 'Al']; ['', 'Si'] appends 'Si' to the saved elements
+fit_tol = None  # e.g. 1e-4
+is_particle = None  # True: powder particles (particle geometry fitting parameters)
+use_instrument_background = None
+
+# Standards: path of a standards file (any name) or a dict of standards. None = those of the active
+# quantification (its chosen standards file, if any), else the file in the microscope calibration folder
+standards_dict = None
 
 
 # =============================================================================
@@ -64,6 +69,7 @@ from autoemx.runners.fit_and_quantify_spectrum_from_ledger import fit_and_quanti
 
 quantifier = fit_and_quantify_spectrum_from_ledger(
     sample_ID=sample_ID,
+    els_sample=els_sample,
     spectrum_ID=spectrum_ID,
     is_standard = is_standard,
     energy_range_keV = energy_range_keV,
@@ -78,6 +84,7 @@ quantifier = fit_and_quantify_spectrum_from_ledger(
     max_undetectable_w_fr=max_undetectable_w_fr,
     force_single_iteration=force_single_iteration,
     interrupt_fits_bad_spectra=interrupt_fits_bad_spectra,
+    standards_dict=standards_dict,
     results_path = results_path
 )
 
