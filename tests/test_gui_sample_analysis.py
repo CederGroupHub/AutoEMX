@@ -85,6 +85,37 @@ def test_kwargs_match_runner_signatures(results_dir: Path):
     assert skwargs["els_sample"] == ["Pb", "Mo", "O"]
 
 
+def test_single_advanced_fitting_parameters(results_dir: Path):
+    import autoemx.calibrations as calibs
+    from autoemx.core.fitter.background import Background_Model
+    from autoemx.core.fitter.peaks import Peaks_Model
+
+    assert be.SINGLE_PEAK_SHAPE_PARAMS == list(Peaks_Model.PEAK_SHAPE_PARAMS)
+    assert be.SINGLE_BACKGROUND_PARAMS == list(Background_Model.BACKGROUND_PARAMS)
+    assert [name for name, _ in be.SINGLE_DETECTOR_MODEL_VALUES] == list(calibs.DETECTOR_MODEL_OVERRIDE_KEYS)
+
+    info = be.load_sample_info(str(results_dir / WULFENITE_MINI_ID))
+    raw = be.single_param_values(info)
+    # Empty: calibrated values and default free parameters
+    skwargs = be.single_fit_kwargs(be.coerce_values(raw, be.SINGLE_SPECS))
+    assert skwargs["detector_model_overrides"] is None
+    assert skwargs["free_area_el_lines"] is skwargs["free_peak_shape_els"] is None
+    assert skwargs["free_peak_shape_params"] is skwargs["free_background_params"] is None
+
+    raw.update({"sadv.free_area_el_lines": "Mo_Kb1, Pb_Lb1", "sadv.free_peak_shape_els": "Mo",
+                "sadv.free_peak_shape_params": ["R_e", "gamma"], "sadv.free_background_params": ["beta"],
+                "sadv.escape_peak_probability": 0.01, "sadv.zero_strobe_peak_sigma": 0.2})
+    skwargs = be.single_fit_kwargs(be.coerce_values(raw, be.SINGLE_SPECS))
+    assert skwargs["free_area_el_lines"] == ["Mo_Kb1", "Pb_Lb1"] and skwargs["free_peak_shape_els"] == ["Mo"]
+    assert skwargs["free_peak_shape_params"] == ["gamma", "R_e"] and skwargs["free_background_params"] == ["beta"]
+    assert skwargs["detector_model_overrides"] == {"escape_peak_probability": 0.01, "zero_strobe_peak_sigma": 0.2}
+
+    raw.update({"sadv.escape_peak_probability": -0.1, "sadv.zero_strobe_peak_sigma": 2})
+    with pytest.raises(ValueError) as exc:
+        be.coerce_values(raw, be.SINGLE_SPECS)
+    assert "escape_peak_probability" in str(exc.value) and "zero strobe peak sigma" in str(exc.value)
+
+
 def test_coerce_values_reports_all_errors(results_dir: Path):
     info = be.load_sample_info(str(results_dir / WULFENITE_MINI_ID))
     raw = be.sample_param_values(info)

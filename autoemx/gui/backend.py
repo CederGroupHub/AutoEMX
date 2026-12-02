@@ -785,6 +785,20 @@ QUANT_SECTIONS: List[Tuple[str, str]] = [
 SINGLE_SECTIONS: List[Tuple[str, str]] = [
     ("single", "Elements"),
     ("sfit", "Fit and quantification"),
+    ("sadv", "Advanced fitting parameters"),
+]
+
+# Advanced fitting parameters of the single-spectrum form. Choices match Peaks_Model.PEAK_SHAPE_PARAMS and
+# Background_Model.BACKGROUND_PARAMS; detector model values match calibrations.DETECTOR_MODEL_OVERRIDE_KEYS.
+SINGLE_PEAK_SHAPE_PARAMS = ["gamma", "f_tail", "R_e", "F_loss"]
+SINGLE_BACKGROUND_PARAMS = ["P", "F", "beta"]
+SINGLE_DETECTOR_MODEL_VALUES: List[Tuple[str, str]] = [
+    ("escape_peak_probability", "max escape peak probability"),
+    ("pileup_peak_probability", "max pile-up peak probability"),
+    ("weight_Ll_ref_Ka1", "max Ll / Ka1 area ratio"),
+    ("gen_background_time_scaling_factor", "background scaling factor K"),
+    ("strobe_peak_int_factor", "zero strobe peak intensity factor"),
+    ("zero_strobe_peak_sigma", "zero strobe peak sigma"),
 ]
 
 # Acquisition form (batch_acquire_and_analyze)
@@ -853,7 +867,16 @@ _HELP: Dict[str, str] = {
     "sfit.max_undetectable_w_fr": "Maximum mass fraction of undetectable elements (e.g. Li); the total of fitted elements is constrained to [1 - value, 1].",
     "sfit.force_single_iteration": "Run a single quantification iteration.",
     "sfit.interrupt_fits_bad_spectra": "Stop the fit as soon as the spectrum is found to give a poor quantification.",
-    "sfit.free_area_el_lines": "Lines whose area is fitted freely, comma-separated (e.g. Fe_La, Cu_La).",
+    "sadv.free_area_el_lines": "Lines whose area is fitted freely, comma-separated (e.g. Fe_Kb1, Cu_La1), instead of being tied to their element's reference line by the calibrated peak weights.",
+    "sadv.free_peak_shape_els": "Elements whose peak shape parameters are fitted freely instead of being set by the detector model, comma-separated (e.g. Fe, Cu).",
+    "sadv.free_peak_shape_params": "Peak shape parameters fitted freely for the elements above. None ticked = all.",
+    "sadv.free_background_params": "Parameters of the generated background (modified Duncumb model) fitted freely; the others are set by the detector model. None ticked = default (beta free for flat samples only).",
+    "sadv.escape_peak_probability": "Upper bound of the escape peak area, as a fraction of its parent peak area. Empty = value of the microscope's detector model (calibration files are not changed).",
+    "sadv.pileup_peak_probability": "Upper bound of the pile-up peak area, as a fraction of its parent peak area. Empty = value of the microscope's detector model.",
+    "sadv.weight_Ll_ref_Ka1": "Upper bound of the Ll / Ka1 area ratio for 12 < Z < 20 (×5 for particles). Empty = value of the microscope's detector model.",
+    "sadv.gen_background_time_scaling_factor": "Scaling factor K of the continuum model per second of live time: initial guess of the background intensity. Empty = value of the microscope's detector model.",
+    "sadv.strobe_peak_int_factor": "Zero strobe peak intensity per second of collection time (initial guess). Empty = value of the microscope's detector model.",
+    "sadv.zero_strobe_peak_sigma": "Width (sigma, keV) of the zero strobe peak, fixed during the fit (0.05-1). Empty = value of the microscope's detector model.",
     # Filtering
     "filter.max_analytical_error_percent": "Spectra whose analytical error exceeds this value (w%) are excluded from clustering. Empty disables the check.",
     "filter.quant_flags_accepted": "Quantification flags kept for clustering.",
@@ -1035,7 +1058,15 @@ def build_single_specs() -> List[ParamSpec]:
         ParamSpec("sfit", "max_undetectable_w_fr", "max undetectable mass fraction", "float", 0.0),
         ParamSpec("sfit", "force_single_iteration", "single iteration", "bool", False),
         ParamSpec("sfit", "interrupt_fits_bad_spectra", "interrupt fit of bad spectra", "bool", False),
-        ParamSpec("sfit", "free_area_el_lines", "free-area lines", "text", "", placeholder="e.g. Fe_La"),
+        ParamSpec("sadv", "free_area_el_lines", "free-area lines", "text", "", placeholder="e.g. Fe_Kb1"),
+        ParamSpec("sadv", "free_peak_shape_els", "free peak shape elements", "text", "", placeholder="e.g. Fe"),
+        ParamSpec("sadv", "free_peak_shape_params", "free peak shape parameters", "multi", [],
+                  choices=SINGLE_PEAK_SHAPE_PARAMS),
+        ParamSpec("sadv", "free_background_params", "free background parameters", "multi", [],
+                  choices=SINGLE_BACKGROUND_PARAMS),
+        *[ParamSpec("sadv", name, label, "float_opt", None, placeholder="calibrated",
+                    unit="keV" if name == "zero_strobe_peak_sigma" else "")
+          for name, label in SINGLE_DETECTOR_MODEL_VALUES],
     ])
 
 
@@ -1464,8 +1495,10 @@ def coerce_values(raw: Dict[str, Any], specs: Optional[List[ParamSpec]] = None) 
                 out[key] = _elements_list(value)
             elif spec.key == "single.std_formula":
                 out[key] = _valid_formula(value) if str(value or "").strip() else None
-            elif spec.key == "sfit.free_area_el_lines":
+            elif spec.key == "sadv.free_area_el_lines":
                 out[key] = [t.strip() for t in str(value or "").replace(";", ",").split(",") if t.strip()] or None
+            elif spec.key == "sadv.free_peak_shape_els":
+                out[key] = _elements_list(value) or None
             else:
                 out[key] = value
         except Exception as exc:
@@ -1502,6 +1535,14 @@ def _validate_models(values: Dict[str, Any]) -> List[str]:
             valid = False
         if not valid:
             errors.append(f"Invalid candidate formula '{formula}'")
+    for name, _ in SINGLE_DETECTOR_MODEL_VALUES:
+        value = values.get(f"sadv.{name}")
+        if value is None:
+            continue
+        if name == "zero_strobe_peak_sigma" and not 0.05 <= value <= 1:
+            errors.append(f"{SECTION_TITLES['sadv']} › zero strobe peak sigma: must be between 0.05 and 1 keV")
+        elif value < 0:
+            errors.append(f"{SECTION_TITLES['sadv']} › {name}: must be non-negative")
     if "single.els_sample" in values and not values["single.els_sample"]:
         errors.append("At least one sample element is required")
     if values.get("filter.quant_flags_accepted") == []:
@@ -1915,7 +1956,12 @@ def single_fit_kwargs(values: Dict[str, Any]) -> Dict[str, Any]:
         max_undetectable_w_fr=values["sfit.max_undetectable_w_fr"],
         force_single_iteration=values["sfit.force_single_iteration"],
         interrupt_fits_bad_spectra=values["sfit.interrupt_fits_bad_spectra"],
-        free_area_el_lines=values["sfit.free_area_el_lines"],
+        free_area_el_lines=values["sadv.free_area_el_lines"],
+        free_peak_shape_els=values["sadv.free_peak_shape_els"],
+        free_peak_shape_params=values["sadv.free_peak_shape_params"] or None,  # none ticked: all
+        free_background_params=values["sadv.free_background_params"] or None,  # none ticked: default
+        detector_model_overrides={name: values[f"sadv.{name}"] for name, _ in SINGLE_DETECTOR_MODEL_VALUES
+                                  if values[f"sadv.{name}"] is not None} or None,
     )
 
 

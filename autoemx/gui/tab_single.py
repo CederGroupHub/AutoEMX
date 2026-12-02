@@ -390,7 +390,7 @@ def register(app) -> None:
         Input("sample-dd", "value"),
         Input({"type": "sparam", "key": "sfit__energy_range_keV__min"}, "value"),
         Input({"type": "sparam", "key": "sfit__energy_range_keV__max"}, "value"),
-        Input({"type": "sparam", "key": "sfit__free_area_el_lines"}, "value"),
+        Input({"type": "sparam", "key": "sadv__free_area_el_lines"}, "value"),
     )
     def overlap_msg(els_sample, els_substrate, source, path, sample_dir, lim_min, lim_max, free_area_el_lines):
         """Warn, as the elements are edited, about peak overlaps that may compromise the quantification."""
@@ -398,10 +398,10 @@ def register(app) -> None:
             els_sample = be._elements_list(els_sample)
             els_substrate = be._elements_list(els_substrate)
             fit_values = be.coerce_values(
-                {"sfit.energy_range_keV": [lim_min, lim_max], "sfit.free_area_el_lines": free_area_el_lines},
-                [be.SPECS_BY_KEY["sfit.energy_range_keV"], be.SPECS_BY_KEY["sfit.free_area_el_lines"]],
+                {"sfit.energy_range_keV": [lim_min, lim_max], "sadv.free_area_el_lines": free_area_el_lines},
+                [be.SPECS_BY_KEY["sfit.energy_range_keV"], be.SPECS_BY_KEY["sadv.free_area_el_lines"]],
             )
-            energy_range, free_area_el_lines = fit_values["sfit.energy_range_keV"], fit_values["sfit.free_area_el_lines"]
+            energy_range, free_area_el_lines = fit_values["sfit.energy_range_keV"], fit_values["sadv.free_area_el_lines"]
         except ValueError:
             return None
         from autoemx.web.pipeline import substrate_elements_note
