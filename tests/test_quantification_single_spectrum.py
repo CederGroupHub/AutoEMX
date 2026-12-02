@@ -93,3 +93,25 @@ def test_single_spectrum_uses_standards_file_of_active_quantification(results_pa
 
     fit_and_quantify_spectrum_from_ledger(**kwargs, quantify=False)  # fits need no standards
     assert passed["standards_dict"] is None
+
+
+def test_detector_model_overrides_apply_to_the_fit_only(results_path):
+    import pytest
+    import autoemx.calibrations as calibs
+
+    def escape_area_max(overrides):
+        quantifier = fit_and_quantify_spectrum_from_ledger(
+            sample_ID=WULFENITE_MINI_ID, spectrum_ID=0, results_path=results_path, quantify=False,
+            plot_signal=False, print_results=False, quant_verbose=False, fitting_verbose=False,
+            detector_model_overrides=overrides,
+        )
+        return quantifier.fit_result.params["Mo_La1_escSiKa_area"].max
+
+    calibrated = escape_area_max(None)
+    probability = calibs.escape_peak_probability["point"]
+    assert escape_area_max({"escape_peak_probability": probability / 3}) == pytest.approx(calibrated / 3, rel=0.05)
+    assert calibs.escape_peak_probability["point"] == probability  # restored after the fit
+
+    with pytest.raises(ValueError, match="Unknown detector model values"):
+        with calibs.detector_model_overrides("point", {"escape_probability": 0.01}):
+            pass

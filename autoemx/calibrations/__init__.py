@@ -20,7 +20,8 @@ import os
 import sys
 import copy
 import json
-from typing import Any, Optional
+from contextlib import contextmanager
+from typing import Any, Dict, Iterator, Optional
 from datetime import datetime
 
 
@@ -100,6 +101,65 @@ def microscope_driver_name(microscope_ID: str) -> str:
     return microscope_ID
 
 
+# Fine-tuning values of the detector model (per EDS mode) that can be overridden for a fit (see detector_model_overrides)
+DETECTOR_MODEL_OVERRIDE_KEYS = (
+    'escape_peak_probability',
+    'pileup_peak_probability',
+    'weight_Ll_ref_Ka1',
+    'gen_background_time_scaling_factor',
+    'strobe_peak_int_factor',
+    'zero_strobe_peak_sigma',
+)
+_detector_model_overrides: Dict[str, Dict[str, float]] = {}  # value name -> {meas_mode: value}
+
+
+def _apply_detector_model_overrides() -> None:
+    """Set the module attributes of the overridable values: those of the detector model, with the overrides."""
+    if detector_model is None:
+        return
+    thismod = sys.modules[__name__]
+    for name in DETECTOR_MODEL_OVERRIDE_KEYS:
+        setattr(thismod, name, {**getattr(detector_model, name), **_detector_model_overrides.get(name, {})})
+
+
+@contextmanager
+def detector_model_overrides(meas_mode: str, overrides: Optional[Dict[str, float]] = None) -> Iterator[None]:
+    """
+    Override fine-tuning values of the detector model for meas_mode within the block, e.g. for a single fit.
+
+    The calibration files are not changed. Overrides apply to calibrations loaded within the block as well, and the
+    previous values are restored on exit.
+
+    Parameters
+    ----------
+    meas_mode : str
+        EDS mode whose values are overridden (e.g. 'point').
+    overrides : dict, optional
+        Values by name, among DETECTOR_MODEL_OVERRIDE_KEYS, e.g. {'escape_peak_probability': 0.02}.
+        None or empty: no override.
+
+    Raises
+    ------
+    ValueError
+        If a name is not among DETECTOR_MODEL_OVERRIDE_KEYS.
+    """
+    global _detector_model_overrides
+    overrides = dict(overrides or {})
+    unknown = sorted(set(overrides) - set(DETECTOR_MODEL_OVERRIDE_KEYS))
+    if unknown:
+        raise ValueError(f"Unknown detector model values {unknown}. Valid ones: {list(DETECTOR_MODEL_OVERRIDE_KEYS)}")
+    previous = _detector_model_overrides
+    _detector_model_overrides = copy.deepcopy(previous)
+    for name, value in overrides.items():
+        _detector_model_overrides.setdefault(name, {})[meas_mode] = float(value)
+    _apply_detector_model_overrides()
+    try:
+        yield
+    finally:
+        _detector_model_overrides = previous
+        _apply_detector_model_overrides()
+
+
 def load_microscope_calibrations(
     microscope_ID: str,
     meas_mode: Optional[str] = None,
@@ -152,6 +212,7 @@ def load_microscope_calibrations(
     thismod.get_calibrated_peak_shape_params = model.get_calibrated_peak_shape_params
     thismod.get_calibrated_background_params = model.get_calibrated_background_params
     detector_model = model
+    _apply_detector_model_overrides()  # values overridden for the current fit, if any
 
     global microscope_calibrations_loaded
     microscope_calibrations_loaded = True

@@ -81,6 +81,7 @@ def fit_and_quantify_spectrum_from_ledger(
     free_peak_shape_els: Optional[List[str]] = None,
     free_peak_shape_params: Optional[List[str]] = None,
     free_background_params: Optional[List[str]] = None,
+    detector_model_overrides: Optional[Dict[str, float]] = None,
     peaks_to_annotate: str = 'main',
     ledger: Optional[Any] = None,
     identify_missing_elements: Optional[bool] = None,
@@ -157,6 +158,24 @@ def fit_and_quantify_spectrum_from_ledger(
         If True, prints quantification operations
     fitting_verbose : bool, optional
         If True, prints fitting operations
+    free_area_el_lines : list(str), optional
+        Lines whose area is fitted freely instead of being tied to their reference line by the calibrated peak
+        weights, e.g. ['Fe_Kb1']. Default: None (only ``peaks.DEFAULT_FREE_AREA_EL_LINES``).
+    free_peak_shape_els : list(str), optional
+        Elements whose peak shape parameters are fitted freely instead of being set by the detector model.
+        Default: None (none).
+    free_peak_shape_params : list(str), optional
+        Peak shape parameters fitted freely for free_peak_shape_els, among ('gamma', 'f_tail', 'R_e', 'F_loss').
+        Default: None (all).
+    free_background_params : list(str), optional
+        Parameters of the generated background fitted freely, among ('P', 'F', 'beta'); the others are set by the
+        detector model. Default: None (beta free for bulk samples only).
+    detector_model_overrides : dict, optional
+        Fine-tuning values of the detector model (microscope calibration) to use for this fit instead of the
+        calibrated ones, for the measurement mode, e.g. {'escape_peak_probability': 0.02}. Valid names:
+        ``calibrations.DETECTOR_MODEL_OVERRIDE_KEYS`` ('escape_peak_probability', 'pileup_peak_probability',
+        'weight_Ll_ref_Ka1', 'gen_background_time_scaling_factor', 'strobe_peak_int_factor',
+        'zero_strobe_peak_sigma'). The calibration files are not changed. Default: None (calibrated values).
     identify_missing_elements : bool, optional
         If True, look for elements missing from the fit before fitting (see XSp_Quantifier). Elements confirmed
         by the fit are added (and quantified if a standard is available); weaker detections are reported.
@@ -381,6 +400,7 @@ def fit_and_quantify_spectrum_from_ledger(
         free_peak_shape_els=free_peak_shape_els,
         free_peak_shape_params=free_peak_shape_params,
         free_background_params=free_background_params,
+        detector_model_overrides=detector_model_overrides,
         peaks_to_annotate=peaks_to_annotate,
         identify_missing_elements=(bool(getattr(quant_cfg, 'identify_missing_elements', False))
                              if identify_missing_elements is None else identify_missing_elements),

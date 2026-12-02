@@ -63,6 +63,25 @@ standards_dict = None
 
 
 # =============================================================================
+# Advanced fit options
+# =============================================================================
+# Detector model values to use for this fit instead of the calibrated ones (the calibration files are not changed).
+# Calibrated values of PhenomXL, point mode (see your microscope's detector_model.json):
+#   'escape_peak_probability': 0.03       max escape peak area / parent peak area
+#   'pileup_peak_probability': 0.003      max pile-up peak area / parent peak area
+#   'weight_Ll_ref_Ka1': 0.05             max Ll / Ka1 area (12 < Z < 20; x5 for particles)
+#   'gen_background_time_scaling_factor': 0.0853   continuum scaling K per second of live time (initial guess)
+#   'strobe_peak_int_factor': 1.0         zero strobe peak intensity per second of collection time (initial guess)
+#   'zero_strobe_peak_sigma': 0.16        zero strobe peak width (keV, fixed)
+detector_model_overrides = None  # e.g. {'escape_peak_probability': 0.02}
+
+# Parameters fitted freely instead of being fixed by the detector model or tied by calibrated weights. None = default
+free_area_el_lines = None  # e.g. ['Fe_Kb1']: area not tied to the reference line (Fe_Ka1)
+free_peak_shape_els = None  # e.g. ['Fe']: elements whose peak shapes are fitted
+free_peak_shape_params = None  # for free_peak_shape_els, among ['gamma', 'f_tail', 'R_e', 'F_loss']; None = all
+free_background_params = None  # among ['P', 'F', 'beta']; None = beta free for bulk samples only
+
+# =============================================================================
 # Run
 # =============================================================================
 from autoemx.runners.fit_and_quantify_spectrum_from_ledger import fit_and_quantify_spectrum_from_ledger
@@ -85,6 +104,11 @@ quantifier = fit_and_quantify_spectrum_from_ledger(
     force_single_iteration=force_single_iteration,
     interrupt_fits_bad_spectra=interrupt_fits_bad_spectra,
     standards_dict=standards_dict,
+    free_area_el_lines=free_area_el_lines,
+    free_peak_shape_els=free_peak_shape_els,
+    free_peak_shape_params=free_peak_shape_params,
+    free_background_params=free_background_params,
+    detector_model_overrides=detector_model_overrides,
     results_path = results_path
 )
 
