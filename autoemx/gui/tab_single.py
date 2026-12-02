@@ -26,11 +26,13 @@ from autoemx.gui.common import (
     _chip,
     _fmt,
     _pick_file,
+    _pid,
     form_values,
     get_analysis,
     get_info,
     param_sections,
     peak_overlaps_view,
+    pick_button_id,
     ui_value,
 )
 
@@ -287,6 +289,21 @@ def register(app) -> None:
                 info = None
         values = be.single_param_values(info)
         return [ui_value(o["id"], values) for o in ctx.outputs_list]
+
+    @app.callback(
+        Output(_pid("sfit.standards_file"), "value", allow_duplicate=True),
+        Input(pick_button_id("sfit.standards_file"), "n_clicks"),
+        State("sample-dd", "value"),
+        prevent_initial_call=True,
+    )
+    def pick_standards_file(n_clicks, sample_dir):
+        if not n_clicks:
+            return no_update
+        # Shown first: the results folder of the sample (where project-specific standards are kept)
+        path = _pick_file("Select the P/B standards file",
+                          default_dir=str(Path(sample_dir).parent) if sample_dir else None,
+                          filetypes=[("Standards files", "*.json"), ("All files", "*")])
+        return path or no_update
 
     @app.callback(
         Output("s-file-path", "value"),

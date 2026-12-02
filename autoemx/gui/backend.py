@@ -860,6 +860,7 @@ _HELP: Dict[str, str] = {
     "sfit.identify_elements": "Before the fit, look for peaks of elements missing from the known elements (which may be empty). Elements surely present are added (quantified if a standard exists, otherwise only fitted); doubtful ones are only reported. Slower.",
     "sfit.is_particle": "Apply particle (rough sample) geometry corrections. Off for flat samples.",
     "sfit.fit_tol": "Tolerance for fit convergence.",
+    "sfit.standards_file": "P/B standards file to quantify with (any name). Empty = the standards of the sample's active quantification (its chosen standards file, if any), else the standards file of the microscope calibration folder.",
     "sfit.energy_range_keV": ("Lower and upper energy (keV) of the fitted range. Empty lower = "
                               f"{dflt.energy_range_keV[0]:g} keV; empty upper = beam energy / "
                               f"{dflt.fit_max_energy_overvoltage:g} (overvoltage). Both empty = saved range (or "
@@ -1054,6 +1055,7 @@ def build_single_specs() -> List[ParamSpec]:
         ParamSpec("sfit", "identify_elements", "identify missing elements", "bool", dflt.identify_missing_elements),
         ParamSpec("sfit", "is_particle", "particle geometry", "bool", True),
         ParamSpec("sfit", "fit_tol", "fit tolerance", "float", qdef.fit_tolerance),
+        ParamSpec("sfit", "standards_file", "standards file", "file_opt", None, placeholder="saved"),
         ParamSpec("sfit", "energy_range_keV", "energy range", "erange_opt", None, placeholder="saved", unit="keV"),
         ParamSpec("sfit", "max_undetectable_w_fr", "max undetectable mass fraction", "float", 0.0),
         ParamSpec("sfit", "force_single_iteration", "single iteration", "bool", False),
@@ -1952,6 +1954,7 @@ def single_fit_kwargs(values: Dict[str, Any]) -> Dict[str, Any]:
         identify_missing_elements=values["sfit.identify_elements"],
         is_particle=values["sfit.is_particle"],
         fit_tol=values["sfit.fit_tol"],
+        standards_dict=values["sfit.standards_file"],
         energy_range_keV=tuple(energy_range) if energy_range else None,
         max_undetectable_w_fr=values["sfit.max_undetectable_w_fr"],
         force_single_iteration=values["sfit.force_single_iteration"],

@@ -358,7 +358,8 @@ def fit_and_quantify_spectrum_from_ledger(
             if not os.path.isfile(standards_dict):
                 raise FileNotFoundError(
                     f"The standards file of the active quantification of '{sample_ID}' was not found: "
-                    f"{standards_dict}. Pass 'standards_dict' (the file's new path, or a dict) to quantify anyway."
+                    f"{standards_dict}. Choose the standards file to use: 'standards_dict' (its path, or a dict), "
+                    f"or 'standards file' in the Single spectrum tab of the GUI."
                 )
         elif quant_cfg.use_project_specific_std_dict:
             standards_file, _ = calibs.load_standards_model(
