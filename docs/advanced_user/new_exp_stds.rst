@@ -42,7 +42,8 @@ Edit the variables at the top of the script:
 
 - ``n_target_spectra`` and ``target_Xsp_counts``: number of spectra per standard and their counts.
 - ``update_std_library``: if ``True``, the fitted P/B values are written to the standards file of the microscope.
-  Set it to ``False`` for trial runs.
+  Set it to ``False`` for trial runs. With ``fit_during_collection = False`` too, the spectra are only acquired, and
+  can be fitted later with ``Refit_Experimental_Standards.py``.
 - ``exp_stds_meas_cfg_kwargs``: which values are accepted:
 
   - ``min_acceptable_PB_ratio``: minimum P/B ratio of a peak to be used as reference (weak peaks are discarded);

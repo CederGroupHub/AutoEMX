@@ -54,12 +54,12 @@ is_auto_substrate_detection = False
 
 is_manual_meas = False # If True, all samples are measured in manual navigation mode. Set to False to use automatic navigation for all samples. This can be overridden on a per-sample basis by setting 'is_manual_meas' in the sample dict.
 
-fit_during_collection= True
+fit_during_collection= True # If False, spectra are fitted after the acquisition of each standard
 update_std_library = True
 # If True, writes fitted corrected PB reference values into EDS_Stds_{voltage}keV.json, in the local calibration
 # folder of the microscope (~/.autoemx/calibrations/<microscope_ID>/).
-# If False, acquisition/fitting still runs and CSV outputs are saved, but the standards
-# dictionary JSON is left unchanged.
+# If False, fitting still runs and CSV outputs are saved, but the standards dictionary JSON is left unchanged.
+# If both are False, spectra are only acquired: fit them later with Refit_Experimental_Standards.py.
 
 sample_substrate_shape = 'circle'
 sample_halfwidth = 3  # mm

@@ -160,7 +160,8 @@ def batch_acquire_experimental_stds(
         Minimum background counts required for a spectrum not to be filtered out.  
         Default is `5` (ClusteringConfig.min_bckgrnd_cnts).
     fit_during_collection : bool, optional
-        If True, fit spectra during acquisition; otherwise fit later.  
+        If True, fit spectra during acquisition; otherwise fit them after the acquisition of each standard,
+        or not at all if update_std_library is also False (fit them later with Refit_Experimental_Standards.py).
         Default is `True`.
     update_std_library : bool, optional
         If True, update the stored experimental standards library after acquisition.  

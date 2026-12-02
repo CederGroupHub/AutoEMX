@@ -1774,7 +1774,8 @@ class EMXSp_Composition_Analyzer:
                     })
 
             n_spectra_to_quant = len(indices_to_process)
-        
+            n_spectra_done = [0]  # Progress counter of the printed results
+
             if self.verbose and n_spectra_to_quant > 0:
                 print_single_separator()
                 quant_str = "quantification" if quantify else "fitting"
@@ -1853,7 +1854,8 @@ class EMXSp_Composition_Analyzer:
 
                 self.spectra_quant_records[idx] = quant_record
                 if self.verbose:
-                    lines = [f" Spectrum #{idx}/{tot_spectra_collected - 1}:"]
+                    n_spectra_done[0] += 1
+                    lines = [f" Spectrum #{idx} ({n_spectra_done[0]}/{n_spectra_to_quant}):"]
                     if fit_was_not_run:
                         if comment:
                             lines.append(f"  {comment}")
@@ -1882,7 +1884,7 @@ class EMXSp_Composition_Analyzer:
                         if quant_flag not in (None, 0) and comment:
                             lines.append(f"  {comment}")
                         if quantification_time is not None:
-                            lines.append(f"  Quantification took {quantification_time:.2f} s")
+                            lines.append(f"  {'Quantification' if quantify else 'Fit'} took {quantification_time:.2f} s")
                     lines.append("")  # Add an extra line for spacing
                     print_single_separator("\n".join(lines))
 
@@ -2656,7 +2658,8 @@ class EMXSp_Composition_Analyzer:
         ----------
         fit_during_collection : bool
             If True, spectra will be fitted in real-time during collection.
-            If False, fitting must be performed after collection.
+            If False, spectra are fitted after collection, or not at all if update_std_library is also False
+            (fit them later with Refit_Experimental_Standards.py).
         update_std_library : bool
             If True, the experimental standard library will be updated with the 
             newly fitted PB ratios.
@@ -2690,7 +2693,14 @@ class EMXSp_Composition_Analyzer:
         
         # Run collection and quantification (fitting optionally performed during collection)
         self.run_collection_and_quantification(quantify=fit_during_collection)
-        
+
+        if not fit_during_collection and not update_std_library:
+            # Nothing would use the fits: spectra can be fitted later with Refit_Experimental_Standards.py
+            if self.verbose:
+                logger.info("ℹ️ Spectra not fitted (fit_during_collection and update_std_library are False). "
+                            "Fit them later with Refit_Experimental_Standards.py.")
+            return
+
         self.run_exp_std_fit(run_fitting=not fit_during_collection, update_std_library=update_std_library)
 
 
