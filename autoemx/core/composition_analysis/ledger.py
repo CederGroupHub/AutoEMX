@@ -832,6 +832,18 @@ class LedgerModule:
         # standards_dict=None until XSp_Quantifier loads standards, so a False
         # flag would skip the comparison and always reuse stale cached refs.
         sample_elements = set(self.all_els_sample)
+
+        # Standards are fitted, not quantified with the library: changes to its P/B values (e.g. from fitting this
+        # very standard) must not create a new quantification. Keep the values of the active config, if any.
+        exp_stds_cfg = getattr(self, "exp_stds_cfg", None)
+        if exp_stds_cfg is not None and exp_stds_cfg.is_exp_std_measurement:
+            if active_quant_config is not None and active_quant_config.reference_values_by_el_line:
+                return LedgerModule._filter_reference_values_for_elements(
+                    active_quant_config.reference_values_by_el_line,
+                    relevant_elements=sample_elements,
+                )
+            return {}
+
         current_reference_values = LedgerModule._extract_reference_values_from_standards(self, load_if_missing=True)
 
         if active_quant_config is not None and active_quant_config.reference_values_by_el_line:

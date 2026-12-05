@@ -154,6 +154,18 @@ class StandardsModule:
         out_path = os.path.join(output_dir, filename + cnst.DATA_FILEEXT)
 
         data_df.to_csv(out_path, index=False, header=True)
+
+        # Only the values used for the P/B ratios of the standard: used spectra, without their excluded peaks
+        if cnst.STD_SP_USED_KEY in data_df.columns:
+            used_df = data_df[data_df[cnst.STD_SP_USED_KEY].fillna(False).astype(bool)].copy()
+            for row_index, excluded in used_df[cnst.STD_PEAKS_EXCLUDED_KEY].items():
+                for peak_key in filter(None, str(excluded).split("; ")):
+                    if peak_key in used_df.columns:
+                        used_df.at[row_index, peak_key] = np.nan
+        else:
+            used_df = data_df.iloc[0:0]
+        used_path = os.path.join(output_dir, f"{cnst.STDS_PB_RATIOS_USED_FILENAME}" + suffix + cnst.DATA_FILEEXT)
+        used_df.to_csv(used_path, index=False, header=True)
         return data_df
 
     @staticmethod

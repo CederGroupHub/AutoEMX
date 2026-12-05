@@ -166,6 +166,7 @@ PARTICLE_SIZES_FILENAME = 'Par_sizes'
 PARTICLE_STAT_HIST_FILENAME = 'Par_size_distribution_hist'
 STDS_OUTPUT_DIR_PREFIX = 'standards'  # standards_quant{quantification_id}: outputs of the fit of a standard
 STDS_PB_RATIOS_FILENAME = 'pb_ratios'
+STDS_PB_RATIOS_USED_FILENAME = 'pb_ratios_used'  # only the P/B ratios used for the standard
 STDS_RESULT_FILENAME = 'standard_results'
 STDS_SETTINGS_FILENAME = 'standards_settings'
 STD_SP_USED_KEY = 'Used'  # pb_ratios.csv: whether a spectrum contributes to the P/B ratios of the standard

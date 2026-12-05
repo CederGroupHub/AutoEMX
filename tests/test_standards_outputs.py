@@ -97,3 +97,36 @@ def test_element_identification_off_for_standards(stds_path: Path):
     assert analyzer.quant_cfg.identify_missing_elements is False
     analyzer.quant_cfg.identify_missing_elements = True
     assert analyzer._identify_missing_elements() is False
+
+
+def test_pb_ratios_used_has_only_values_used(stds_path: Path):
+    [analyzer] = batch_fit_experimental_stds(std_ids=["Al"], stds_path=str(stds_path), update_std_library=False,
+                                             min_acceptable_PB_ratio=7000, spectra_to_exclude={"Al": [3]})
+    out_dir = stds_path / "Al" / f"standards_quant{int(analyzer.current_quant_config.quantification_id)}"
+    pb_ratios = pd.read_csv(out_dir / "pb_ratios.csv")
+    used = pd.read_csv(out_dir / "pb_ratios_used.csv")
+    assert used[cnst.STD_SP_USED_KEY].all()
+    assert set(used[cnst.SP_ID_DF_KEY]) == set(pb_ratios.loc[pb_ratios[cnst.STD_SP_USED_KEY], cnst.SP_ID_DF_KEY])
+    assert 3 not in set(used[cnst.SP_ID_DF_KEY])  # excluded by user
+    results = pd.read_csv(out_dir / "standard_results.csv").set_index("peak")
+    assert used["Al_Ka1"].count() == int(results.loc["Al_Ka1", cnst.N_SP_USED_KEY])
+    assert used["Al_Ka1"].mean() == pytest.approx(results.loc["Al_Ka1", cnst.MEAS_PB_DF_KEY], abs=0.1)
+
+
+def test_refit_ignores_changes_of_library_pb_values(stds_path: Path, monkeypatch):
+    from autoemx.core.composition_analysis.ledger import LedgerModule
+
+    [first] = batch_fit_experimental_stds(std_ids=["Al"], stds_path=str(stds_path), update_std_library=False)
+    first_id = int(first.current_quant_config.quantification_id)
+
+    # The library P/B values change, e.g. after the standard was written to it
+    original = LedgerModule._extract_reference_values_from_standards
+
+    def changed_values(self, *args, **kwargs):
+        values = original(self, *args, **kwargs) or {}
+        return {key: (float(value) * 1.5 if isinstance(value, (int, float)) else value) for key, value in values.items()} \
+            or {"Al_Ka1": 12345.0}
+
+    monkeypatch.setattr(LedgerModule, "_extract_reference_values_from_standards", changed_values)
+    [second] = batch_fit_experimental_stds(std_ids=["Al"], stds_path=str(stds_path), update_std_library=False)
+    assert int(second.current_quant_config.quantification_id) == first_id
