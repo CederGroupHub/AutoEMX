@@ -341,13 +341,64 @@
               "mass-averaged": 48.7,
               "atomic-averaged": 24.67
             }
+          },
+          {
+            "Corrected_PB": 7269.4,
+            "Rel_stdev_PB (%)": 9.2,
+            "Measured_PB": 359.6,
+            "Stdev_PB": 33.1,
+            "ID": "Ho2O3_powder",
+            "datetime": "2026-12-05 10:59:59",
+            "Formula": "Ho2O3",
+            "Std_type": "powder",
+            "Use_for_mean_calc": false,
+            "Mean_Z": {
+              "Statham2016": 53.22,
+              "Markowicz1984": 58.04,
+              "mass-averaged": 59.51,
+              "atomic-averaged": 31.6
+            }
+          },
+          {
+            "Corrected_PB": 8280.4,
+            "Rel_stdev_PB (%)": 7.26,
+            "Measured_PB": 486.1,
+            "Stdev_PB": 35.3,
+            "ID": "Tb4O7_powder",
+            "datetime": "2026-12-05 11:13:47",
+            "Formula": "Tb4O7",
+            "Std_type": "powder",
+            "Use_for_mean_calc": false,
+            "Mean_Z": {
+              "Statham2016": 49.8,
+              "Markowicz1984": 54.9,
+              "mass-averaged": 56.46,
+              "atomic-averaged": 28.73
+            }
+          },
+          {
+            "Corrected_PB": 7442.8,
+            "Rel_stdev_PB (%)": 5.83,
+            "Measured_PB": 406.8,
+            "Stdev_PB": 23.7,
+            "ID": "Sm2O3_powder",
+            "datetime": "2026-12-05 11:18:25",
+            "Formula": "Sm2O3",
+            "Std_type": "powder",
+            "Use_for_mean_calc": false,
+            "Mean_Z": {
+              "Statham2016": 48.82,
+              "Markowicz1984": 53.24,
+              "mass-averaged": 54.57,
+              "atomic-averaged": 29.6
+            }
           }
         ],
         "reference_mean": {
           "Corrected_PB": 7701.9,
           "Rel_stdev_PB (%)": 2.35,
           "Stdev_PB": 181.3,
-          "datetime": "2026-07-20 14:21:33"
+          "datetime": "2026-12-05 11:18:25"
         }
       },
       "F_Ka1": {
@@ -2400,6 +2451,87 @@
           "datetime": "2026-07-18 19:40:49"
         }
       },
+      "Sm_La1": {
+        "entries": [
+          {
+            "Corrected_PB": 2294.1,
+            "Rel_stdev_PB (%)": 2.82,
+            "Measured_PB": 2076.4,
+            "Stdev_PB": 58.5,
+            "ID": "Sm2O3_powder",
+            "datetime": "2026-12-05 11:18:25",
+            "Formula": "Sm2O3",
+            "Std_type": "powder",
+            "Use_for_mean_calc": true,
+            "Mean_Z": {
+              "Statham2016": 48.82,
+              "Markowicz1984": 53.24,
+              "mass-averaged": 54.57,
+              "atomic-averaged": 29.6
+            }
+          }
+        ],
+        "reference_mean": {
+          "Corrected_PB": 2294.1,
+          "Rel_stdev_PB (%)": 0.0,
+          "Stdev_PB": 0.0,
+          "datetime": "2026-12-05 11:18:25"
+        }
+      },
+      "Sm_Ma1": {
+        "entries": [
+          {
+            "Corrected_PB": 327.6,
+            "Rel_stdev_PB (%)": 4.23,
+            "Measured_PB": 260.1,
+            "Stdev_PB": 11.0,
+            "ID": "Sm2O3_powder",
+            "datetime": "2026-12-05 11:18:25",
+            "Formula": "Sm2O3",
+            "Std_type": "powder",
+            "Use_for_mean_calc": true,
+            "Mean_Z": {
+              "Statham2016": 48.82,
+              "Markowicz1984": 53.24,
+              "mass-averaged": 54.57,
+              "atomic-averaged": 29.6
+            }
+          }
+        ],
+        "reference_mean": {
+          "Corrected_PB": 327.6,
+          "Rel_stdev_PB (%)": 0.0,
+          "Stdev_PB": 0.0,
+          "datetime": "2026-12-05 11:18:25"
+        }
+      },
+      "Sm_Mz1": {
+        "entries": [
+          {
+            "Corrected_PB": 287.7,
+            "Rel_stdev_PB (%)": 9.61,
+            "Measured_PB": 232.0,
+            "Stdev_PB": 22.3,
+            "ID": "Sm2O3_powder",
+            "datetime": "2026-12-05 11:18:25",
+            "Formula": "Sm2O3",
+            "Std_type": "powder",
+            "Use_for_mean_calc": true,
+            "Mean_Z": {
+              "Statham2016": 48.82,
+              "Markowicz1984": 53.24,
+              "mass-averaged": 54.57,
+              "atomic-averaged": 29.6
+            }
+          }
+        ],
+        "reference_mean": {
+          "Corrected_PB": 287.7,
+          "Rel_stdev_PB (%)": 0.0,
+          "Stdev_PB": 0.0,
+          "datetime": "2026-12-05 11:18:25"
+        }
+      },
       "Eu_La1": {
         "entries": [
           {
@@ -2562,6 +2694,87 @@
           "datetime": "2026-05-19 16:58:08"
         }
       },
+      "Tb_La1": {
+        "entries": [
+          {
+            "Corrected_PB": 1908.5,
+            "Rel_stdev_PB (%)": 5.28,
+            "Measured_PB": 1733.9,
+            "Stdev_PB": 91.5,
+            "ID": "Tb4O7_powder",
+            "datetime": "2026-12-05 11:13:47",
+            "Formula": "Tb4O7",
+            "Std_type": "powder",
+            "Use_for_mean_calc": true,
+            "Mean_Z": {
+              "Statham2016": 49.8,
+              "Markowicz1984": 54.9,
+              "mass-averaged": 56.46,
+              "atomic-averaged": 28.73
+            }
+          }
+        ],
+        "reference_mean": {
+          "Corrected_PB": 1908.5,
+          "Rel_stdev_PB (%)": 0.0,
+          "Stdev_PB": 0.0,
+          "datetime": "2026-12-05 11:13:47"
+        }
+      },
+      "Tb_Ma1": {
+        "entries": [
+          {
+            "Corrected_PB": 657.7,
+            "Rel_stdev_PB (%)": 12.58,
+            "Measured_PB": 519.1,
+            "Stdev_PB": 65.3,
+            "ID": "Tb4O7_powder",
+            "datetime": "2026-12-05 11:13:47",
+            "Formula": "Tb4O7",
+            "Std_type": "powder",
+            "Use_for_mean_calc": true,
+            "Mean_Z": {
+              "Statham2016": 49.8,
+              "Markowicz1984": 54.9,
+              "mass-averaged": 56.46,
+              "atomic-averaged": 28.73
+            }
+          }
+        ],
+        "reference_mean": {
+          "Corrected_PB": 657.7,
+          "Rel_stdev_PB (%)": 0.0,
+          "Stdev_PB": 0.0,
+          "datetime": "2026-12-05 11:13:47"
+        }
+      },
+      "Tb_Mz1": {
+        "entries": [
+          {
+            "Corrected_PB": 320.1,
+            "Rel_stdev_PB (%)": 8.03,
+            "Measured_PB": 257.9,
+            "Stdev_PB": 20.7,
+            "ID": "Tb4O7_powder",
+            "datetime": "2026-12-05 11:13:47",
+            "Formula": "Tb4O7",
+            "Std_type": "powder",
+            "Use_for_mean_calc": true,
+            "Mean_Z": {
+              "Statham2016": 49.8,
+              "Markowicz1984": 54.9,
+              "mass-averaged": 56.46,
+              "atomic-averaged": 28.73
+            }
+          }
+        ],
+        "reference_mean": {
+          "Corrected_PB": 320.1,
+          "Rel_stdev_PB (%)": 0.0,
+          "Stdev_PB": 0.0,
+          "datetime": "2026-12-05 11:13:47"
+        }
+      },
       "Dy_La1": {
         "entries": [
           {
@@ -2641,6 +2854,87 @@
           "Rel_stdev_PB (%)": 0.0,
           "Stdev_PB": 0.0,
           "datetime": "2026-05-19 15:42:30"
+        }
+      },
+      "Ho_La1": {
+        "entries": [
+          {
+            "Corrected_PB": 1699.8,
+            "Rel_stdev_PB (%)": 5.41,
+            "Measured_PB": 1559.7,
+            "Stdev_PB": 84.4,
+            "ID": "Ho2O3_powder",
+            "datetime": "2026-12-05 10:59:59",
+            "Formula": "Ho2O3",
+            "Std_type": "powder",
+            "Use_for_mean_calc": true,
+            "Mean_Z": {
+              "Statham2016": 53.22,
+              "Markowicz1984": 58.04,
+              "mass-averaged": 59.51,
+              "atomic-averaged": 31.6
+            }
+          }
+        ],
+        "reference_mean": {
+          "Corrected_PB": 1699.8,
+          "Rel_stdev_PB (%)": 0.0,
+          "Stdev_PB": 0.0,
+          "datetime": "2026-12-05 10:59:59"
+        }
+      },
+      "Ho_Ma1": {
+        "entries": [
+          {
+            "Corrected_PB": 886.6,
+            "Rel_stdev_PB (%)": 10.91,
+            "Measured_PB": 716.9,
+            "Stdev_PB": 78.2,
+            "ID": "Ho2O3_powder",
+            "datetime": "2026-12-05 10:59:59",
+            "Formula": "Ho2O3",
+            "Std_type": "powder",
+            "Use_for_mean_calc": true,
+            "Mean_Z": {
+              "Statham2016": 53.22,
+              "Markowicz1984": 58.04,
+              "mass-averaged": 59.51,
+              "atomic-averaged": 31.6
+            }
+          }
+        ],
+        "reference_mean": {
+          "Corrected_PB": 886.6,
+          "Rel_stdev_PB (%)": 0.0,
+          "Stdev_PB": 0.0,
+          "datetime": "2026-12-05 10:59:59"
+        }
+      },
+      "Ho_Mz1": {
+        "entries": [
+          {
+            "Corrected_PB": 167.9,
+            "Rel_stdev_PB (%)": 11.05,
+            "Measured_PB": 139.4,
+            "Stdev_PB": 15.4,
+            "ID": "Ho2O3_powder",
+            "datetime": "2026-12-05 10:59:59",
+            "Formula": "Ho2O3",
+            "Std_type": "powder",
+            "Use_for_mean_calc": true,
+            "Mean_Z": {
+              "Statham2016": 53.22,
+              "Markowicz1984": 58.04,
+              "mass-averaged": 59.51,
+              "atomic-averaged": 31.6
+            }
+          }
+        ],
+        "reference_mean": {
+          "Corrected_PB": 167.9,
+          "Rel_stdev_PB (%)": 0.0,
+          "Stdev_PB": 0.0,
+          "datetime": "2026-12-05 10:59:59"
         }
       },
       "Er_La1": {
