@@ -37,6 +37,10 @@ def test_local_standards_published_with_report(package_copy: Path):
     assert published == package_copy / STDS_FILENAME
     assert published.read_bytes() == local_file.read_bytes()
     assert (package_copy / "experimental_standards_details_15keV.txt").exists()
+    # Published values added to the history of the file, and the local file records the package file as its base
+    from autoemx.calibrations.standards_sync import load_published_history, package_base_path, published_history_path
+    assert load_published_history(published_history_path(published))
+    assert package_base_path(local_file).read_bytes() == published.read_bytes()
 
 
 def test_identical_standards_not_published_again(package_copy: Path):

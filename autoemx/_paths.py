@@ -15,6 +15,8 @@ needed, it is created and filled with a copy of the initial values of the packag
 copied when the local folder does not have it (e.g. the standards file of a new beam energy). Detector channel
 parameters are never copied again, since the most recent file is used: a newer one from the package would replace the
 calibration of the local instrument.
+Standards published later in the package are merged into the local standards files the first time they are read
+(see autoemx.calibrations.standards_sync), keeping the local values of the entries changed locally.
 
 Quantities computed from the calibrations (convolution matrices of the detector response) are cached in
 ``~/.autoemx/cache/<microscope_ID>/``.
@@ -116,9 +118,41 @@ def user_calibration_file(microscope_ID: str, filename: str) -> Path:
     return path
 
 
+_merged_standards_files: set = set()  # local standards files already merged with the package in this process
+
+
 def user_standards_file(microscope_ID: str, meas_type: str, beam_energy: float) -> Path:
-    """Path of the experimental standards file in the local calibration folder (see user_calibration_file)."""
-    return user_calibration_file(microscope_ID, standards_filename(meas_type, beam_energy))
+    """
+    Path of the experimental standards file in the local calibration folder (see user_calibration_file).
+
+    The first time in a process, the standards published in the package since the last merge are merged into the
+    local file (see autoemx.calibrations.standards_sync): entries changed only in the package are taken, entries
+    changed locally are kept. A failed merge leaves the local file as it is.
+    """
+    filename = standards_filename(meas_type, beam_energy)
+    path = user_calibration_file(microscope_ID, filename)
+    if path not in _merged_standards_files:
+        _merged_standards_files.add(path)
+        _merge_package_standards(path, package_calibration_dir(microscope_ID) / filename)
+    return path
+
+
+def _merge_package_standards(local_path: Path, package_path: Path) -> None:
+    """Merge the package standards file into the local one, logging what changed."""
+    try:
+        from autoemx.calibrations.standards_sync import sync_standards_file
+        report = sync_standards_file(local_path, package_path)
+    except Exception as e:
+        logger.warning(f"⚠️ Could not merge the standards of the package into '{local_path}' (left unchanged): {e}")
+        return
+    if report is None or not (report.changed or report.conflicts):
+        return
+    message = f"Merged the standards published in the package into '{local_path}': {report.summary()}."
+    if report.conflicts:
+        logger.warning(f"⚠️ {message} Entries changed both locally and in the package keep the local values; "
+                       f"see the merge report in '{local_path.parent}'.")
+    else:
+        logger.info(f"ℹ️ {message}")
 
 
 def user_cache_dir(microscope_ID: str) -> Path:

@@ -1,0 +1,486 @@
+{
+ "description": "Fingerprints of every entry value published in the standards file of the same name, used to merge it into local standards files (autoemx.calibrations.standards_sync).",
+ "schema_version": 1,
+ "entries": {
+  "point|Ag_La1|Ag": [
+   "e56a5b9f833cd520"
+  ],
+  "point|Ag_Mz1|Ag": [
+   "b46cf237f5547cea"
+  ],
+  "point|Al_Ka1|Al": [
+   "5e8380ee00921b30"
+  ],
+  "point|B_Ka1|BN": [
+   "07770e5d7920b3b9"
+  ],
+  "point|B_Ka1|LaB6": [
+   "782aaa1e720696a3"
+  ],
+  "point|Ba_La1|BaSO4": [
+   "2af5615c5dcdaf92"
+  ],
+  "point|Ba_Mz1|BaSO4": [
+   "3928ca4c2867527d"
+  ],
+  "point|Bi_La1|Bi": [
+   "049b90fa3eff35d9"
+  ],
+  "point|Bi_Ma1|Bi": [
+   "f698964660eaa5e4"
+  ],
+  "point|Br_La1|KBr": [
+   "2c62f05bfaded772"
+  ],
+  "point|C_Ka1|C": [
+   "1d89f6a10879afde"
+  ],
+  "point|C_Ka1|ErPO4": [
+   "5e45ec6b517b559b"
+  ],
+  "point|C_Ka1|PrPO4": [
+   "ee3c5a7fcfd12ae8"
+  ],
+  "point|Ca_Ka1|CaF2": [
+   "c8f4924d186b73cd"
+  ],
+  "point|Ca_La1|CaF2": [
+   "854b80315c65fde2"
+  ],
+  "point|Cd_La1|Cd": [
+   "f46670c29a35b83f"
+  ],
+  "point|Cd_Mz1|Cd": [
+   "f672e20d7f11feaa"
+  ],
+  "point|Ce_La1|CeO2_powder": [
+   "407d01574a01bfc8"
+  ],
+  "point|Ce_Mz1|CeO2_powder": [
+   "1dbd39b0648a31ca"
+  ],
+  "point|Cl_Ka1|NaCl": [
+   "881d50be611da1d0"
+  ],
+  "point|Co_Ka1|Co": [
+   "e6078802036bc3bc"
+  ],
+  "point|Co_La1|Co": [
+   "2070b394b874fc2f"
+  ],
+  "point|Cr_Ka1|Cr": [
+   "4ad4fcaddfeab972"
+  ],
+  "point|Cr_La1|Cr": [
+   "61abcd56eebe63b6"
+  ],
+  "point|Cu_Ka1|Cu": [
+   "acbd37bc03185f71"
+  ],
+  "point|Cu_La1|Cu": [
+   "cbcb06e8764aa4f1"
+  ],
+  "point|Dy_La1|DyPO4": [
+   "c8da107dba5f4adb"
+  ],
+  "point|Dy_Ma1|DyPO4": [
+   "50d0b8027b1fc307"
+  ],
+  "point|Dy_Mz1|DyPO4": [
+   "a5563419b1918db4"
+  ],
+  "point|Er_La1|ErPO4": [
+   "22ef841c4cde108a",
+   "6e6ad654f58271f8"
+  ],
+  "point|Er_Ma1|ErPO4": [
+   "a5e7fcec3ba548b5",
+   "eae4cf24e5ebc653"
+  ],
+  "point|Er_Mz1|ErPO4": [
+   "4e5d2d4112147d88",
+   "dc86992a4b39140c"
+  ],
+  "point|Eu_La1|EuPO4": [
+   "3baff232a2c87f85"
+  ],
+  "point|Eu_Ma1|EuPO4": [
+   "f47517c963cf5428"
+  ],
+  "point|Eu_Mz1|EuPO4": [
+   "23f9bcef933e03d1"
+  ],
+  "point|F_Ka1|CaF2": [
+   "572be71cbedbe691"
+  ],
+  "point|F_Ka1|NdF3": [
+   "2a6ca2448596acd9",
+   "950679260b5c066d",
+   "a8c4535537642c57",
+   "d4fe19e1f99d997c"
+  ],
+  "point|Fe_Ka1|Fe": [
+   "98a7e4a69fde641f"
+  ],
+  "point|Fe_La1|Fe": [
+   "0b6a41a1b3b28ddf"
+  ],
+  "point|Ga_Ka1|GaN": [
+   "0e7e7961ec6261ed"
+  ],
+  "point|Ga_La1|GaN": [
+   "b90dd7df938a6d42"
+  ],
+  "point|Gd_La1|GdPO4": [
+   "5fd95466254aa73d"
+  ],
+  "point|Gd_Ma1|GdPO4": [
+   "f5110d0305d7cf7b"
+  ],
+  "point|Gd_Mz1|GdPO4": [
+   "a1566c24eaf7625d"
+  ],
+  "point|Ge_Ka1|Ge": [
+   "d51b7cec7c8b0079"
+  ],
+  "point|Ge_La1|Ge": [
+   "09bada7be82b1a54"
+  ],
+  "point|Hf_La1|Hf": [
+   "b87be6464b634247"
+  ],
+  "point|Hf_Ma1|Hf": [
+   "ba951db87a88e851"
+  ],
+  "point|Hf_Mz1|Hf": [
+   "611b70a257b70b18"
+  ],
+  "point|Ho_La1|Ho2O3_powder": [
+   "f2b42fb1df4a1d1f"
+  ],
+  "point|Ho_Ma1|Ho2O3_powder": [
+   "72b05b0f4c455216"
+  ],
+  "point|Ho_Mz1|Ho2O3_powder": [
+   "a32d92ba9b7b51b4"
+  ],
+  "point|In_La1|In": [
+   "e5983a3932e55029"
+  ],
+  "point|In_La1|InP": [
+   "0d83ed9c30dbab26"
+  ],
+  "point|In_Mz1|In": [
+   "67a705eb648a3840"
+  ],
+  "point|In_Mz1|InP": [
+   "2f9a5fa50a411f07"
+  ],
+  "point|Ir_La1|Ir": [
+   "387564a3efad1d63"
+  ],
+  "point|Ir_Ma1|Ir": [
+   "af4f9ef4c9c10f89"
+  ],
+  "point|Ir_Mz1|Ir": [
+   "4eadcd51c430e246"
+  ],
+  "point|K_Ka1|KBr": [
+   "60ef384318d0b61c"
+  ],
+  "point|La_La1|LaB6": [
+   "9c64ced4614bb55f"
+  ],
+  "point|La_Mz1|LaB6": [
+   "0915b1a803afb264"
+  ],
+  "point|Lu_La1|LuPO4": [
+   "38e60eed177d22bd"
+  ],
+  "point|Lu_Ma1|LuPO4": [
+   "c584296652446478"
+  ],
+  "point|Lu_Mz1|LuPO4": [
+   "205c769709da008e"
+  ],
+  "point|Mg_Ka1|MgO": [
+   "e829025d09a55947"
+  ],
+  "point|Mn_Ka1|Mn": [
+   "74e52a8ef703d5da"
+  ],
+  "point|Mn_La1|Mn": [
+   "d9df22ea641b84e2"
+  ],
+  "point|Mo_La1|Mo": [
+   "e23634e66231cc35"
+  ],
+  "point|Mo_Mz1|Mo": [
+   "bc2ad43a2df9dec8"
+  ],
+  "point|N_Ka1|BN": [
+   "4fa76a6575b6aa89"
+  ],
+  "point|N_Ka1|GaN": [
+   "2629f4f2fbf16266"
+  ],
+  "point|Na_Ka1|NaCl": [
+   "adc6d1f0e6a13eca"
+  ],
+  "point|Nb_La1|Nb": [
+   "1d98857217fb3e5b"
+  ],
+  "point|Nb_Mz1|Nb": [
+   "9e84b2888b674d5c"
+  ],
+  "point|Nd_La1|NdF3": [
+   "a2ed35f940c803e7",
+   "b565da050fe31400",
+   "d24790346ef54062",
+   "fe2403d6b0eb0e44"
+  ],
+  "point|Nd_Ma1|NdF3": [
+   "37d337c2124e5761",
+   "3a63314449d7ebf5",
+   "492028cd418aee00",
+   "8451b88baeb2d94e"
+  ],
+  "point|Nd_Mz1|NdF3": [
+   "007d982726b551ee",
+   "51053a7f411e9a66",
+   "7f66613abc54d1c5",
+   "85772ec962b5a056"
+  ],
+  "point|Ni_Ka1|Ni": [
+   "198e94e2b8d75594"
+  ],
+  "point|Ni_La1|Ni": [
+   "c992d1c2c50c0c5e"
+  ],
+  "point|O_Ka1|BaSO4": [
+   "0ebe33751436d80f"
+  ],
+  "point|O_Ka1|CeO2_powder": [
+   "06e8c007f7f504b1"
+  ],
+  "point|O_Ka1|DyPO4": [
+   "3c17f04050662817"
+  ],
+  "point|O_Ka1|ErPO4": [
+   "0e0b3113a37eb26d",
+   "bf30352ced520813"
+  ],
+  "point|O_Ka1|EuPO4": [
+   "5eef0c00ed471161"
+  ],
+  "point|O_Ka1|GdPO4": [
+   "378c4192576cd738"
+  ],
+  "point|O_Ka1|Ho2O3_powder": [
+   "50fe04a72456aba9"
+  ],
+  "point|O_Ka1|Ir": [
+   "40333af0d342efff"
+  ],
+  "point|O_Ka1|LuPO4": [
+   "90745917dec1653e"
+  ],
+  "point|O_Ka1|MgO": [
+   "0eed686279413161"
+  ],
+  "point|O_Ka1|PrPO4": [
+   "adccf9d3877f597c",
+   "cf7a4983a0434b12"
+  ],
+  "point|O_Ka1|Sm2O3_powder": [
+   "1257d38e67f862c2"
+  ],
+  "point|O_Ka1|SrTiO3": [
+   "02963a7a475a553d",
+   "828c0307b66e89e9",
+   "97fb9d0d19233951"
+  ],
+  "point|O_Ka1|Tb4O7_powder": [
+   "586a285093c2c3a6"
+  ],
+  "point|P_Ka1|DyPO4": [
+   "a997bca8014afb6d"
+  ],
+  "point|P_Ka1|ErPO4": [
+   "7fddc2f3ccc5b799",
+   "d791ef59f91050f1"
+  ],
+  "point|P_Ka1|EuPO4": [
+   "c13782167e8db1d3"
+  ],
+  "point|P_Ka1|GdPO4": [
+   "4b8d39a6d9b4b5a6"
+  ],
+  "point|P_Ka1|InP": [
+   "6a14ac8ce99d8ba3"
+  ],
+  "point|P_Ka1|LuPO4": [
+   "958d6d33b2ee80ef"
+  ],
+  "point|P_Ka1|PrPO4": [
+   "5b9b5737298d2d20",
+   "d3b1a62f6ec44442"
+  ],
+  "point|Pb_La1|GdPO4": [
+   "cd911897829571d6"
+  ],
+  "point|Pb_La1|Pb": [
+   "478626a4e67bacaa"
+  ],
+  "point|Pb_La1|PrPO4": [
+   "c46abd1ec80a2ceb",
+   "cd7e24edad57536b"
+  ],
+  "point|Pb_Ma1|GdPO4": [
+   "71a9bbfa5b91d1ee"
+  ],
+  "point|Pb_Ma1|Pb": [
+   "c5822346ced74559"
+  ],
+  "point|Pb_Ma1|PrPO4": [
+   "55ad1b0977dedd54",
+   "ca4c6285282428df"
+  ],
+  "point|Pb_Mz1|GdPO4": [
+   "60be7978fecf1d79"
+  ],
+  "point|Pb_Mz1|PrPO4": [
+   "24edfb860ae4baa4",
+   "425fdbdaa7355348"
+  ],
+  "point|Pr_La1|PrPO4": [
+   "33b1d5bc14fdda33",
+   "63f99271cf9a03ac"
+  ],
+  "point|Pr_Ma1|PrPO4": [
+   "2f8ba873057afc9d",
+   "5d88f27abcbae965"
+  ],
+  "point|Pr_Mz1|PrPO4": [
+   "ab47e16f08c46918",
+   "c2e1d4297d982c1e"
+  ],
+  "point|Re_La1|Re": [
+   "ecebef7337ca968e"
+  ],
+  "point|Re_Ma1|Re": [
+   "d1f9c13e313d9624"
+  ],
+  "point|Re_Mz1|Re": [
+   "1b5dde39489cfc78"
+  ],
+  "point|S_Ka1|BaSO4": [
+   "8a225d8da14b7aaf"
+  ],
+  "point|Sb_La1|Sb": [
+   "040237ca9db741c2"
+  ],
+  "point|Sb_Mz1|Sb": [
+   "dc4c25b96c0baa89"
+  ],
+  "point|Sc_Ka1|Sc": [
+   "d6086802269df256"
+  ],
+  "point|Sc_La1|Sc": [
+   "3877d00a825db390"
+  ],
+  "point|Se_Ka1|Se": [
+   "3f3ddebdcc22ce19"
+  ],
+  "point|Se_La1|Se": [
+   "ebbe7cfb64ed689a"
+  ],
+  "point|Si_Ka1|Si": [
+   "b7f1956665879fd7"
+  ],
+  "point|Sm_La1|Sm2O3_powder": [
+   "4943e12a7a21044c"
+  ],
+  "point|Sm_Ma1|Sm2O3_powder": [
+   "dfac41edd335d9f9"
+  ],
+  "point|Sm_Mz1|Sm2O3_powder": [
+   "95359eadc21bfd57"
+  ],
+  "point|Sn_La1|Sn": [
+   "3d88aa49c915bf66"
+  ],
+  "point|Sn_Mz1|Sn": [
+   "e3f0701a8b450c13"
+  ],
+  "point|Sr_La1|SrTiO3": [
+   "133b75d2353f6fb6",
+   "35bce1428464034b",
+   "50dfacfb36b5a06d"
+  ],
+  "point|Ta_La1|Ta": [
+   "d90b35156695857d"
+  ],
+  "point|Ta_Ma1|Ta": [
+   "f8d2d07f970aada8"
+  ],
+  "point|Tb_La1|Tb4O7_powder": [
+   "c292ccd8a7829937"
+  ],
+  "point|Tb_Ma1|Tb4O7_powder": [
+   "d9a40322ac32a386"
+  ],
+  "point|Tb_Mz1|Tb4O7_powder": [
+   "6558d5bc665fe238"
+  ],
+  "point|Ti_Ka1|SrTiO3": [
+   "204eafd173fcbed1",
+   "21e76aec68869833",
+   "8dd64c1bd085f9b4"
+  ],
+  "point|Ti_Ka1|Ti": [
+   "4a63401258410b18"
+  ],
+  "point|Ti_La1|SrTiO3": [
+   "017bfcd569d29d7f",
+   "3750a42b21d0e3de",
+   "c24856a692ec3586"
+  ],
+  "point|Ti_La1|Ti": [
+   "f76686ad841c616b"
+  ],
+  "point|V_Ka1|V": [
+   "912625553214fbf4"
+  ],
+  "point|V_La1|V": [
+   "7c2b3a6f329279f0"
+  ],
+  "point|W_La1|W": [
+   "b07850875f764123"
+  ],
+  "point|W_Ma1|W": [
+   "69a55c94c4071453"
+  ],
+  "point|W_Mz1|W": [
+   "7b2f844dcd378f94"
+  ],
+  "point|Y_La1|Y": [
+   "12e090ddf535f27a"
+  ],
+  "point|Y_Mz1|Y": [
+   "93a78800d0ece6c3"
+  ],
+  "point|Zn_Ka1|Zn": [
+   "483f8ebef32fd46a"
+  ],
+  "point|Zn_La1|Zn": [
+   "4f936046e9b362ce"
+  ],
+  "point|Zr_La1|Zr": [
+   "0ce07809b72086c3"
+  ],
+  "point|Zr_Mz1|Zr": [
+   "ff510a76b419db8d"
+  ]
+ }
+}
