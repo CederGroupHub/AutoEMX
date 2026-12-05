@@ -42,7 +42,7 @@ std_ids = ['Al']
 els_to_use_for_mean_PB_calc = None  # Elements whose P/B ratios are used for the mean reference values: e.g. ["Fe", "O"]; ["all"] for all, [] or ["none"] for none
 min_acceptable_PB_ratio = None  # Minimum P/B ratio for a peak to be accepted as a standard (cnts/(cnts*keV^-1))
 quant_flags_accepted = None  # Quantification flags of the spectra used for the standard, e.g. [0]
-generate_separate_std_dict = None  # If True, updates a separate standards file in the project folder instead of the main one
+generate_separate_std_dict = False  # If True, updates a separate standards file in the project folder instead of the main one
 
 # =============================================================================
 

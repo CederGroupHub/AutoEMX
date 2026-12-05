@@ -2727,8 +2727,10 @@ class EMXSp_Composition_Analyzer:
         else:
             logger.info("⚠️ No valid fitted peaks were produced for sample '%s'.", self.sample_id)
 
+        stds_filepath = None
         if update_std_library and fit_results is not None and fit_results.lines:
-            StandardsModule._update_standard_library(self, fit_results)
+            stds_filepath = StandardsModule._update_standard_library(self, fit_results)
+        StandardsModule._save_std_settings_summary(self, stds_filepath)
         
     #%% Save Data
     # =============================================================================

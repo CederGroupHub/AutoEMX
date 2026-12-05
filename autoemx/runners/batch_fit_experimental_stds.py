@@ -54,7 +54,7 @@ def batch_fit_experimental_stds(
     els_to_use_for_mean_PB_calc: Optional[List[str]] = None,
     min_acceptable_PB_ratio: Optional[float] = None,
     quant_flags_accepted: Optional[List[int]] = None,
-    generate_separate_std_dict: Optional[bool] = None,
+    generate_separate_std_dict: bool = False,
     output_filename_suffix: str = '',
     verbose: bool = True,
     stds_path: Optional["str | Path"] = None,
@@ -98,11 +98,12 @@ def batch_fit_experimental_stds(
         Minimum P/B ratio for a peak to be accepted as a standard (ExpStandardsConfig.min_acceptable_PB_ratio).
     quant_flags_accepted : list of int, optional
         Quantification flags of the spectra used for the standard (ExpStandardsConfig.quant_flags_accepted).
+        For these three parameters, None (default) keeps the value saved in each standard's ledger. Values given apply
+        to this run only, like the other parameters of this function.
     generate_separate_std_dict : bool, optional
         Whether to update a separate standards file in the project folder instead of the main one
-        (ExpStandardsConfig.generate_separate_std_dict).
-        For these four parameters, None (default) keeps the value saved in each standard's ledger. Values given apply
-        to this run only, like the other parameters of this function.
+        (ExpStandardsConfig.generate_separate_std_dict). Default is False: the main standards library is updated,
+        whatever the ledger saved at acquisition. Applies to this run only.
     output_filename_suffix : str, optional
         Suffix for the output filename.
     verbose : bool, optional
@@ -231,9 +232,10 @@ def batch_fit_experimental_stds(
             "els_to_use_for_mean_PB_calc": els_to_use_for_mean_PB_calc,
             "min_acceptable_PB_ratio": min_acceptable_PB_ratio,
             "quant_flags_accepted": quant_flags_accepted,
-            "generate_separate_std_dict": generate_separate_std_dict,
         }
         exp_stds_overrides = {key: value for key, value in exp_stds_overrides.items() if value is not None}
+        # Not inherited from the ledger: a separate project file is updated only when asked for here
+        exp_stds_overrides["generate_separate_std_dict"] = bool(generate_separate_std_dict)
         if exp_stds_overrides:
             exp_stds_cfg = ExpStandardsConfig.model_validate({**exp_stds_cfg.model_dump(), **exp_stds_overrides})
 

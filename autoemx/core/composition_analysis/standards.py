@@ -29,10 +29,50 @@ logger = get_logger(__name__)
 
 class StandardsModule:
     def _get_std_exports_dir(self: Any) -> str:
-        """Return the folder used for user-facing standards CSV exports."""
-        output_dir = getattr(self, "analysis_dir", None) or self.sample_result_dir
+        """Return the folder of the standards outputs: ``standards_quant{quantification_id}`` in the sample folder.
+
+        Like the analysis folders, it is named after the active quantification: refits with other fitting settings
+        write to their own folder, and refits with the same settings rewrite it.
+        """
+        quant_config = getattr(self, "current_quant_config", None)
+        if quant_config is None:
+            try:
+                quant_config = self._get_active_quantification_config(self._load_or_create_ledger())
+            except Exception:
+                quant_config = None
+        if quant_config is None:
+            output_dir = os.path.join(self.sample_result_dir, cnst.STDS_OUTPUT_DIR_PREFIX)
+        else:
+            output_dir = os.path.join(
+                self.sample_result_dir, f"{cnst.STDS_OUTPUT_DIR_PREFIX}_quant{int(quant_config.quantification_id)}"
+            )
         os.makedirs(output_dir, exist_ok=True)
         return output_dir
+
+    def _save_std_settings_summary(self: Any, stds_filepath: Optional[str]) -> None:
+        """Write the settings of the standard used for this fit, and the standards file updated, if any."""
+        cfg = self.exp_stds_cfg
+        if stds_filepath is None:
+            library_txt = "not updated"
+        elif stds_filepath:
+            library_txt = str(stds_filepath)
+        else:
+            library_txt = "standards given in memory (no file)"
+        lines = [
+            f"Standard: {self.sample_id}",
+            f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+            f"Formula: {cfg.formula}",
+            f"Sample elements: {', '.join(self.detectable_els_sample)}",
+            f"Elements used for mean P/B calculation: {cfg.els_to_use_for_mean_PB_calc}",
+            f"Minimum acceptable P/B ratio: {cfg.min_acceptable_PB_ratio}",
+            f"Quantification flags accepted: {cfg.quant_flags_accepted}",
+            f"Separate (project folder) standards file: {cfg.generate_separate_std_dict}",
+            f"Standards file updated: {library_txt}",
+        ]
+        suffix = self.output_filename_suffix if isinstance(self.output_filename_suffix, str) else ""
+        path = os.path.join(StandardsModule._get_std_exports_dir(self), cnst.STDS_SETTINGS_FILENAME + suffix + ".txt")
+        with open(path, "w", encoding="utf-8") as file:
+            file.write("\n".join(lines) + "\n")
 
     def _save_std_measurements_from_records(
         self: Any,
@@ -45,6 +85,9 @@ class StandardsModule:
             return None
 
         ref_lines = set(XSp_Quantifier.xray_quant_ref_lines)
+        sample_els = set(self.detectable_els_sample)
+        accepted_flags = set(self.exp_stds_cfg.quant_flags_accepted)
+        min_pb_ratio = self.exp_stds_cfg.min_acceptable_PB_ratio
 
         rows: List[Dict[str, Any]] = []
         for i in range(n_spectra):
@@ -53,19 +96,29 @@ class StandardsModule:
 
             data_row: Dict[str, Any] = dict(coords)
             fit_pb_data: Dict[str, float] = {}
+            raw_pb_data: Dict[str, float] = {}
 
             if record is not None and record.fit_result is not None:
                 for peak_key, peak in record.fit_result.fitted_peaks.items():
                     if peak.pb_ratio is None:
                         continue
-                    if peak.line in ref_lines:
+                    if peak.line in ref_lines and peak.element in sample_els:
                         fit_pb_data[peak_key] = round(peak.pb_ratio,1)
+                        raw_pb_data[peak_key] = float(peak.pb_ratio)
 
             data_row.update(fit_pb_data)
 
             if record is not None and record.fit_result is not None:
                 if record.quant_flag is not None:
                     data_row[cnst.QUANT_FLAG_DF_KEY] = record.quant_flag
+                # Same selection as _assemble_std_PB_data_from_records: accepted quantification flag, and peaks with
+                # a P/B ratio of at least min_acceptable_PB_ratio
+                is_accepted = record.quant_flag in accepted_flags
+                excluded_peaks = [
+                    key for key, pb in raw_pb_data.items() if min_pb_ratio is not None and pb < min_pb_ratio
+                ] if is_accepted else []
+                data_row[cnst.STD_SP_USED_KEY] = is_accepted and len(excluded_peaks) < len(raw_pb_data)
+                data_row[cnst.STD_PEAKS_EXCLUDED_KEY] = "; ".join(excluded_peaks)
                 if record.comment is not None:
                     data_row[cnst.COMMENTS_DF_KEY] = record.comment
                 if record.fit_result.r_squared is not None:
@@ -79,7 +132,7 @@ class StandardsModule:
 
         output_dir = StandardsModule._get_std_exports_dir(self)
         suffix = self.output_filename_suffix if isinstance(self.output_filename_suffix, str) else ""
-        filename = f"{cnst.STDS_MEAS_FILENAME}" + suffix
+        filename = f"{cnst.STDS_PB_RATIOS_FILENAME}" + suffix
         out_path = os.path.join(output_dir, filename + cnst.DATA_FILEEXT)
 
         data_df.to_csv(out_path, index=False, header=True)
@@ -404,13 +457,13 @@ class StandardsModule:
             })
 
         results_df = pd.DataFrame({
-            "at%": at_percent_values,
-            "w%": w_percent_values,
+            cnst.N_SP_USED_KEY: n_spectra_per_line,
             cnst.MEAS_PB_DF_KEY: means_pb,
             cnst.STDEV_PB_DF_KEY: stdevs_pb,
-            cnst.COR_PB_DF_KEY: corrected_pb_values,
             cnst.REL_ER_PERCENT_PB_DF_KEY: rel_errors_percent,
-            cnst.N_SP_USED_KEY: n_spectra_per_line,
+            cnst.COR_PB_DF_KEY: corrected_pb_values,
+            "at%": at_percent_values,
+            "w%": w_percent_values,
         }, index=line_keys)
 
         suffix = self.output_filename_suffix if isinstance(self.output_filename_suffix, str) else ""
@@ -476,7 +529,7 @@ class StandardsModule:
     def _update_standard_library(
         self: Any,
         fit_results: StandardsFitResults,
-    ) -> None:
+    ) -> str:
         meas_mode = self.measurement_cfg.mode
         if self.standards is not None:
             self.standards = None
@@ -536,3 +589,4 @@ class StandardsModule:
                 self.sample_id,
                 len(fit_results.lines),
             )
+        return stds_filepath

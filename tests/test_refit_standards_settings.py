@@ -53,6 +53,16 @@ def test_saved_settings_used_by_default(stds_path: Path):
     assert analyzer.exp_stds_cfg.quant_flags_accepted == saved["quant_flags_accepted"]
 
 
+def test_separate_std_dict_not_inherited_from_ledger(stds_path: Path):
+    # A ledger acquired with a separate project standards file: refits update the main library unless asked
+    ledger_path = stds_path / "Al" / (cnst.LEDGER_FILENAME + cnst.LEDGER_FILEEXT)
+    ledger = json.loads(ledger_path.read_text())
+    ledger["configs"]["measurement_cfg"]["exp_stds_cfg"]["generate_separate_std_dict"] = True
+    ledger_path.write_text(json.dumps(ledger))
+    [analyzer] = batch_fit_experimental_stds(std_ids=["Al"], stds_path=str(stds_path), update_std_library=False)
+    assert analyzer.exp_stds_cfg.generate_separate_std_dict is False
+
+
 def test_invalid_setting_rejected(stds_path: Path):
     # Invalid values are rejected as when loaded from a ledger
     with pytest.raises(ValueError, match="not a recognized element"):
