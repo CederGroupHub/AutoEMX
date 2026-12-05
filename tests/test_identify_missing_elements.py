@@ -15,6 +15,7 @@ from autoemx.config.runtime_configs import QuantificationOptionsConfig
 from autoemx.config.schema_models.ledger import SampleLedger
 from autoemx.config.schema_models.quantification import QuantificationConfig
 from autoemx.core.quantifier import XSp_Quantifier
+from autoemx.core.composition_analysis.reference_matching import ReferenceMatchingModule
 from autoemx.runners.batch_quantify_and_analyze import batch_quantify_and_analyze
 
 REQUIRED_OPTIONS = {
@@ -115,3 +116,24 @@ def test_batch_quantification_reports_added_elements(results_path):
     assert all("Mo" in str(v) for v in compositions["Added elements"])
     with open(os.path.join(analyzer.analysis_dir, "Element_identification_report.txt"), encoding="utf-8") as file:
         assert "Mo: added and quantified in 2 spectra" in file.read()
+
+    # Reference phases follow the elements of the analysis, which include the added elements
+    analyzer.ref_formulae = ["PbO", "MoO3"]
+    analyzer._restore_elements_without_added()
+    analyzer._include_quantified_added_elements()
+    assert analyzer.all_els_sample == ["Pb", "O", "Mo"]
+    assert list(analyzer.ref_phases_df.columns) == analyzer.all_els_sample
+    centroids = np.array([analyzer.ref_phases_df.iloc[0].to_numpy(dtype=float)])
+    min_conf, _, _ = ReferenceMatchingModule._assign_reference_phases(analyzer, centroids, np.array([0.01]))
+    assert min_conf is not None
+    # Restoring the original elements restores the reference phase columns
+    analyzer._restore_elements_without_added()
+    assert list(analyzer.ref_phases_df.columns) == ["Pb", "O"]
+
+    # Quantifying after an analysis (as in the convergence checks during acquisition) uses the original elements:
+    # the existing quantification run is reused, not replaced by one with the added elements
+    quant_id = analyzer.current_quantification_id
+    analyzer._include_quantified_added_elements()
+    analyzer._fit_and_quantify_spectra(interrupt_fits_bad_spectra=False)
+    assert analyzer.all_els_sample == ["Pb", "O"]
+    assert analyzer.current_quantification_id == quant_id

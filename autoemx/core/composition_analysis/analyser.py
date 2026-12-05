@@ -1342,6 +1342,8 @@ class EMXSp_Composition_Analyzer:
         self.all_els_sample = list(self._els_sample_before_added) + added_elements
         self.detectable_els_sample = [el for el in self.all_els_sample if el not in calibs.undetectable_els]
         self.detectable_els_substrate = [el for el in self.detectable_els_substrate if el not in self.detectable_els_sample]
+        # Reference phases must have the same element columns as the compositions and centroids
+        self._calc_reference_phases_df()
         if added_elements:
             logger.info(f"🔎 Added elements quantified and included in the analysis: {', '.join(added_elements)}")
 
@@ -1352,6 +1354,7 @@ class EMXSp_Composition_Analyzer:
             self.all_els_sample = list(original)
             self.detectable_els_sample = [el for el in self.all_els_sample if el not in calibs.undetectable_els]
             del self._els_sample_before_added
+            self._calc_reference_phases_df()
 
     def element_identification_summary(self) -> Dict[str, Dict[str, List[int]]]:
         """
@@ -1646,7 +1649,10 @@ class EMXSp_Composition_Analyzer:
                 Process at most this number of spectra, among those that need processing.
                 None processes all of them.
             """
-            
+            # Spectra are quantified with the original elements, also when an analysis (e.g. the convergence check
+            # during acquisition) included the elements added by the identification of missing elements
+            self._restore_elements_without_added()
+
             _ledger = LedgerModule._load_or_create_ledger(self)
             tot_spectra_collected = len(_ledger.spectra) if _ledger is not None else 0
             _ledger_spectra = list(_ledger.spectra) if _ledger is not None else []
@@ -2621,6 +2627,7 @@ class EMXSp_Composition_Analyzer:
             quantification and, if True, also at its end. Set to False when the analysis follows, as
             print_results warns again.
         """
+        # Before the standards and peak overlaps, which depend on the elements (also restored by _fit_and_quantify_spectra)
         self._restore_elements_without_added()
         self._initialise_std_dict()
         self._warn_peak_overlaps()
