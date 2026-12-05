@@ -49,6 +49,18 @@ class StandardsModule:
         os.makedirs(output_dir, exist_ok=True)
         return output_dir
 
+    def _std_spectrum_id(self: Any, index: int) -> str:
+        """'Spectrum #' of the spectrum at this index of the records."""
+        coords = getattr(self, "sp_coords", [])
+        if index < len(coords) and cnst.SP_ID_DF_KEY in coords[index]:
+            return str(coords[index][cnst.SP_ID_DF_KEY])
+        return str(index)
+
+    def _is_std_spectrum_excluded(self: Any, index: int) -> bool:
+        """Whether the user excluded this spectrum from the P/B ratios of the standard (std_spectra_to_exclude)."""
+        excluded = getattr(self, "std_spectra_to_exclude", None)
+        return bool(excluded) and StandardsModule._std_spectrum_id(self, index) in excluded
+
     def _save_std_settings_summary(self: Any, stds_filepath: Optional[str]) -> None:
         """Write the settings of the standard used for this fit, and the standards file updated, if any."""
         cfg = self.exp_stds_cfg
@@ -66,6 +78,9 @@ class StandardsModule:
             f"Elements used for mean P/B calculation: {cfg.els_to_use_for_mean_PB_calc}",
             f"Minimum acceptable P/B ratio: {cfg.min_acceptable_PB_ratio}",
             f"Quantification flags accepted: {cfg.quant_flags_accepted}",
+            "Spectra excluded by user (Spectrum #): "
+            + (", ".join(sorted(getattr(self, "std_spectra_to_exclude", None) or [], key=lambda x: (len(x), x)))
+               or "none"),
             f"Separate (project folder) standards file: {cfg.generate_separate_std_dict}",
             f"Standards file updated: {library_txt}",
         ]
@@ -108,19 +123,22 @@ class StandardsModule:
 
             data_row.update(fit_pb_data)
 
+            is_user_excluded = StandardsModule._is_std_spectrum_excluded(self, i)
             if record is not None and record.fit_result is not None:
                 if record.quant_flag is not None:
                     data_row[cnst.QUANT_FLAG_DF_KEY] = record.quant_flag
                 # Same selection as _assemble_std_PB_data_from_records: accepted quantification flag, and peaks with
                 # a P/B ratio of at least min_acceptable_PB_ratio
-                is_accepted = record.quant_flag in accepted_flags
+                is_accepted = record.quant_flag in accepted_flags and not is_user_excluded
                 excluded_peaks = [
                     key for key, pb in raw_pb_data.items() if min_pb_ratio is not None and pb < min_pb_ratio
                 ] if is_accepted else []
                 data_row[cnst.STD_SP_USED_KEY] = is_accepted and len(excluded_peaks) < len(raw_pb_data)
                 data_row[cnst.STD_PEAKS_EXCLUDED_KEY] = "; ".join(excluded_peaks)
-                if record.comment is not None:
-                    data_row[cnst.COMMENTS_DF_KEY] = record.comment
+                comments = (["excluded by user"] if is_user_excluded else []) + (
+                    [record.comment] if record.comment else [])
+                if comments:
+                    data_row[cnst.COMMENTS_DF_KEY] = "; ".join(comments)
                 if record.fit_result.r_squared is not None:
                     data_row[cnst.R_SQ_KEY] = float(f"{record.fit_result.r_squared:.5f}")
                 if record.fit_result.reduced_chi_squared is not None:
@@ -257,8 +275,10 @@ class StandardsModule:
         pb_by_line: Dict[str, List[float]] = {}
         th_energy_by_line: Dict[str, float] = {}
 
-        for record in getattr(self, "spectra_quant_records", []):
+        for index, record in enumerate(getattr(self, "spectra_quant_records", [])):
             if record is None:
+                continue
+            if StandardsModule._is_std_spectrum_excluded(self, index):
                 continue
             if record.quant_flag not in accepted_flags:
                 continue

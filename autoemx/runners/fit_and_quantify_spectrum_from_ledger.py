@@ -180,7 +180,8 @@ def fit_and_quantify_spectrum_from_ledger(
         If True, look for elements missing from the fit before fitting (see XSp_Quantifier). Elements confirmed
         by the fit are added (and quantified if a standard is available); weaker detections are reported.
         If None (default), uses the setting of the sample's active quantification run (off for runs saved
-        before this option existed).
+        before this option existed), except for standards (is_standard, or a ledger of an experimental standard),
+        for which it is off.
     quantify_plot : bool, optional
         Deprecated, use `quantify`.
         
@@ -342,6 +343,12 @@ def fit_and_quantify_spectrum_from_ledger(
     if els_substrate is None:
         els_substrate = []
 
+    # Element identification: never for standards (known composition) unless asked for explicitly here
+    exp_stds_cfg = getattr(measurement_cfg, "exp_stds_cfg", None)
+    is_std_sample = is_standard or bool(getattr(exp_stds_cfg, "is_exp_std_measurement", False))
+    if identify_missing_elements is None:
+        identify_missing_elements = (not is_std_sample) and bool(getattr(quant_cfg, 'identify_missing_elements', False))
+
     # Weight fractions of a standard, stored in the active quantification or the sample config
     if els_w_frs is None and is_standard:
         els_w_frs = (active_quant_config.els_w_fr if active_quant_config is not None else None) or sample_cfg.w_frs
@@ -403,8 +410,7 @@ def fit_and_quantify_spectrum_from_ledger(
         free_background_params=free_background_params,
         detector_model_overrides=detector_model_overrides,
         peaks_to_annotate=peaks_to_annotate,
-        identify_missing_elements=(bool(getattr(quant_cfg, 'identify_missing_elements', False))
-                             if identify_missing_elements is None else identify_missing_elements),
+        identify_missing_elements=identify_missing_elements,
     )
 
     return quantifier

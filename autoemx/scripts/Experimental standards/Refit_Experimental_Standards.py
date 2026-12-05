@@ -43,6 +43,7 @@ els_to_use_for_mean_PB_calc = None  # Elements whose P/B ratios are used for the
 min_acceptable_PB_ratio = None  # Minimum P/B ratio for a peak to be accepted as a standard (cnts/(cnts*keV^-1))
 quant_flags_accepted = None  # Quantification flags of the spectra used for the standard, e.g. [0]
 generate_separate_std_dict = False  # If True, updates a separate standards file in the project folder instead of the main one
+spectra_to_exclude = None  # Spectra left out of the mean/std P/B of each standard (still fitted), by 'Spectrum #': e.g. {'Ho2O3_powder': [0, 7, 12]}
 
 # =============================================================================
 
@@ -68,6 +69,7 @@ exp_std_maker = batch_fit_experimental_stds(
     update_std_library = update_std_library,
     els_substrate=els_substrate,
     els_to_use_for_mean_PB_calc=els_to_use_for_mean_PB_calc,
+    spectra_to_exclude=spectra_to_exclude,
     min_acceptable_PB_ratio=min_acceptable_PB_ratio,
     quant_flags_accepted=quant_flags_accepted,
     generate_separate_std_dict=generate_separate_std_dict,

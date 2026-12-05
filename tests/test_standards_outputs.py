@@ -66,3 +66,34 @@ def test_peaks_below_min_pb_ratio_marked_excluded(stds_path: Path):
     assert not pb_ratios.loc[weak, cnst.STD_SP_USED_KEY].any()  # Al_Ka1 is its only peak
     results = pd.read_csv(out_dir / "standard_results.csv").set_index("peak")
     assert int(pb_ratios[cnst.STD_SP_USED_KEY].sum()) == int(results.loc["Al_Ka1", cnst.N_SP_USED_KEY])
+
+
+def test_spectra_excluded_by_user(stds_path: Path):
+    [analyzer] = batch_fit_experimental_stds(std_ids=["Al"], stds_path=str(stds_path), update_std_library=False,
+                                             spectra_to_exclude={"Al": [1, 3]})
+    out_dir = stds_path / "Al" / f"standards_quant{int(analyzer.current_quant_config.quantification_id)}"
+    pb_ratios = pd.read_csv(out_dir / "pb_ratios.csv", keep_default_na=False).set_index(cnst.SP_ID_DF_KEY)
+    assert not pb_ratios.loc[[1, 3], cnst.STD_SP_USED_KEY].any()
+    assert pb_ratios.loc[[1, 3], cnst.COMMENTS_DF_KEY].str.startswith("excluded by user").all()
+    assert pb_ratios.loc[[1, 3], "Al_Ka1"].gt(0).all()  # still fitted
+    results = pd.read_csv(out_dir / "standard_results.csv").set_index("peak")
+    used_pbs = pb_ratios.loc[[0, 2, 4], "Al_Ka1"]
+    assert int(results.loc["Al_Ka1", cnst.N_SP_USED_KEY]) == 3
+    assert results.loc["Al_Ka1", cnst.MEAS_PB_DF_KEY] == pytest.approx(used_pbs.mean(), abs=0.1)
+    assert "Spectra excluded by user (Spectrum #): 1, 3" in (out_dir / "standards_settings.txt").read_text()
+
+
+def test_element_identification_off_for_standards(stds_path: Path):
+    from autoemx.core.composition_analysis.analyser import EMXSp_Composition_Analyzer
+
+    import autoemx.runners.batch_fit_experimental_stds as runner
+
+    ledger = runner.load_sample_ledger(stds_path / "Al" / (cnst.LEDGER_FILENAME + cnst.LEDGER_FILEEXT))
+    cfgs = runner.ledger_runtime_configs(ledger)
+    cfgs.quant_cfg.identify_missing_elements = True  # e.g. saved on in the active quantification
+    analyzer = EMXSp_Composition_Analyzer.from_ledger(
+        ledger, cfgs, exp_stds_cfg=ledger.configs.measurement_cfg.exp_stds_cfg, sample_id="Al", verbose=False)
+    assert analyzer.exp_stds_cfg.is_exp_std_measurement
+    assert analyzer.quant_cfg.identify_missing_elements is False
+    analyzer.quant_cfg.identify_missing_elements = True
+    assert analyzer._identify_missing_elements() is False

@@ -595,6 +595,11 @@ class EMXSp_Composition_Analyzer:
         
         # --- Fitting and Quantification
         self.quant_cfg = quant_cfg
+        if self.exp_stds_cfg.is_exp_std_measurement and getattr(self.quant_cfg, "identify_missing_elements", False):
+            # The composition of a standard is known: elements are never identified (e.g. Ge added to Yb2O3 spectra)
+            self.quant_cfg.identify_missing_elements = False
+            if verbose:
+                logger.info("ℹ️ Element identification turned off: experimental standard of known composition.")
         if standards_dict is None:
             self.standards = None
         elif isinstance(standards_dict, EDSStandardsFile):
@@ -1408,7 +1413,12 @@ class EMXSp_Composition_Analyzer:
         return summary
 
     def _identify_missing_elements(self) -> bool:
-        """Whether the identification of missing elements (elements missing from the fit) is enabled."""
+        """Whether the identification of missing elements (elements missing from the fit) is enabled.
+
+        Always False for experimental standards, whose composition is known.
+        """
+        if self.exp_stds_cfg.is_exp_std_measurement:
+            return False
         return bool(getattr(self.quant_cfg, "identify_missing_elements", dflt.identify_missing_elements))
 
     def _identification_seed_spectra(self) -> int:

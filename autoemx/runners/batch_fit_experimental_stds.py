@@ -55,6 +55,7 @@ def batch_fit_experimental_stds(
     min_acceptable_PB_ratio: Optional[float] = None,
     quant_flags_accepted: Optional[List[int]] = None,
     generate_separate_std_dict: bool = False,
+    spectra_to_exclude: Optional[Dict[str, List[int]]] = None,
     output_filename_suffix: str = '',
     verbose: bool = True,
     stds_path: Optional["str | Path"] = None,
@@ -104,6 +105,10 @@ def batch_fit_experimental_stds(
         Whether to update a separate standards file in the project folder instead of the main one
         (ExpStandardsConfig.generate_separate_std_dict). Default is False: the main standards library is updated,
         whatever the ledger saved at acquisition. Applies to this run only.
+    spectra_to_exclude : dict(str, list of int), optional
+        Spectra left out of the P/B ratios of each standard (mean, standard deviation, corrected P/B and the values
+        written to the standards library), by 'Spectrum #': e.g. {'Ho2O3_powder': [0, 7, 12]}. They are still
+        fitted, and shown in pb_ratios.csv with Used = False. Applies to this run only. Default is None (none).
     output_filename_suffix : str, optional
         Suffix for the output filename.
     verbose : bool, optional
@@ -267,6 +272,20 @@ def batch_fit_experimental_stds(
             output_filename_suffix=output_filename_suffix,
             verbose=verbose,
         )
+
+        excluded_ids = {str(sp_id) for sp_id in (spectra_to_exclude or {}).get(std_id, [])}
+        comp_analyzer.std_spectra_to_exclude = excluded_ids
+        if excluded_ids:
+            known_ids = {str(spectrum.spectrum_id) for spectrum in ledger.spectra}
+            unknown_ids = sorted(excluded_ids - known_ids, key=lambda x: (len(x), x))
+            if unknown_ids:
+                logging.warning(
+                    f"Sample '{std_id}': spectra to exclude not found in the ledger: {', '.join(unknown_ids)}."
+                )
+            logging.info(
+                f"Sample '{std_id}': spectra excluded by user: "
+                f"{', '.join(sorted(excluded_ids, key=lambda x: (len(x), x)))}."
+            )
 
         try:
             # Always run fitting (run_fitting=True) since this runner is for
