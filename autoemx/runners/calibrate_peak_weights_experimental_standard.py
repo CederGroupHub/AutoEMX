@@ -160,12 +160,12 @@ def _absorption_factor_per_line(
     def _a_sample(el: str, line: str) -> float:
         en = np.array([get_el_xray_lines(el)[line]["energy (keV)"]])
         Background_Model._clear_cached_abs_att_variables()
-        return float(Background_Model._abs_attenuation_phirho(en, **fitted_params_for_calcs)[0])
+        return float(Background_Model._abs_attenuation_phirho(en, line_el=el, **fitted_params_for_calcs)[0])
 
     def _a_pure(el: str, line: str) -> float:
         en = np.array([get_el_xray_lines(el)[line]["energy (keV)"]])
         Background_Model._clear_cached_abs_att_variables()
-        pure_kwargs = {"det_angle": quantifier.emergence_angle, "adr_abs": 0, f"f_{el}": 1.0}
+        pure_kwargs = {"det_angle": quantifier.emergence_angle, "adr_abs": 0, "line_el": el, f"f_{el}": 1.0}
         return float(Background_Model._abs_attenuation_phirho(en, **pure_kwargs)[0])
 
     # Reference-peak absorption terms (denominator of the double ratio).

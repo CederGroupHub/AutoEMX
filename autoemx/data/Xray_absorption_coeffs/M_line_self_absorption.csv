@@ -1,0 +1,13 @@
+# Effective factor on the Elam mass absorption coefficient for the absorption of a rare earth's own M lines (Ma, Mb)
+# above its M5 edge: the lines sit on the 3d->4f absorption resonance, not described by atomic tables.
+# Fitted (December 2026) so that standards of different chemistry give the same pure-element (Mz1+Mz2)/Ma1 weight,
+# 15 kV, 15-20 spectra per standard, fits with Ma1, Mz1, Mz2, Mg free and Elam background near the M4,5 edges.
+# range_68pct: 68 % range from resampling each standard's mean within its standard error.
+# M5_eV, M4_eV: edge energies from xraydb (Elam). Elements of Z 59-67 not listed (Nd, Pm, Dy) use Elam (factor 1).
+element,factor,range_68pct,M5_eV,M4_eV,standards
+Pr,0.93,0.82-1.06,928.8,948.3,"Pr6O11 powder; PrPO4"
+Sm,1.73,1.52-2.10,1083.4,1110.9,"Sm2O3 powder; SmPO4"
+Eu,1.3,1.07-1.48,1127.5,1158.6,"Eu2O3 powder; EuPO4"
+Gd,1.39,1.30-1.48,1189.6,1221.9,"Gd2O3 powder; GdPO4 (2 standards); Gd3Ga5O12 used as check"
+Tb,1.21,0.99-1.47,1241.1,1276.9,"Tb4O7 powder; TbPO4"
+Ho,1.96,1.61-2.38,1351.0,1392.0,"Ho2O3 powder; HoPO4"

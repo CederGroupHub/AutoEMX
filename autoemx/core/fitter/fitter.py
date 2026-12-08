@@ -484,7 +484,8 @@ class XSp_Fitter:
         el, line = base_line.split("_", 1)
         en = np.array([get_el_xray_lines(el)[line]["energy (keV)"]])
 
-        kwargs = {"det_angle": self.emergence_angle, "adr_abs": 0}
+        # line_el: rare-earth M lines get their effective self-absorption (see autoemx.data.Xray_absorption_coeffs)
+        kwargs = {"det_angle": self.emergence_angle, "adr_abs": 0, "line_el": el}
         for el_i, w_i in mass_fractions.items():
             kwargs[f"f_{el_i}"] = float(w_i)
 

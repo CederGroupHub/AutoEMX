@@ -1961,13 +1961,13 @@ class XSp_Quantifier:
                     line_prefix = match_param_name.group(1)
                     el, line = line_prefix.split('_')[:2]
                     line_en = np.array([get_el_xray_lines(el)[line]['energy (keV)']])
-                    line_abs_val = Background_Model._abs_attenuation_phirho(line_en, **fitted_params_for_calcs)
+                    line_abs_val = Background_Model._abs_attenuation_phirho(line_en, line_el=el, **fitted_params_for_calcs)
     
                     # Get absorption value at the reference peak
                     ref_line_prefix = match_weight.group(1)
                     ref_line = ref_line_prefix.split('_')[1]
                     ref_line_en = np.array([get_el_xray_lines(el)[ref_line]['energy (keV)']])
-                    ref_line_abs_val = Background_Model._abs_attenuation_phirho(ref_line_en, **fitted_params_for_calcs)
+                    ref_line_abs_val = Background_Model._abs_attenuation_phirho(ref_line_en, line_el=el, **fitted_params_for_calcs)
     
                     # Get or cache the weight in pure material
                     if iter_cntr == 3:
@@ -1978,10 +1978,10 @@ class XSp_Quantifier:
                             emergence_angle=self.emergence_angle,
                         )  # Re-initialize absorption attenuation globals
                         line_abs_val_pure = Background_Model._abs_attenuation_phirho(
-                            line_en, det_angle=self.emergence_angle, adr_abs=0, **el_fr_param
+                            line_en, det_angle=self.emergence_angle, adr_abs=0, line_el=el, **el_fr_param
                         )
                         ref_line_abs_val_pure = Background_Model._abs_attenuation_phirho(
-                            ref_line_en, det_angle=self.emergence_angle, adr_abs=0, **el_fr_param
+                            ref_line_en, det_angle=self.emergence_angle, adr_abs=0, line_el=el, **el_fr_param
                         )
                         weight_NIST = get_el_xray_lines(el)[line]['weight']  # NIST weight for dependent peak
                         weight_wo_absorption = weight_NIST * ref_line_abs_val_pure / line_abs_val_pure

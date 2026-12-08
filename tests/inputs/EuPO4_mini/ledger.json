@@ -1,0 +1,277 @@
+{
+  "autoemx_version": "1.8.0",
+  "configs": {
+    "microscope_cfg": {
+      "ID": "PhenomXL",
+      "type": "SEM",
+      "detector_type": "BSD",
+      "is_auto_BC": true,
+      "brightness": null,
+      "contrast": null,
+      "energy_zero": -0.032374,
+      "bin_width": 0.009937
+    },
+    "sample_cfg": {
+      "elements": [
+        "Eu",
+        "P",
+        "O"
+      ],
+      "type": "bulk",
+      "w_frs": {
+        "Eu": 0.6153999118198389,
+        "P": 0.12543267091895896,
+        "O": 0.2591674172612021
+      },
+      "center_pos": [
+        23.325,
+        27.763
+      ],
+      "half_width_mm": 0.25,
+      "is_powder_sample": false,
+      "is_surface_rough": false,
+      "is_grid_acquisition": true,
+      "is_particle_acquisition": false
+    },
+    "measurement_cfg": {
+      "type": "EDS",
+      "mode": "point",
+      "working_distance": 8.7,
+      "working_distance_tolerance": 1.0,
+      "beam_energy_keV": 15.0,
+      "beam_current": 4.3,
+      "emergence_angle": 28.5,
+      "is_manual_navigation": false,
+      "max_acquisition_time": 25.0,
+      "target_acquisition_counts": 50000,
+      "min_n_spectra": 15,
+      "max_n_spectra": 30,
+      "powder_meas_cfg": {
+        "par_selection_mode": "auto",
+        "img_shift_tracking": true,
+        "par_search_frame_width_um": 500.0,
+        "max_n_par_per_frame": 30,
+        "max_spectra_per_par": 3,
+        "max_area_par": 10000.0,
+        "min_area_par": 10.0,
+        "par_mask_margin": 1.0,
+        "xsp_spots_distance_um": 1.0,
+        "par_spot_selection_mode": "auto",
+        "par_segmentation_model": "threshold_bright",
+        "par_brightness_thresh": 100,
+        "par_segmentation_params": {},
+        "par_xy_spots_thresh": 100,
+        "par_feature_selection": "peaks",
+        "par_spot_spacing": "random",
+        "min_par_pixels": 80,
+        "size_stats_plot_format": "png",
+        "size_stats_ci_tolerance": null,
+        "size_stats_ci_quantities": [
+          "D50"
+        ],
+        "size_stats_max_n_frames": 500,
+        "size_stats_max_time_min": null,
+        "include_eds_auto_particles": true
+      },
+      "bulk_meas_cfg": {
+        "grid_spot_spacing_um": 10.0,
+        "min_xsp_spots_distance_um": 3.0,
+        "image_frame_width_um": 100.0,
+        "randomize_frames": false,
+        "exclude_sample_margin": false
+      },
+      "exp_stds_cfg": {
+        "is_exp_std_measurement": true,
+        "formula": "EuPO4",
+        "els_to_use_for_mean_PB_calc": [
+          "all"
+        ],
+        "generate_separate_std_dict": false,
+        "min_acceptable_PB_ratio": 10.0,
+        "quant_flags_accepted": [
+          0
+        ]
+      },
+      "saved_images_extension": "png",
+      "save_raw_images": false,
+      "annotate_particle_images": false
+    },
+    "sample_substrate_cfg": {
+      "elements": [
+        "C",
+        "O",
+        "Al"
+      ],
+      "type": "Ctape",
+      "shape": "circle",
+      "auto_detection": false,
+      "stub_w_mm": 12.0
+    },
+    "plot_cfg": {
+      "show_unused_comps_clust": true,
+      "els_excluded_clust_plot": [],
+      "els_to_plot": [],
+      "show_legend_clustering": true,
+      "save_plots": true,
+      "show_plots": false,
+      "use_custom_plots": false,
+      "custom_plot_file": null,
+      "plot_best_mixture": true,
+      "intermixing_violin_plots": null
+    }
+  },
+  "sample_id": "EuPO4_mini",
+  "sample_path": "/Users/Andrea_1/Desktop/Work/Codes/Repositories/AutoEMXSp/tests/inputs/EuPO4_mini",
+  "spectra": [
+    {
+      "spectrum_id": "0",
+      "total_counts": 50840,
+      "live_acquisition_time": 1.0,
+      "acquisition_details": {
+        "frame_id": "AA26",
+        "particle_id": null,
+        "spot_coordinates": {
+          "machine_coordinates": {
+            "x": 23.325,
+            "y": 27.763
+          },
+          "pixel_coordinates": [
+            960,
+            600
+          ]
+        }
+      },
+      "spectrum_relpath": "spectra/spectrum_0.msa",
+      "instrument_background_relpath": null,
+      "quantification_results": []
+    }
+  ],
+  "active_quant": 0,
+  "quantifications": [
+    {
+      "quantification_id": 0,
+      "label": "Quant 0 ",
+      "autoemx_version": "<=1.4.0",
+      "sample_elements": [
+        "Eu",
+        "P",
+        "O"
+      ],
+      "substrate_elements": [
+        "C",
+        "O",
+        "Al"
+      ],
+      "els_w_fr": {
+        "Eu": 0.6153999118198389,
+        "P": 0.12543267091895896,
+        "O": 0.2591674172612021
+      },
+      "options": {
+        "method": "PB",
+        "spectrum_lims": [
+          14,
+          1100
+        ],
+        "fit_tolerance": 0.0001,
+        "use_instrument_background": false,
+        "is_particle": false,
+        "beam_energy_keV": 15.0,
+        "emergence_angle": 28.5,
+        "det_ch_offset": -0.032459,
+        "det_ch_width": 0.009934,
+        "is_known_phase_mixture": false,
+        "min_total_counts_fraction": 0.9,
+        "identify_missing_elements": false,
+        "identification_seed_spectra": 10,
+        "identification_z_range": [
+          5,
+          83
+        ],
+        "identification_excluded_elements": [
+          "Kr",
+          "Ne",
+          "Pm",
+          "Rn",
+          "Tc",
+          "Xe"
+        ]
+      },
+      "reference_values_by_el_line": {
+        "Al_Ka1": 10258.139403291123,
+        "C_Ka1": 5544.823801876413,
+        "O_Ka1": 6564.988701885536,
+        "P_Ka1": 9515.392093546725
+      },
+      "reference_lines_by_element": {
+        "Al": "Al_Ka1",
+        "C": "C_Ka1",
+        "O": "O_Ka1",
+        "P": "P_Ka1"
+      },
+      "active_clustering_analysis_index": 0,
+      "clustering_analyses": [
+        {
+          "config": {
+            "clustering_id": 0,
+            "method": "kmeans",
+            "geometry": "euclidean",
+            "features": "at_fr",
+            "k_forced": null,
+            "k_resolved": null,
+            "k_finding_method": "silhouette",
+            "max_k": 6,
+            "ref_formulae": [],
+            "do_matrix_decomposition": true,
+            "max_analytical_error_percent": 5.0,
+            "min_bckgrnd_cnts": 10.0,
+            "quant_flags_accepted": [
+              0,
+              -1
+            ],
+            "dbscan": {
+              "eps": null,
+              "min_samples": 3,
+              "metric": "euclidean"
+            },
+            "aitchison": {
+              "detection_limit_percent": 0.5,
+              "auto_near_zero_percent": 1.0,
+              "auto_max_near_zero_fraction": 0.1
+            },
+            "auto_merge_clusters": false,
+            "cluster_merge": {
+              "dip_alpha": 0.05,
+              "max_gap_ratio": 1.0,
+              "dbscan_min_samples": 5,
+              "dbscan_eps_factor": 3.0
+            },
+            "mixture": {
+              "max_n_phases": 4,
+              "max_recon_error": 0.4,
+              "max_recon_error_binary": 1.0,
+              "recon_error_alpha": 15.0,
+              "conf_sigma": 0.5,
+              "single_phase_max_rms_dist": 0.03,
+              "single_phase_min_ref_conf": 0.5,
+              "nmf_min_mixture_conf": 0.5,
+              "equivalent_recon_error_tol": 0.01,
+              "max_reported_mixtures": 5,
+              "report_within_conf_ratio": 0.9,
+              "min_reported_conf_ratio": 0.5,
+              "collapse_equivalent_mixtures": true,
+              "equivalent_span_tol": 0.005
+            }
+          },
+          "result": null
+        }
+      ]
+    }
+  ],
+  "particles": [],
+  "frames": [],
+  "segmentations": [],
+  "size_measurements": [],
+  "size_results": [],
+  "active_size_result": null
+}

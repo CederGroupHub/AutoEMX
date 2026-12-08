@@ -52,6 +52,8 @@ class Background_Model:
         Cached previous rho-z z limit.
     prev_w_frs : any
         Cached previous weight fractions.
+    prev_line_el : any
+        Cached previous line element (see `_abs_attenuation_phirho`).
     rhoz_values : any
         rhoz_values computed for a given rhoz_limit.
 
@@ -86,6 +88,7 @@ class Background_Model:
     prev_rhoz_par_slope = None
     prev_rhoz_limit = None
     prev_w_frs = None
+    prev_line_el = None
     rhoz_values = None
 
     def __init__(
@@ -136,6 +139,7 @@ class Background_Model:
         Background_Model.prev_rhoz_par_slope = None
         Background_Model.prev_rhoz_limit = None
         Background_Model.prev_w_frs = None
+        Background_Model.prev_line_el = None
         Background_Model.rhoz_values = None
     
     
@@ -232,12 +236,18 @@ class Background_Model:
     # X-ray absorption attenuation
     # =============================================================================
     @staticmethod
-    def _mass_abs_coeff(x, **el_fr_params):
-        """Computes the total mass absorption coefficient (μ/ρ) for a compound."""
+    def _mass_abs_coeff(x, line_el=None, **el_fr_params):
+        """
+        Computes the total mass absorption coefficient (μ/ρ) for a compound.
+
+        line_el: element emitting the X-rays at energies x, when x are characteristic line energies (None for the
+        continuum). Its own contribution then includes the effective M-line self-absorption factor of rare earths
+        (see autoemx.data.Xray_absorption_coeffs), while all other elements absorb as for the continuum.
+        """
         mass_abs_coeff = np.zeros(len(x))
         els, w_frs, _ = Background_Model._get_els_frs(**el_fr_params)
         for el, w_fr in zip(els, w_frs):
-            mass_abs_coeff += xray_mass_absorption_coeff(el, x) * w_fr
+            mass_abs_coeff += xray_mass_absorption_coeff(el, x, self_absorption=(el == line_el)) * w_fr
         return mass_abs_coeff
 
 
@@ -276,14 +286,21 @@ class Background_Model:
     
     @staticmethod
     def _abs_attenuation_phirho(
-        x, det_angle=28.5, rhoz_par_offset=0, rhoz_par_slope=0, rhoz_lim=0.001, adr_abs=1, **el_fr_params
+        x, det_angle=28.5, rhoz_par_offset=0, rhoz_par_slope=0, rhoz_lim=0.001, adr_abs=1, line_el=None,
+        **el_fr_params
     ):
-        """Absorption correction based on ionization depth distribution (phi-rho model)."""
+        """
+        Absorption correction based on ionization depth distribution (phi-rho model).
+
+        line_el: pass the emitting element when x are energies of its characteristic lines (absorption of peaks, e.g.
+        for absorption-corrected peak weights), so that rare-earth M lines get their effective self-absorption.
+        Leave None for the background (continuum).
+        """
         els, w_frs, at_frs = Background_Model._get_els_frs(**el_fr_params)
         
         E0 = Background_Model.cls_beam_e
         U0 = E0 / x
-        mu = Background_Model._mass_abs_coeff(x, **el_fr_params)
+        mu = Background_Model._mass_abs_coeff(x, line_el=line_el, **el_fr_params)
         nu = Background_Model._nu_sample(E0, els, w_frs)
         
         phi0 = 1 + (nu * U0 * np.log(U0)) / (U0 - 1)
@@ -303,10 +320,12 @@ class Background_Model:
             x is not Background_Model.prev_x
             or Background_Model.prev_rhoz_limit != rhoz_lim
             or Background_Model.prev_w_frs != w_frs
+            or Background_Model.prev_line_el != line_el
         ):
             Background_Model.prev_x = x
             Background_Model.prev_rhoz_limit = rhoz_lim
             Background_Model.prev_w_frs = w_frs
+            Background_Model.prev_line_el = line_el
             Background_Model.prev_rhoz_par_offset = rhoz_par_offset
             Background_Model.prev_rhoz_par_slope = rhoz_par_slope
             Background_Model.rhoz_values = np.linspace(0, rhoz_lim, 10**3)
