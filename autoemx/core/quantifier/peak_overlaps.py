@@ -109,17 +109,40 @@ def _get_free_area_lines(
     return free_lines
 
 
-def _get_candidate_quant_lines(free_lines: Dict[str, float], beam_energy_keV: Optional[float]) -> List[str]:
+def _get_candidate_quant_lines(
+    free_lines: Dict[str, float], beam_energy_keV: Optional[float]
+) -> List[Tuple[str, bool]]:
     """
     Lines that may be used to quantify an element, as selected by XSp_Quantifier among its fitted reference
-    lines (XSp_Quantifier.get_candidate_quant_lines). Only lines with a free area can have the largest area
-    among the candidates, as tied lines are weaker than their reference. The final choice among multiple
-    candidates depends on the fitted peak areas, so all candidates are returned.
+    lines (XSp_Quantifier.get_candidate_quant_lines), each with a flag telling whether its use is only possible
+    (True) rather than expected (False). Only lines with a free area can have the largest area among the
+    candidates, as tied lines are weaker than their reference.
+
+    - If the element has ideal lines (above the energy and overvoltage thresholds), the choice among them
+      depends on the fitted peak areas, so all of them are returned as expected.
+    - Otherwise, XSp_Quantifier uses the fitted reference line with the largest area. The first line in the
+      order of XSp_Quantifier.xray_quant_ref_lines is returned as expected. If it is well excited (overvoltage
+      above the threshold, i.e. it is not ideal only because of its low energy, e.g. Y La1 at 1.92 keV), it
+      dominates the weaker lines (e.g. Y Mz1 at 0.13 keV), which are not returned. If it is poorly excited
+      (e.g. Ge Ka1 at 15 keV), a lower line may have a larger area (e.g. Ge La1), so the other lines are
+      returned as possible.
     """
     ref_lines = {line: en for line, en in free_lines.items() if line in XSp_Quantifier.xray_quant_ref_lines}
     if beam_energy_keV is None:
-        return list(ref_lines)
-    return XSp_Quantifier.get_candidate_quant_lines(ref_lines, beam_energy_keV)
+        return [(line, False) for line in ref_lines]
+
+    def well_excited(en: float) -> bool:
+        return beam_energy_keV / en > XSp_Quantifier.ideal_ref_line_overvoltage
+
+    if any(en > XSp_Quantifier.ideal_ref_line_energy_threshold and well_excited(en) for en in ref_lines.values()):
+        return [(line, False) for line in XSp_Quantifier.get_candidate_quant_lines(ref_lines, beam_energy_keV)]
+    ordered = sorted(ref_lines, key=XSp_Quantifier.xray_quant_ref_lines.index)
+    if not ordered:
+        return []
+    first, others = ordered[0], ordered[1:]
+    if well_excited(ref_lines[first]):
+        return [(first, False)]
+    return [(first, False)] + [(line, True) for line in others]
 
 
 def get_peak_overlaps(
@@ -156,7 +179,9 @@ def get_peak_overlaps(
     list of dict
         One entry per overlapping quantification line, sorted by increasing separation in sigmas, with keys
         'element' (sample element whose quantification may be inaccurate), 'line' (its quantification line,
-        a dict with 'element', 'line', 'energy_keV'), 'severity' (of the closest overlap) and 'overlapping'
+        a dict with 'element', 'line', 'energy_keV'), 'severity' (of the closest overlap), 'possible' (True if
+        the line is only possibly used for quantification, depending on the fitted peak areas, see
+        _get_candidate_quant_lines) and 'overlapping'
         (lines with free area overlapping with it, dicts with 'element', 'line', 'energy_keV',
         'separation_eV', 'separation_sigma', 'severity', sorted by increasing separation).
     """
@@ -176,7 +201,7 @@ def get_peak_overlaps(
 
     overlaps = []
     for el in els_sample:
-        for quant_line in _get_candidate_quant_lines(free_lines[el], beam_energy_keV):
+        for quant_line, is_possible in _get_candidate_quant_lines(free_lines[el], beam_energy_keV):
             quant_energy = free_lines[el][quant_line]
             overlapping = []
             for other_el, lines in free_lines.items():
@@ -202,6 +227,7 @@ def get_peak_overlaps(
                 "element": el,
                 "line": {"element": el, "line": quant_line, "energy_keV": round(quant_energy, 4)},
                 "severity": overlapping[0]["severity"],
+                "possible": is_possible,
                 "overlapping": overlapping,
             })
     overlaps.sort(key=lambda o: o["overlapping"][0]["separation_sigma"])
@@ -224,6 +250,12 @@ def format_overlap(overlap: dict) -> str:
         for o in overlap["overlapping"]
     )
     whose = "whose area is" if len(overlap["overlapping"]) == 1 else "whose areas are"
+    if overlap.get("possible"):
+        return (
+            f"{overlap['element']} may be inaccurately quantified if its peak {format_line(overlap['line'])} is "
+            f"used as reference (possible, as its main reference line is poorly excited at this beam energy): "
+            f"it overlaps with {others}, {whose} also fitted freely."
+        )
     return (
         f"{overlap['element']} may be inaccurately quantified: its reference peak {format_line(overlap['line'])} "
         f"overlaps with {others}, {whose} also fitted freely."

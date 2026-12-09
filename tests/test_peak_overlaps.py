@@ -76,6 +76,22 @@ def test_free_area_el_lines():
     assert _summary(overlaps) == {"Fe La1": ["Fe Lb1"]}
 
 
+def test_weak_lines_of_well_excited_elements_are_not_warned_about():
+    # Y has no line above 2 keV at 15 keV, but Y La1 (1.92 keV) is well excited and dominates Y Mz1 (0.13 keV),
+    # so the Y Mz1 / Zr Mz1 overlap is irrelevant
+    overlaps = get_peak_overlaps("EDS", ["Y", "Zr", "O"], beam_energy_keV=15)
+    assert "Y Mz1" not in _summary(overlaps)
+
+
+def test_lines_of_poorly_excited_elements_are_possible_overlaps():
+    # Ge Ka1 (9.89 keV) is poorly excited at 15 keV, so Ge La1 may have the largest area and be used
+    overlaps = get_peak_overlaps("EDS", ["Ge"], beam_energy_keV=15)
+    ge_la1 = next(o for o in overlaps if o["line"]["line"] == "La1")
+    assert ge_la1["possible"]
+    assert "if its peak Ge La1" in format_peak_overlaps_warning([ge_la1])
+    assert not any(o["possible"] for o in get_peak_overlaps("EDS", ["S", "Mo"], beam_energy_keV=15))
+
+
 def test_severity_depends_on_energy():
     # ~170 eV is still a significant overlap at ~10 keV, where the detector peaks are broad
     overlaps = get_peak_overlaps("EDS", ["Ge", "Au"], [], 20, (0.14, 15))
