@@ -14,9 +14,9 @@ import pytest
 from autoemx.data.Xray_absorption_coeffs import (
     ELAM_BLEND_EV,
     _elam_m45_tables,
-    _m_line_self_abs_table,
+    _line_self_abs_table,
     henke_mass_absorption_coeff,
-    m_line_self_absorption_factor,
+    line_self_absorption_factor,
     xray_mass_absorption_coeff,
 )
 from autoemx.core.fitter.background import Background_Model
@@ -32,8 +32,13 @@ def test_tables_load():
     for el, (E, mu) in elam.items():
         assert np.all(np.diff(E) > 0), el
         assert np.all(mu > 0), el
-    factors = _m_line_self_abs_table()
-    assert {el: f for el, (f, _, _) in factors.items()} == dict(Pr=0.93, Sm=1.73, Eu=1.30, Gd=1.39, Tb=1.21, Ho=1.96)
+    factors = _line_self_abs_table()
+    assert {el: f for el, (f, *_) in factors.items()} == dict(Pr=0.93, Sm=1.73, Eu=1.30, Gd=1.39, Tb=1.21, Ho=1.96,
+                                                              Ge=0.23)
+    for el, (_, lo, full, hi) in factors.items():
+        assert lo < full <= hi, el
+        if el in elam:  # rare earths: the factor ends with the Elam window
+            assert hi == elam[el][0][-1], el
 
 
 def test_elam_inside_window_henke_outside():
@@ -71,13 +76,23 @@ def test_self_absorption_factor():
     # Below M5 (Mz), for elements without a factor (Nd: Elam), and for other elements: no factor
     assert xray_mass_absorption_coeff("Eu", EU_MZ1, self_absorption=True) == pytest.approx(
         xray_mass_absorption_coeff("Eu", EU_MZ1))
-    assert m_line_self_absorption_factor("Nd", 1.0) == pytest.approx([1.0])
+    assert line_self_absorption_factor("Nd", 1.0) == pytest.approx([1.0])
     assert xray_mass_absorption_coeff("Fe", 1.2, self_absorption=True) == pytest.approx(xray_mass_absorption_coeff("Fe", 1.2))
     # Full factor from M5 to M4 + 50 eV, back to 1 at the window end
-    _, m5, m4 = _m_line_self_abs_table()["Eu"]
-    hi = _elam_m45_tables()["Eu"][0][-1]
-    f = m_line_self_absorption_factor("Eu", np.array([m5 - 1, m5 + 1, m4 + 49, (m4 + 50 + hi) / 2, hi + 1]) / 1000)
+    _, m5, full, hi = _line_self_abs_table()["Eu"]
+    f = line_self_absorption_factor("Eu", np.array([m5 - 1, m5 + 1, full - 1, (full + hi) / 2, hi + 1]) / 1000)
     assert f == pytest.approx([1.0, 1.30, 1.30, 1.15, 1.0])
+
+
+def test_ge_lb1_self_absorption():
+    """Ge Lb1 straddles Ge's L3 edge: 0.23 x Henke for Ge's own lines just above L3, Henke for everything else."""
+    lb1, la1, lb3 = 1.2183, 1.1878, 1.2938
+    for e in (lb1, la1, lb3):
+        assert xray_mass_absorption_coeff("Ge", e) == pytest.approx(henke_mass_absorption_coeff("Ge", e)[0])
+    assert xray_mass_absorption_coeff("Ge", lb1, self_absorption=True) == pytest.approx(
+        0.23 * henke_mass_absorption_coeff("Ge", lb1)[0])
+    for e in (la1, lb3):  # below L3, or well above it
+        assert xray_mass_absorption_coeff("Ge", e, self_absorption=True) == pytest.approx(xray_mass_absorption_coeff("Ge", e))
 
 
 def test_line_el_scales_only_the_emitters_own_absorption():

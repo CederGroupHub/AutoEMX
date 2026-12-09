@@ -66,10 +66,12 @@ def test_free_area_lines_of_substrate_and_non_quantification_lines():
 
 
 def test_free_area_el_lines():
-    # Ge Lb1 is fitted with a free area by default, and overlaps Mg Ka
-    assert "Ge Lb1" in _summary(get_peak_overlaps("EDS", ["Mg", "O"], ["Ge"], 15, ENERGY_RANGE))["Mg Ka1"]
+    # A free Ge Lb1 overlaps Mg Ka; Ge Lb1 is tied by default (its absorption is corrected, see line_self_absorption.csv)
+    overlaps = get_peak_overlaps("EDS", ["Mg", "O"], ["Ge"], 15, ENERGY_RANGE, free_area_el_lines=["Ge_Lb1"])
+    assert "Ge Lb1" in _summary(overlaps)["Mg Ka1"]
+    assert "Ge Lb1" not in _summary(get_peak_overlaps("EDS", ["Mg", "O"], ["Ge"], 15, ENERGY_RANGE)).get("Mg Ka1", [])
     overlaps = get_peak_overlaps("EDS", ["Mg", "O"], ["Ge"], 15, ENERGY_RANGE, free_area_el_lines=[])
-    assert "Ge Lb1" not in _summary(overlaps)["Mg Ka1"]
+    assert "Ge Lb1" not in _summary(overlaps).get("Mg Ka1", [])
     # Lines made free by the user are considered, also within the same element (Fe is quantified with Fe La at 5 keV)
     assert get_peak_overlaps("EDS", ["Fe"], [], 5, ENERGY_RANGE, free_area_el_lines=[]) == []
     overlaps = get_peak_overlaps("EDS", ["Fe"], [], 5, ENERGY_RANGE, free_area_el_lines=["Fe_Lb1"])
@@ -84,8 +86,9 @@ def test_weak_lines_of_well_excited_elements_are_not_warned_about():
 
 
 def test_lines_of_poorly_excited_elements_are_possible_overlaps():
-    # Ge Ka1 (9.89 keV) is poorly excited at 15 keV, so Ge La1 may have the largest area and be used
-    overlaps = get_peak_overlaps("EDS", ["Ge"], beam_energy_keV=15)
+    # Ge Ka1 (9.89 keV) is poorly excited at 15 keV, so Ge La1 may have the largest area and be used (here with a
+    # free Ge Lb1 overlapping it)
+    overlaps = get_peak_overlaps("EDS", ["Ge"], beam_energy_keV=15, free_area_el_lines=["Ge_Lb1"])
     ge_la1 = next(o for o in overlaps if o["line"]["line"] == "La1")
     assert ge_la1["possible"]
     assert "if its peak Ge La1" in format_peak_overlaps_warning([ge_la1])

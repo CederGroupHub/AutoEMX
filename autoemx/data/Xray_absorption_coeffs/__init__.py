@@ -23,6 +23,11 @@ with them, the standards agree within 0.1-0.3 % (Gd 4.5 %, between two GdPO4 sta
 the fit, lands within 0.4 %. Elam made Er and Yb fits worse, so Er onward keep Henke. Report: "Report_rare_earth_
 absorption.pptx" (SEM EDX automation project folder).
 
+Ge Lb1 gets an effective factor too (0.23 on Henke): it lies 1.3 eV above Ge's own L3 edge, so it straddles the edge
+and is absorbed far less than the tabulated value above it. Tested (December 2026) on 60 spectra of Ge (5 sessions)
+and 37 of GeO2 powder, La1 and Lb1 free: the measured GeO2/Ge Lb1/La1 ratio is 1.085 +- 0.033, against 1.45 with
+Henke and 1.29 with Elam.
+
 Created on Wed Jan 15 15:31:09 2025
 
 @author: Andrea
@@ -49,12 +54,10 @@ xray_sf_dir = os.path.join(script_dir, 'Xray_scattering_factors')
 
 # Elam values around the M4,5 edges of Pr-Ho (see the header of the file for the source)
 ELAM_M45_FILE = os.path.join(script_dir, 'Elam_M45_edges.csv')
-# Effective factors (on Elam) for the absorption of an element's own M lines above its M5 edge
-M_LINE_SELF_ABS_FILE = os.path.join(script_dir, 'M_line_self_absorption.csv')
+# Effective factors for the absorption of an element's own lines just above one of its edges (rare-earth Ma, Mb; Ge Lb1)
+LINE_SELF_ABS_FILE = os.path.join(script_dir, 'line_self_absorption.csv')
 # Width (eV) over which Elam blends into Henke at both ends of each Elam window, so that the coefficient is continuous
 ELAM_BLEND_EV = 20.0
-# The self-absorption factor applies in full from M5 to M4 + this (eV), then tapers linearly to 1 at the window end
-SELF_ABS_FULL_ABOVE_M4_EV = 50.0
 
 
 def _xray_wavelength_from_energy(energy_eV):
@@ -119,10 +122,11 @@ def _elam_m45_tables():
 
 
 @functools.lru_cache(maxsize=None)
-def _m_line_self_abs_table():
-    """{symbol: (factor, M5_eV, M4_eV)} from M_line_self_absorption.csv."""
-    df = pd.read_csv(M_LINE_SELF_ABS_FILE, comment='#')
-    return {r.element: (float(r.factor), float(r.M5_eV), float(r.M4_eV)) for r in df.itertuples()}
+def _line_self_abs_table():
+    """{symbol: (factor, start_eV, full_until_eV, end_eV)} from line_self_absorption.csv."""
+    df = pd.read_csv(LINE_SELF_ABS_FILE, comment='#')
+    return {r.element: (float(r.factor), float(r.start_eV), float(r.full_until_eV), float(r.end_eV))
+            for r in df.itertuples()}
 
 
 def _blend_weight(E_eV, lo, hi):
@@ -130,14 +134,15 @@ def _blend_weight(E_eV, lo, hi):
     return np.clip((E_eV - lo) / ELAM_BLEND_EV, 0, 1) * np.clip((hi - E_eV) / ELAM_BLEND_EV, 0, 1)
 
 
-def m_line_self_absorption_factor(element, energies):
+def line_self_absorption_factor(element, energies):
     '''
-    Factor on the (Elam) mass absorption coefficient of a rare earth for its own M lines.
+    Factor on the mass absorption coefficient of an element for its own lines just above one of its edges.
 
-    Ma and Mb sit on the 3d->4f absorption resonance at the M5/M4 edges, which is not in any atomic table. The
-    factors were fitted on standards with two chemistries per element (see M_line_self_absorption.csv and the
-    module docstring). The factor applies in full from the M5 edge to 50 eV above M4, then tapers linearly to 1 at the
-    end of the Elam window; it is 1 below M5 and for elements not in the file (Elam alone).
+    Rare earths (Pr-Ho): Ma and Mb sit on the 3d->4f absorption resonance at the M5/M4 edges, which is not in any
+    atomic table (factor on Elam). Ge: Lb1 straddles the L3 edge (factor on Henke). The factors were fitted on
+    standards of two chemistries per element (see line_self_absorption.csv and the module docstring). Each applies in
+    full from start_eV to full_until_eV, then tapers linearly to 1 at end_eV; it is 1 outside, and for elements not
+    in the file.
 
     Parameters
     ----------
@@ -154,14 +159,12 @@ def m_line_self_absorption_factor(element, energies):
     el_obj = _to_element(element)
     E = _to_energy_array(energies) * 1000
     fac = np.ones_like(E)
-    entry = _m_line_self_abs_table().get(el_obj.symbol)
+    entry = _line_self_abs_table().get(el_obj.symbol)
     if entry is None:
         return fac
-    sc, m5, m4 = entry
-    hi = _elam_m45_tables()[el_obj.symbol][0][-1]
-    a = m4 + SELF_ABS_FULL_ABOVE_M4_EV
+    sc, lo, a, hi = entry
     taper = sc + (1 - sc) * (E - a) / max(hi - a, 1e-6)
-    return np.where(E < m5, 1.0, np.where(E <= a, sc, np.where(E <= hi, taper, 1.0)))
+    return np.where(E < lo, 1.0, np.where(E <= a, sc, np.where(E <= hi, taper, 1.0)))
 
 
 def henke_mass_absorption_coeff(element, energies):
@@ -196,8 +199,8 @@ def xray_mass_absorption_coeff(element, energies, self_absorption=False):
 
     self_absorption : bool, optional
         True when the energies are those of lines emitted by `element` itself (absorption of an element's own lines):
-        the effective M-line factor of m_line_self_absorption_factor is then applied. Use False (default) for the
-        continuum and for other elements' lines.
+        the effective factor of line_self_absorption_factor is then applied (rare-earth Ma, Mb; Ge Lb1). Use False
+        (default) for the continuum and for other elements' lines.
 
     Returns
     -------
@@ -222,8 +225,8 @@ def xray_mass_absorption_coeff(element, energies, self_absorption=False):
             # Geometric blend: continuous, and equal to Elam (w = 1) inside the window
             mass_abs = mass_abs.copy()
             mass_abs[in_win] = mass_abs[in_win] ** (1 - w[in_win]) * mu_elam[in_win] ** w[in_win]
-        if self_absorption:
-            mass_abs = mass_abs * m_line_self_absorption_factor(el_obj, energies)
+    if self_absorption:
+        mass_abs = mass_abs * line_self_absorption_factor(el_obj, energies)
 
     # If the input was a single value, return a single value
     if energies.size == 1:

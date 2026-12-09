@@ -1,0 +1,22 @@
+# Effective factors on the mass absorption coefficient for the absorption of an element's own lines just above one of
+# its absorption edges, where no atomic table describes the absorption. Fitted so that standards of different
+# chemistry give the same pure-element line ratio (15 kV, PhenomXL). The factor applies in full from start_eV to
+# full_until_eV, tapers linearly to 1 at end_eV, and is 1 outside.
+# range_68pct: 68 % range from the standard errors of the standards' means.
+#
+# Pr-Ho (December 2026): own Ma, Mb above M5, on the 3d->4f resonance at the M5/M4 edges. Factor on Elam. Fits with
+#   Ma1, Mz1, Mz2, Mg free and Elam background near the M4,5 edges; pure weight = (Mz1+Mz2)/Ma1.
+#   start = M5, full until M4 + 50 eV, end = end of the Elam window (xraydb edge energies).
+#   Elements of Z 59-67 not listed (Nd, Pm, Dy) use Elam (factor 1).
+# Ge (December 2026): own Lb1 (1218.3 eV) is 1.3 eV above the L3 edge (1217.0 eV), so it straddles the edge.
+#   Factor on Henke. Fits with La1 and Lb1 free; pure weight = Lb1/La1 (0.671 in pure Ge, 60 spectra, 5 sessions).
+#   Fitted to GeO2/Ge = 1.085 +- 0.033 (Henke alone predicts 1.45, Elam 1.29, absorption below the edge 1.01).
+#   start = Henke L3 edge, the window covers Lb1, Lg5 and L2-N3 (1218-1227 eV).
+element,factor,range_68pct,start_eV,full_until_eV,end_eV,standards
+Pr,0.93,0.82-1.06,928.8,998.3,1028.3,"Pr6O11 powder; PrPO4"
+Sm,1.73,1.52-2.10,1083.4,1160.9,1414.8,"Sm2O3 powder; SmPO4"
+Eu,1.3,1.07-1.48,1127.5,1208.6,1476.0,"Eu2O3 powder; EuPO4"
+Gd,1.39,1.30-1.48,1189.6,1271.9,1539.0,"Gd2O3 powder; GdPO4 (2 standards); Gd3Ga5O12 used as check"
+Tb,1.21,0.99-1.47,1241.1,1326.9,1458.9,"Tb4O7 powder; TbPO4"
+Ho,1.96,1.61-2.38,1351.0,1442.0,1736.0,"Ho2O3 powder; HoPO4"
+Ge,0.23,0.20-0.28,1216.5,1230.0,1230.0,"Ge (5 sessions); GeO2 powder"

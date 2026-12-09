@@ -28,7 +28,7 @@ from .detector_response import DetectorResponseFunction
 OVERLAP_SEPARATION_SIGMAS = 3
 
 # Lines whose area is fitted freely by default, in addition to the reference lines
-DEFAULT_FREE_AREA_EL_LINES = ('Ge_Lb1', 'Ce_Mz1')
+DEFAULT_FREE_AREA_EL_LINES = ('Ce_Mz1',)
 
 
 class Peaks_Model:

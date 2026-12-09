@@ -42,6 +42,7 @@ Recalibrated weights for Si, Bi, Pb, V, and In, along with the following:
 | 25 | Mn Kβ     | Recalibration                                        |
 | 26 | Fe Lα     | Recalibration                                        |
 | 28 | Ni Lα     | Calibrated by NIST, but slightly overestimated     |
+| 32 | Ge Lα     | Lb1 0.507 → 0.671: pure-Ge Lb1/La1 fitted with Lb1 free (60 spectra, 5 sessions, 15 kV) |
 | 34 | Se Lα     | Calibrated by NIST, but slightly underestimated    |
 | 56 | Ba Mζ     | Previously calibrated, but at half the actual signal |
 | 57 | La Mζ     | Previously calibrated, but at 60% of the actual signal |
