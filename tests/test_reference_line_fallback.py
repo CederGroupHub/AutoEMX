@@ -52,6 +52,19 @@ def test_reference_lines_recorded_for_run():
     assert list(notes) == ["Br"] and "Br_La1 used instead of Br_Ka1" in notes["Br"]
 
 
+def test_area_dependent_reference_lines_recorded_for_run():
+    # Ge at 15 kV: no ideal line (Ka1 overvoltage 1.52, La1 below 2 keV), so each spectrum uses the larger peak
+    # (La1 in practice). The run records both candidates, not Ka1 alone.
+    lines = Q.reference_lines_for_elements(["Ge", "O"], {"Ge_Ka1", "Ge_La1", "O_Ka1"}, beam_energy=15,
+                                           energy_range_keV=(0.1, 10.9))
+    assert lines == {"Ge": "Ge_Ka1|Ge_La1", "O": "O_Ka1"}
+    line, _ = Q.select_quant_line({"Ge_Ka1": 9.886, "Ge_La1": 1.188}, 15, has_standard=lambda l: True,
+                                  areas={"Ge_Ka1": 2.0e4, "Ge_La1": 6.0e4})
+    assert line in lines["Ge"].split(Q.REF_LINE_ALTERNATIVES_SEP)
+    # Only one of the candidates with a standard: that line, as before
+    assert Q.reference_lines_for_elements(["Ge"], {"Ge_Ka1"}, 15, (0.1, 10.9)) == {"Ge": "Ge_Ka1"}
+
+
 def test_interrupted_fit_comment_gives_reason():
     kwargs = dict(is_quant_fit_valid=False, bad_quant_flag=None, min_bckgrnd_ref_lines=None,
                   detectable_els_substrate=[], min_bckgrnd_cnts=None)

@@ -1010,6 +1010,12 @@ class LedgerModule:
         # Line used to quantify each element: chosen as by the quantifier, from the lines with a standard, the beam
         # energy and the fitted range (e.g. Br_La1 at 20 keV when there is no Br_Ka1 standard)
         energy_range = options.get("energy_range_keV") if isinstance(options, dict) else None
+        if not energy_range and isinstance(options, dict):
+            # Fitted range given as detector channels: converted with the detector calibration of the run
+            lims, offset, width = (options.get(k) for k in ("spectrum_lims", "det_ch_offset", "det_ch_width"))
+            if lims and offset is not None and width:
+                energy_range = (float(offset) + int(lims[0]) * float(width),
+                                float(offset) + (int(lims[1]) - 1) * float(width))
         if energy_range:
             fallback_notes: Dict[str, str] = {}
             reference_lines_by_element = XSp_Quantifier.reference_lines_for_elements(
@@ -1021,7 +1027,7 @@ class LedgerModule:
             )
             for el, note in fallback_notes.items():
                 logger.warning(f"⚠️ {el} is quantified with a fallback line: {note}.")
-        else:  # fitted range given as detector channels (older ledgers)
+        else:  # fitted range unknown (no energy range nor detector calibration in the options)
             reference_lines_by_element = QuantificationConfig.derive_reference_lines_by_element(
                 reference_values_by_el_line=sample_reference_values,
                 preferred_lines=XSp_Quantifier.xray_quant_ref_lines,

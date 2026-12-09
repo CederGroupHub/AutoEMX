@@ -36,6 +36,9 @@ class QuantificationDiagnostics(BaseModel):
         Minimum background counts under any reference peak used for quantification.
     missing_reference_peaks : list of str, optional
         Reference peaks that were absent or below the minimum acceptable PB ratio.
+    reference_lines : list of str, optional
+        Line used to quantify each element in this spectrum (e.g. ['Ge_La1', 'O_Ka1']). The run configuration records
+        several lines for an element when the choice depends on the fitted peak areas.
     added_elements : list of str, optional
         Elements found by the identification of missing elements, added to the fit and quantified.
     added_unquantified_elements : list of str, optional
@@ -52,6 +55,7 @@ class QuantificationDiagnostics(BaseModel):
     interrupted: Optional[bool] = None
     min_background_ref_lines: Optional[float] = None
     missing_reference_peaks: Optional[List[str]] = None
+    reference_lines: Optional[List[str]] = None
     added_elements: Optional[List[str]] = None
     added_unquantified_elements: Optional[List[str]] = None
     possible_elements: Optional[List[str]] = None
@@ -144,7 +148,8 @@ class QuantificationConfig(BaseModel):
     `use_project_specific_std_dict`).
     
     The `reference_lines_by_element` mapping records which spectral line was selected
-    for each element during this quantification run. This enables comparison between
+    for each element during this quantification run, or the candidate lines joined by '|' when each spectrum uses
+    the one with the largest fitted area (the line used is then in each spectrum's diagnostics). This enables comparison between
     runs to detect whether line selection changed, which would require requantification.
     """
 

@@ -174,6 +174,8 @@ class XSp_Quantifier:
     """
     #  Reference lines for quantification
     xray_quant_ref_lines = ['Ka1', 'La1', 'Ma1', 'Mz1']
+    # Separator of the candidate lines recorded for an element when the line used depends on the fitted peak areas
+    REF_LINE_ALTERNATIVES_SEP = '|'
 
     # Tolerance of the first fit in iterative quantification, when elemental fractions are still free
     initial_fit_tol = 1e-2
@@ -965,10 +967,14 @@ class XSp_Quantifier:
         fallback_notes: Optional[Dict[str, str]] = None,
     ) -> Dict[str, str]:
         """
-        Line used to quantify each element (as in _get_el_line_to_quantify, ranking lines by `xray_quant_ref_lines`
-        instead of peak areas), from the reference lines fitted for the beam energy and fitted energy range and the
-        lines with a standard. Elements without a line with a standard are left out. ``fallback_notes``, if given, is
-        filled with the note of each element quantified with a fallback line.
+        Line used to quantify each element (as in _get_el_line_to_quantify), from the reference lines fitted for the
+        beam energy and fitted energy range and the lines with a standard. Elements without a line with a standard are
+        left out. ``fallback_notes``, if given, is filled with the note of each element quantified with a fallback line.
+
+        When several candidate lines (see get_candidate_quant_lines) have a standard, each spectrum uses the one with
+        the largest fitted area, which is not known before fitting: all of them are recorded, joined by
+        ``REF_LINE_ALTERNATIVES_SEP`` in the order of `xray_quant_ref_lines` (e.g. 'Ge_Ka1|Ge_La1' at 15 kV). The line
+        used in each spectrum is in its QuantificationDiagnostics.reference_lines.
         """
         with_std = set(lines_with_standard)
         e_min, e_max = float(energy_range_keV[0]), float(energy_range_keV[1])
@@ -984,6 +990,13 @@ class XSp_Quantifier:
                 if line in cls.xray_quant_ref_lines and beam_energy / float(info['energy (keV)']) > min_overvoltage
                 and float(info['energy (keV)']) > e_min
             }
+            area_dependent = [line for line in cls.get_candidate_quant_lines(lines_energies, beam_energy)
+                              if line in with_std] if lines_energies else []
+            if len(area_dependent) > 1:
+                order = {line: rank for rank, line in enumerate(cls.xray_quant_ref_lines)}
+                area_dependent.sort(key=lambda el_line: order.get(el_line.split('_', 1)[1], len(order)))
+                out[el] = cls.REF_LINE_ALTERNATIVES_SEP.join(area_dependent)
+                continue
             el_line, note = cls.select_quant_line(lines_energies, beam_energy, has_standard=lambda l: l in with_std)
             if el_line is not None and el_line in with_std:
                 out[el] = el_line
@@ -1557,6 +1570,7 @@ class XSp_Quantifier:
                 interrupted=(quant_result is None),
                 min_background_ref_lines=min_background_ref_lines,
                 missing_reference_peaks=list(self.missing_reference_peaks),
+                reference_lines=list(self.ref_lines_for_quant) or None,
                 added_elements=self.added_elements,
                 added_unquantified_elements=self.added_unquantified_elements,
                 possible_elements=self.possible_elements,

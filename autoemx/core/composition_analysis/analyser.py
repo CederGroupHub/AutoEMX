@@ -1047,7 +1047,7 @@ class EMXSp_Composition_Analyzer:
         if qc is not None and qc.reference_lines_by_element:
             sample_elements = set(qc.sample_elements or [])
             reference_lines_by_element = [
-                el_line
+                el_line.replace('|', ' or ') + (' (largest peak)' if '|' in el_line else '')
                 for el, el_line in qc.reference_lines_by_element.items()
                 if el in sample_elements
             ]
