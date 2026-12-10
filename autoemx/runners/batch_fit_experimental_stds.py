@@ -55,7 +55,7 @@ def batch_fit_experimental_stds(
     min_acceptable_PB_ratio: Optional[float] = None,
     quant_flags_accepted: Optional[List[int]] = None,
     generate_separate_std_dict: bool = False,
-    spectra_to_exclude: Optional[Dict[str, List[int]]] = None,
+    spectra_to_exclude: Optional["Dict[str, List[int]] | List[int]"] = None,
     output_filename_suffix: str = '',
     verbose: bool = True,
     stds_path: Optional["str | Path"] = None,
@@ -105,10 +105,11 @@ def batch_fit_experimental_stds(
         Whether to update a separate standards file in the project folder instead of the main one
         (ExpStandardsConfig.generate_separate_std_dict). Default is False: the main standards library is updated,
         whatever the ledger saved at acquisition. Applies to this run only.
-    spectra_to_exclude : dict(str, list of int), optional
+    spectra_to_exclude : dict(str, list of int) or list of int, optional
         Spectra left out of the P/B ratios of each standard (mean, standard deviation, corrected P/B and the values
         written to the standards library), by 'Spectrum #': e.g. {'Ho2O3_powder': [0, 7, 12]}. They are still
-        fitted, and shown in pb_ratios.csv with Used = False. Applies to this run only. Default is None (none).
+        fitted, and shown in pb_ratios.csv with Used = False. A plain list (e.g. [0, 7]) is accepted when only one
+        standard is fitted. Applies to this run only. Default is None (none).
     output_filename_suffix : str, optional
         Suffix for the output filename.
     verbose : bool, optional
@@ -158,7 +159,20 @@ def batch_fit_experimental_stds(
                 f"{label} for all samples: {value}.\nEnsure this behaviour is intended, or provide "
                 f"sample-specific {label} by leaving {argname} as None and specifying them in the ledgers."
             )
-            
+
+    # A plain list of spectrum numbers is accepted when only one standard is fitted
+    if spectra_to_exclude is not None and not isinstance(spectra_to_exclude, dict):
+        if isinstance(spectra_to_exclude, (str, bytes)) or not hasattr(spectra_to_exclude, "__iter__"):
+            spectra_to_exclude = [spectra_to_exclude]
+        non_empty_ids = [s for s in std_ids if s]
+        if len(non_empty_ids) != 1:
+            raise TypeError(
+                "spectra_to_exclude must be a dict keyed by standard ID when fitting more than one standard, "
+                f"e.g. {{'{non_empty_ids[0] if non_empty_ids else 'Ho2O3_powder'}': [0, 7, 12]}}. "
+                f"Got {spectra_to_exclude!r}."
+            )
+        spectra_to_exclude = {non_empty_ids[0]: list(spectra_to_exclude)}
+
     results: List[Optional[EMXSp_Composition_Analyzer]] = []
     comp_analyzer: Optional[EMXSp_Composition_Analyzer] = None
 
