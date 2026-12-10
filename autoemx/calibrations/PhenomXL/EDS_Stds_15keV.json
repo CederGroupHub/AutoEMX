@@ -224,23 +224,6 @@
             }
           },
           {
-            "Corrected_PB": 7025.6,
-            "Rel_stdev_PB (%)": 11.25,
-            "Measured_PB": 717.1,
-            "Stdev_PB": 80.7,
-            "ID": "EuPO4",
-            "datetime": "2026-05-19 15:33:24",
-            "Formula": "EuPO4",
-            "Std_type": "bulk",
-            "Use_for_mean_calc": false,
-            "Mean_Z": {
-              "Statham2016": 34.18,
-              "Markowicz1984": 40.45,
-              "mass-averaged": 42.73,
-              "atomic-averaged": 18.33
-            }
-          },
-          {
             "Corrected_PB": 7053.0,
             "Rel_stdev_PB (%)": 3.94,
             "Measured_PB": 685.1,
@@ -392,13 +375,30 @@
               "mass-averaged": 54.57,
               "atomic-averaged": 29.6
             }
+          },
+          {
+            "Corrected_PB": 7489.4,
+            "Rel_stdev_PB (%)": 3.7,
+            "Measured_PB": 764.4,
+            "Stdev_PB": 28.3,
+            "ID": "EuPO4",
+            "datetime": "2026-12-10 10:01:07",
+            "Formula": "EuPO4",
+            "Std_type": "bulk",
+            "Use_for_mean_calc": false,
+            "Mean_Z": {
+              "Statham2016": 34.18,
+              "Markowicz1984": 40.45,
+              "mass-averaged": 42.73,
+              "atomic-averaged": 18.33
+            }
           }
         ],
         "reference_mean": {
           "Corrected_PB": 7701.9,
           "Rel_stdev_PB (%)": 2.35,
           "Stdev_PB": 181.3,
-          "datetime": "2026-12-05 11:18:25"
+          "datetime": "2026-12-10 10:01:07"
         }
       },
       "F_Ka1": {
@@ -590,23 +590,6 @@
             }
           },
           {
-            "Corrected_PB": 10549.0,
-            "Rel_stdev_PB (%)": 10.94,
-            "Measured_PB": 751.0,
-            "Stdev_PB": 82.2,
-            "ID": "EuPO4",
-            "datetime": "2026-05-19 15:33:24",
-            "Formula": "EuPO4",
-            "Std_type": "bulk",
-            "Use_for_mean_calc": false,
-            "Mean_Z": {
-              "Statham2016": 34.18,
-              "Markowicz1984": 40.45,
-              "mass-averaged": 42.73,
-              "atomic-averaged": 18.33
-            }
-          },
-          {
             "Corrected_PB": 11804.5,
             "Rel_stdev_PB (%)": 6.47,
             "Measured_PB": 792.5,
@@ -673,13 +656,30 @@
               "mass-averaged": 41.41,
               "atomic-averaged": 14.31
             }
+          },
+          {
+            "Corrected_PB": 11057.9,
+            "Rel_stdev_PB (%)": 1.51,
+            "Measured_PB": 787.2,
+            "Stdev_PB": 11.9,
+            "ID": "EuPO4",
+            "datetime": "2026-12-10 10:01:07",
+            "Formula": "EuPO4",
+            "Std_type": "bulk",
+            "Use_for_mean_calc": false,
+            "Mean_Z": {
+              "Statham2016": 34.18,
+              "Markowicz1984": 40.45,
+              "mass-averaged": 42.73,
+              "atomic-averaged": 18.33
+            }
           }
         ],
         "reference_mean": {
           "Corrected_PB": 10151.5,
           "Rel_stdev_PB (%)": 0.0,
           "Stdev_PB": 0.0,
-          "datetime": "2026-06-18 14:27:46"
+          "datetime": "2026-12-10 10:01:07"
         }
       },
       "S_Ka1": {
@@ -2535,12 +2535,12 @@
       "Eu_La1": {
         "entries": [
           {
-            "Corrected_PB": 1610.6,
-            "Rel_stdev_PB (%)": 11.35,
-            "Measured_PB": 1274.4,
-            "Stdev_PB": 144.7,
+            "Corrected_PB": 1708.6,
+            "Rel_stdev_PB (%)": 3.91,
+            "Measured_PB": 1352.0,
+            "Stdev_PB": 52.8,
             "ID": "EuPO4",
-            "datetime": "2026-05-19 15:33:24",
+            "datetime": "2026-12-10 10:01:07",
             "Formula": "EuPO4",
             "Std_type": "bulk",
             "Use_for_mean_calc": true,
@@ -2553,21 +2553,21 @@
           }
         ],
         "reference_mean": {
-          "Corrected_PB": 1610.6,
+          "Corrected_PB": 1708.6,
           "Rel_stdev_PB (%)": 0.0,
           "Stdev_PB": 0.0,
-          "datetime": "2026-05-19 15:33:24"
+          "datetime": "2026-12-10 10:01:07"
         }
       },
       "Eu_Ma1": {
         "entries": [
           {
-            "Corrected_PB": 695.7,
-            "Rel_stdev_PB (%)": 19.33,
-            "Measured_PB": 422.3,
-            "Stdev_PB": 81.6,
+            "Corrected_PB": 249.3,
+            "Rel_stdev_PB (%)": 3.13,
+            "Measured_PB": 156.7,
+            "Stdev_PB": 4.9,
             "ID": "EuPO4",
-            "datetime": "2026-05-19 15:33:24",
+            "datetime": "2026-12-10 10:01:07",
             "Formula": "EuPO4",
             "Std_type": "bulk",
             "Use_for_mean_calc": true,
@@ -2580,21 +2580,21 @@
           }
         ],
         "reference_mean": {
-          "Corrected_PB": 695.7,
+          "Corrected_PB": 249.3,
           "Rel_stdev_PB (%)": 0.0,
           "Stdev_PB": 0.0,
-          "datetime": "2026-05-19 15:33:24"
+          "datetime": "2026-12-10 10:01:07"
         }
       },
       "Eu_Mz1": {
         "entries": [
           {
-            "Corrected_PB": 73.4,
-            "Rel_stdev_PB (%)": 7.61,
-            "Measured_PB": 44.3,
-            "Stdev_PB": 3.4,
+            "Corrected_PB": 286.7,
+            "Rel_stdev_PB (%)": 3.93,
+            "Measured_PB": 173.0,
+            "Stdev_PB": 6.8,
             "ID": "EuPO4",
-            "datetime": "2026-05-19 15:33:24",
+            "datetime": "2026-12-10 10:01:07",
             "Formula": "EuPO4",
             "Std_type": "bulk",
             "Use_for_mean_calc": true,
@@ -2607,10 +2607,10 @@
           }
         ],
         "reference_mean": {
-          "Corrected_PB": 73.4,
+          "Corrected_PB": 286.7,
           "Rel_stdev_PB (%)": 0.0,
           "Stdev_PB": 0.0,
-          "datetime": "2026-05-19 15:33:24"
+          "datetime": "2026-12-10 10:01:07"
         }
       },
       "Gd_La1": {

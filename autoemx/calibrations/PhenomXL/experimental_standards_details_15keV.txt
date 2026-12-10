@@ -37,7 +37,6 @@ Mode: point | current: 4.3
     - ID=MgO; Corrected_PB=7883.2; Use_for_mean_calc=True
     - ID=LuPO4; Corrected_PB=6891.8; Use_for_mean_calc=False
     - ID=Ir; Corrected_PB=360.5; Use_for_mean_calc=False
-    - ID=EuPO4; Corrected_PB=7025.6; Use_for_mean_calc=False
     - ID=DyPO4; Corrected_PB=7053; Use_for_mean_calc=False
     - ID=GdPO4; Corrected_PB=7167.3; Use_for_mean_calc=False
     - ID=PrPO4; Corrected_PB=8783.9; Use_for_mean_calc=False
@@ -47,6 +46,7 @@ Mode: point | current: 4.3
     - ID=Ho2O3_powder; Corrected_PB=7269.4; Use_for_mean_calc=False
     - ID=Tb4O7_powder; Corrected_PB=8280.4; Use_for_mean_calc=False
     - ID=Sm2O3_powder; Corrected_PB=7442.8; Use_for_mean_calc=False
+    - ID=EuPO4; Corrected_PB=7489.4; Use_for_mean_calc=False
     - Mean Corrected_PB=7701.9
   Peak F_Ka1
     - ID=CaF2; Corrected_PB=7334; Use_for_mean_calc=True
@@ -67,11 +67,11 @@ Mode: point | current: 4.3
   Peak P_Ka1
     - ID=InP; Corrected_PB=10151.5; Use_for_mean_calc=True
     - ID=LuPO4; Corrected_PB=8879.3; Use_for_mean_calc=False
-    - ID=EuPO4; Corrected_PB=10549; Use_for_mean_calc=False
     - ID=DyPO4; Corrected_PB=11804.5; Use_for_mean_calc=False
     - ID=GdPO4; Corrected_PB=10058.4; Use_for_mean_calc=False
     - ID=PrPO4; Corrected_PB=11094.9; Use_for_mean_calc=False
     - ID=ErPO4; Corrected_PB=11218.8; Use_for_mean_calc=False
+    - ID=EuPO4; Corrected_PB=11057.9; Use_for_mean_calc=False
     - Mean Corrected_PB=10151.5
   Peak S_Ka1
     - ID=BaSO4; Corrected_PB=10777.3; Use_for_mean_calc=True
@@ -276,14 +276,14 @@ Mode: point | current: 4.3
     - ID=Sm2O3_powder; Corrected_PB=287.7; Use_for_mean_calc=True
     - Mean Corrected_PB=287.7
   Peak Eu_La1
-    - ID=EuPO4; Corrected_PB=1610.6; Use_for_mean_calc=True
-    - Mean Corrected_PB=1610.6
+    - ID=EuPO4; Corrected_PB=1708.6; Use_for_mean_calc=True
+    - Mean Corrected_PB=1708.6
   Peak Eu_Ma1
-    - ID=EuPO4; Corrected_PB=695.7; Use_for_mean_calc=True
-    - Mean Corrected_PB=695.7
+    - ID=EuPO4; Corrected_PB=249.3; Use_for_mean_calc=True
+    - Mean Corrected_PB=249.3
   Peak Eu_Mz1
-    - ID=EuPO4; Corrected_PB=73.4; Use_for_mean_calc=True
-    - Mean Corrected_PB=73.4
+    - ID=EuPO4; Corrected_PB=286.7; Use_for_mean_calc=True
+    - Mean Corrected_PB=286.7
   Peak Gd_La1
     - ID=GdPO4; Corrected_PB=1624.5; Use_for_mean_calc=True
     - Mean Corrected_PB=1624.5

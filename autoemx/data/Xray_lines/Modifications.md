@@ -51,6 +51,8 @@ Recalibrated weights for Si, Bi, Pb, V, and In, along with the following:
 | 60 | Nd Lα     | Slight recalibration of Lb1, Lb4, Ll, Lb3             |
 | 60 | Nd Mα     | Recalibration of M2N4, Mz1, Mz2             |
 | 62 | Sm Mα     | Recalibration of Mz1, Mz2                             |
+| 63 | Eu Mα     | Mz1+Mz2 = 1.68 (EuPO4 1.665, Eu2O3 1.692, Elam + effective absorption), split Mz2/Mz1 = 0.17 as Tb–Er; Mg 0.202 |
+| 63 | Eu Lα     | Lb1 + Lb4 = 0.540 (EuPO4, 15 spectra), library split kept: Lb1 0.460 → 0.4113, Lb4 0.144 → 0.1287 |
 | 65 | Tb Mα     | Recalibration of Mz1, Mz2                             |
 | 67 | Ho Mα     | Recalibration of Mz1, Mz2                             |
 | 69 | Er Lα     | Slight recalibration of Lb1, Lb4, Lb7, Lb10, Lb3, Lb6, Ll|
