@@ -20,6 +20,7 @@ Created on Mon Oct 12 2026
 
 microscope_ID = 'PhenomXL'
 beam_energy = 15  # keV
+dry_run = True  # If True, only lists the standard entries that would change in the package file, without changing any file
 
 # =============================================================================
 # Run
@@ -27,4 +28,4 @@ beam_energy = 15  # keV
 
 from autoemx.runners.publish_standards import publish_standards
 
-publish_standards(microscope_ID=microscope_ID, beam_energy=beam_energy)
+publish_standards(microscope_ID=microscope_ID, beam_energy=beam_energy, dry_run=dry_run)

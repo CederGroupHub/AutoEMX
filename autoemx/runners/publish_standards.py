@@ -34,7 +34,85 @@ def _git_checkout_root(path: Path) -> Optional[Path]:
     return None
 
 
-def publish_standards(microscope_ID: str, beam_energy: float, meas_type: str = "EDS") -> Optional[Path]:
+def _describe_changes(package_path: Path, local_path: Path) -> str:
+    """Entries and reference means of the package standards file that publishing the local one would change."""
+    from autoemx.calibrations.standards_sync import _entries_by_key, load_standards_file
+
+    old_file = load_standards_file(package_path) if package_path.is_file() else None
+    new_file = load_standards_file(local_path)
+    old = _entries_by_key(old_file)
+    new = _entries_by_key(new_file)
+    added = sorted(new.keys() - old.keys())
+    removed = sorted(old.keys() - new.keys())
+    updated = sorted(key for key in old.keys() & new.keys() if old[key] != new[key])
+
+    lines = []
+    for label, keys in (("Added", added), ("Removed", removed)):
+        if keys:
+            lines.append(f"{label} ({len(keys)}):")
+            lines.extend(f"  {mode} / {el_line} / {std_id}" for mode, el_line, std_id in keys)
+    if updated:
+        lines.append(f"Updated ({len(updated)}):")
+        for key in updated:
+            lines.append(f"  {key[0]} / {key[1]} / {key[2]}")
+            if len(old[key]) == 1 and len(new[key]) == 1:
+                old_entry, new_entry = old[key][0], new[key][0]
+                for name in sorted(old_entry.keys() | new_entry.keys()):
+                    if old_entry.get(name) != new_entry.get(name):
+                        lines.append(f"      {name}: {old_entry.get(name)} -> {new_entry.get(name)}")
+            else:  # standard measured more than once on this line
+                lines.append(f"      {len(old[key])} -> {len(new[key])} measurements")
+
+    # Reference mean of each line (mean corrected P/B of the entries used for the mean), used for quantification
+    old_means = _reference_means(old_file)
+    new_means = _reference_means(new_file)
+    changed_means = sorted(key for key in old_means.keys() | new_means.keys()
+                           if old_means.get(key) != new_means.get(key))
+    if changed_means:
+        lines.append(f"Reference means changed ({len(changed_means)}):")
+        for key in changed_means:
+            old_mean, new_mean = old_means.get(key), new_means.get(key)
+            lines.append(f"  {key[0]} / {key[1]}")
+            if old_mean is None or new_mean is None:
+                lines.append(f"      {_format_mean(old_mean)} -> {_format_mean(new_mean)}")
+                continue
+            changed = [name for name in sorted(old_mean.keys() | new_mean.keys())
+                       if old_mean.get(name) != new_mean.get(name)]
+            if all("datetime" in name.lower() for name in changed):
+                lines[-1] += "  (values unchanged, only recomputed: datetime "
+                lines[-1] += f"{old_mean.get(changed[0])} -> {new_mean.get(changed[0])})"
+                continue
+            lines.extend(f"      {name}: {old_mean.get(name)} -> {new_mean.get(name)}" for name in changed)
+    elif lines:
+        lines.append("Reference means: unchanged.")
+
+    if not lines:
+        lines.append("No standard entries or reference means change (the files differ only elsewhere, e.g. formatting).")
+    return "\n".join(lines)
+
+
+def _reference_means(standards) -> dict:
+    """Payload of the reference mean of each line: (mode, el_line) -> dict, or None where the line has none."""
+    means = {}
+    if standards is None:
+        return means
+    for mode, std_lines in standards.standards_by_mode.items():
+        for el_line, line in std_lines.items():
+            mean = line.reference_mean
+            means[(mode, el_line)] = None if mean is None else mean.model_dump(by_alias=True, mode="json")
+    return means
+
+
+def _format_mean(mean: Optional[dict]) -> str:
+    if mean is None:
+        return "none"
+    pb = next((v for k, v in mean.items() if "corrected" in k.lower()), None)
+    return f"mean corrected P/B {pb}" if pb is not None else str(mean)
+
+
+def publish_standards(
+    microscope_ID: str, beam_energy: float, meas_type: str = "EDS", dry_run: bool = False,
+) -> Optional[Path]:
     """
     Copy the local standards file of a beam energy into the package, and regenerate its details report there.
 
@@ -46,11 +124,15 @@ def publish_standards(microscope_ID: str, beam_energy: float, meas_type: str = "
         Beam energy (keV) of the standards file, e.g. 15 for EDS_Stds_15keV.json.
     meas_type : str, optional
         Measurement type of the standards file. Default is "EDS".
+    dry_run : bool, optional
+        If True, only prints the standard entries that publishing would add, update or remove in the package file,
+        and the reference means (mean P/B of each line) that would change, and changes no file. Default is False.
 
     Returns
     -------
     Path or None
-        Path of the standards file in the package, or None if it was already identical to the local one.
+        Path of the standards file in the package, or None if it was already identical to the local one or if
+        dry_run is True.
 
     Raises
     ------
@@ -75,6 +157,10 @@ def publish_standards(microscope_ID: str, beam_energy: float, meas_type: str = "
     package_path = package_dir / filename
     if package_path.is_file() and filecmp.cmp(local_path, package_path, shallow=False):
         print(f"The standards file in the package is already identical to the local one: {package_path}")
+        return None
+    if dry_run:
+        print(f"Dry run: publishing '{local_path}'\n         to '{package_path}' would change:\n"
+              f"{_describe_changes(package_path, local_path)}\nNo file was changed.")
         return None
     shutil.copy2(local_path, package_path)
     print(f"Published '{local_path}'\n       to '{package_path}'.")
