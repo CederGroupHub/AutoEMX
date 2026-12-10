@@ -210,20 +210,26 @@ def merge_standards(
 
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     changed_lines = set()
+    lines_with_changed_mean_entries = set()
     for (mode, el_line, std_id), payloads in results.items():
         lines = merged.standards_by_mode.setdefault(mode, {})
         line = lines.setdefault(el_line, StandardLine())
+        replaced = [entry for entry in line.entries if entry.standard_id == std_id]
         line.entries = [entry for entry in line.entries if entry.standard_id != std_id]
-        if payloads is not None:
-            line.entries.extend(StandardEntry.model_validate(payload) for payload in payloads)
+        added = [StandardEntry.model_validate(payload) for payload in payloads] if payloads is not None else []
+        line.entries.extend(added)
         changed_lines.add((mode, el_line))
+        if any(entry.use_for_mean_calc for entry in replaced + added):
+            lines_with_changed_mean_entries.add((mode, el_line))
 
     for mode, el_line in changed_lines:
         line = merged.standards_by_mode[mode][el_line]
         if not line.entries:
             del merged.standards_by_mode[mode][el_line]
             continue
-        line.reference_mean = line.compute_reference_mean(now)
+        # The reference mean only changes if an entry that counts toward it was added, changed or removed
+        if (mode, el_line) in lines_with_changed_mean_entries:
+            line.reference_mean = line.compute_reference_mean(now)
     return merged, report
 
 

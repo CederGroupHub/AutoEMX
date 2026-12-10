@@ -136,11 +136,14 @@ def modify_standards_file(
             continue
 
         kept_entries = []
-        is_line_modified = False
+        is_line_modified = False  # an entry counting toward the reference mean was deleted or excluded
+        is_entry_deleted = False
         for entry in line.entries:
             if _matches(delete_lookup, entry.standard_id, el_line):
                 summary["deleted_entries"].append((entry.standard_id, el_line))
-                is_line_modified = True
+                is_entry_deleted = True
+                # The reference mean only changes if the deleted entry counted toward it
+                is_line_modified = is_line_modified or bool(entry.use_for_mean_calc)
                 continue
             if _matches(exclude_lookup, entry.standard_id, el_line) and entry.use_for_mean_calc:
                 entry.use_for_mean_calc = False
@@ -148,15 +151,14 @@ def modify_standards_file(
                 is_line_modified = True
             kept_entries.append(entry)
         line.entries = kept_entries
-        if not is_line_modified:
-            # Untouched lines keep their reference mean (recomputing it from the entries, rounded to 0.1, could
-            # differ slightly from the stored one, computed from unrounded values)
-            continue
-
-        if not line.entries:
+        if is_entry_deleted and not line.entries:
             # No entry left for this line
             del standards[el_line]
             summary["deleted_el_lines"].append(el_line)
+            continue
+        if not is_line_modified:
+            # Lines whose mean entries are untouched keep their reference mean (recomputing it from the entries,
+            # rounded to 0.1, could differ slightly from the stored one, computed from unrounded values)
             continue
 
         new_mean = line.compute_reference_mean(now)

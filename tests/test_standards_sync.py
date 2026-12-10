@@ -238,3 +238,21 @@ def test_failed_merge_leaves_local_file(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(paths, "_merged_standards_files", set())
     assert paths.user_standards_file("TestScope", "EDS", 15) == local_path
     assert local_path.read_bytes() == before
+
+
+def test_mean_kept_when_only_entries_excluded_from_the_mean_change():
+    base = _stds({("O_Ka1", "MgO"): 700.0, ("O_Ka1", "EuPO4"): 750.0})
+    for stds in (base,):
+        stds.standards_by_mode[MODE]["O_Ka1"].entries[1].use_for_mean_calc = False
+    local = base.model_copy(deep=True)
+    package = base.model_copy(deep=True)
+    package_line = package.standards_by_mode[MODE]["O_Ka1"]
+    package_line.entries[1].corrected_pb = 800.0  # entry excluded from the mean, updated
+    package_line.entries.append(_entry("Eu2O3", 820.0))
+    package_line.entries[-1].use_for_mean_calc = False  # new entry excluded from the mean
+    original_mean = local.standards_by_mode[MODE]["O_Ka1"].reference_mean
+
+    merged, report = merge_standards(base, local, package)
+
+    assert report.updated == [(MODE, "O_Ka1", "EuPO4")] and report.added == [(MODE, "O_Ka1", "Eu2O3")]
+    assert merged.standards_by_mode[MODE]["O_Ka1"].reference_mean == original_mean  # not recomputed (same datetime)

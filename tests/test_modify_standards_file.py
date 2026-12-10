@@ -99,3 +99,14 @@ def test_reference_mean_uses_only_entries_used_for_the_mean():
     assert mean.stdev_pb == pytest.approx(np.std([100.0, 200.0]))
     assert mean.datetime == "2026-10-11"
     assert StandardLine.model_validate({"entries": [entry("C", 900.0, False)]}).compute_reference_mean("x") is None
+
+
+def test_deleting_an_entry_excluded_from_the_mean_keeps_the_mean(stds_file: Path):
+    # O_Ka1: EuPO4 is not used for the mean (BaSO4 and MgO are)
+    original_mean = _point_lines(stds_file)["O_Ka1"]["reference_mean"]
+    summary = modify_standards_file(stds_file, delete_std_lines=[{"EuPO4": ["O_Ka1"]}])
+    lines = _point_lines(stds_file)
+    assert summary["deleted_entries"] == [("EuPO4", "O_Ka1")]
+    assert summary["means_recomputed"] == []
+    assert all(e[cnst.STD_ID_KEY] != "EuPO4" for e in lines["O_Ka1"]["entries"])
+    assert lines["O_Ka1"]["reference_mean"] == original_mean

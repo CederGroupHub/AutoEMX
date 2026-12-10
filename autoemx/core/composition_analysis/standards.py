@@ -568,7 +568,11 @@ class StandardsModule:
         standards, stds_filepath = StandardsModule._load_standards(self)
         std_lib = standards.standards_by_mode[meas_mode]
 
+        # Lines where a previous entry of this standard counted toward the reference mean
+        lines_with_replaced_mean_entry = set()
         for el_line, line_payload in list(std_lib.items()):
+            if any(entry.standard_id == self.sample_id and entry.use_for_mean_calc for entry in line_payload.entries):
+                lines_with_replaced_mean_entry.add(el_line)
             line_payload.entries = [
                 entry
                 for entry in line_payload.entries
@@ -605,6 +609,17 @@ class StandardsModule:
                 mean_z=std_mean_z,
             ))
 
+            # The reference mean only changes if the new or the replaced entry counts toward it
+            if use_for_mean_calc or el_line in lines_with_replaced_mean_entry:
+                line_payload.reference_mean = line_payload.compute_reference_mean(now.strftime("%Y-%m-%d %H:%M:%S"))
+            lines_with_replaced_mean_entry.discard(el_line)
+
+        # Lines where this standard counted toward the mean but was not fitted this time: its entry was removed
+        for el_line in lines_with_replaced_mean_entry:
+            line_payload = std_lib[el_line]
+            if not line_payload.entries:
+                del std_lib[el_line]
+                continue
             line_payload.reference_mean = line_payload.compute_reference_mean(now.strftime("%Y-%m-%d %H:%M:%S"))
 
         standards.to_json_file(stds_filepath, indent=2)
