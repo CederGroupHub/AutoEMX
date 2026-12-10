@@ -103,13 +103,16 @@
   ],
   "point|Eu_La1|EuPO4": [
    "1791ad63a9c024fe",
-   "3baff232a2c87f85"
+   "3baff232a2c87f85",
+   "d209dd59743a14f7"
   ],
   "point|Eu_Ma1|EuPO4": [
+   "150710b131b72e9c",
    "4b85f7a6083fb9fc",
    "f47517c963cf5428"
   ],
   "point|Eu_Mz1|EuPO4": [
+   "0682278bf059f6a5",
    "23f9bcef933e03d1",
    "94568f0539f22446"
   ],
@@ -161,11 +164,20 @@
   "point|Ho_La1|Ho2O3_powder": [
    "f2b42fb1df4a1d1f"
   ],
+  "point|Ho_La1|HoPO4": [
+   "894222d9ad6f801e"
+  ],
   "point|Ho_Ma1|Ho2O3_powder": [
    "72b05b0f4c455216"
   ],
+  "point|Ho_Ma1|HoPO4": [
+   "12821b94aae53ac9"
+  ],
   "point|Ho_Mz1|Ho2O3_powder": [
    "a32d92ba9b7b51b4"
+  ],
+  "point|Ho_Mz1|HoPO4": [
+   "0b31ae28f6b7b790"
   ],
   "point|In_La1|In": [
    "e5983a3932e55029"
@@ -274,6 +286,7 @@
    "bf30352ced520813"
   ],
   "point|O_Ka1|EuPO4": [
+   "3d6a47ef8bce4fa9",
    "5057c6e0c24fab2f",
    "5eef0c00ed471161"
   ],
@@ -282,6 +295,9 @@
   ],
   "point|O_Ka1|Ho2O3_powder": [
    "50fe04a72456aba9"
+  ],
+  "point|O_Ka1|HoPO4": [
+   "f157eba56280db46"
   ],
   "point|O_Ka1|Ir": [
    "40333af0d342efff"
@@ -299,6 +315,9 @@
   "point|O_Ka1|Sm2O3_powder": [
    "1257d38e67f862c2"
   ],
+  "point|O_Ka1|SmPO4": [
+   "4d35ddd9c0269e32"
+  ],
   "point|O_Ka1|SrTiO3": [
    "02963a7a475a553d",
    "828c0307b66e89e9",
@@ -306,6 +325,9 @@
   ],
   "point|O_Ka1|Tb4O7_powder": [
    "586a285093c2c3a6"
+  ],
+  "point|O_Ka1|TbPO4": [
+   "11e78532ad06d293"
   ],
   "point|P_Ka1|DyPO4": [
    "a997bca8014afb6d"
@@ -315,11 +337,15 @@
    "d791ef59f91050f1"
   ],
   "point|P_Ka1|EuPO4": [
+   "95cf40b847dd2417",
    "a691da137b2a86f2",
    "c13782167e8db1d3"
   ],
   "point|P_Ka1|GdPO4": [
    "4b8d39a6d9b4b5a6"
+  ],
+  "point|P_Ka1|HoPO4": [
+   "4f155050f56b0947"
   ],
   "point|P_Ka1|InP": [
    "6a14ac8ce99d8ba3"
@@ -331,6 +357,12 @@
    "5b9b5737298d2d20",
    "d3b1a62f6ec44442"
   ],
+  "point|P_Ka1|SmPO4": [
+   "4f4490d0479e2fa8"
+  ],
+  "point|P_Ka1|TbPO4": [
+   "639c4a4b65569ae4"
+  ],
   "point|Pb_La1|GdPO4": [
    "cd911897829571d6"
   ],
@@ -341,6 +373,9 @@
    "c46abd1ec80a2ceb",
    "cd7e24edad57536b"
   ],
+  "point|Pb_La1|SmPO4": [
+   "84a869f5b70e1901"
+  ],
   "point|Pb_Ma1|GdPO4": [
    "71a9bbfa5b91d1ee"
   ],
@@ -350,6 +385,9 @@
   "point|Pb_Ma1|PrPO4": [
    "55ad1b0977dedd54",
    "ca4c6285282428df"
+  ],
+  "point|Pb_Ma1|SmPO4": [
+   "3027e70d7ecbd5e1"
   ],
   "point|Pb_Mz1|GdPO4": [
    "60be7978fecf1d79"
@@ -406,11 +444,20 @@
   "point|Sm_La1|Sm2O3_powder": [
    "4943e12a7a21044c"
   ],
+  "point|Sm_La1|SmPO4": [
+   "89554420a5752f41"
+  ],
   "point|Sm_Ma1|Sm2O3_powder": [
    "dfac41edd335d9f9"
   ],
+  "point|Sm_Ma1|SmPO4": [
+   "5cd8b837107fbc8c"
+  ],
   "point|Sm_Mz1|Sm2O3_powder": [
    "95359eadc21bfd57"
+  ],
+  "point|Sm_Mz1|SmPO4": [
+   "fd74349b78aeacea"
   ],
   "point|Sn_La1|Sn": [
    "3d88aa49c915bf66"
@@ -432,11 +479,20 @@
   "point|Tb_La1|Tb4O7_powder": [
    "c292ccd8a7829937"
   ],
+  "point|Tb_La1|TbPO4": [
+   "78f0eea18a7d77a3"
+  ],
   "point|Tb_Ma1|Tb4O7_powder": [
    "d9a40322ac32a386"
   ],
+  "point|Tb_Ma1|TbPO4": [
+   "d88b5aef712552d0"
+  ],
   "point|Tb_Mz1|Tb4O7_powder": [
    "6558d5bc665fe238"
+  ],
+  "point|Tb_Mz1|TbPO4": [
+   "5baf93be79bf6da0"
   ],
   "point|Ti_Ka1|SrTiO3": [
    "204eafd173fcbed1",
