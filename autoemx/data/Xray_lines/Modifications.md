@@ -54,6 +54,8 @@ Recalibrated weights for Si, Bi, Pb, V, and In, along with the following:
 | 62 | Sm Lα     | Lb1 + Lb4 = 0.489 (SmPO4, 30 spectra), library split kept: Lb1 0.4351 → 0.4078, Lb4 0.0869 → 0.0814; Lb3 + Lb6 = 0.093 (same spectra), library split kept: Lb3 0.12669 → 0.0841, Lb6 0.014 → 0.0093 |
 | 63 | Eu Mα     | Mz1+Mz2 = 1.68 (EuPO4 1.665, Eu2O3 1.692, Elam + effective absorption), split Mz2/Mz1 2.0 → 0.17 (as Tb–Er); Mg 0.202 |
 | 63 | Eu Lα     | Lb1 + Lb4 = 0.540 (EuPO4, 15 spectra), library split kept: Lb1 0.460 → 0.4113, Lb4 0.144 → 0.1287; Lb3 + Lb6 = 0.099 (same spectra), library split kept: Lb3 0.0998 → 0.0824, Lb6 0.0199 → 0.0164 |
+| 64 | Gd Mα     | Mz1+Mz2 = 1.265 (GdPO4, 15 spectra; Gd2O3 powder 1.325), Elam + effective absorption; Mg 0.147 |
+| 64 | Gd Lα     | Lb1 + Lb4 = 0.534 (GdPO4, 15 spectra), library split kept: Lb1 0.496 → 0.4381, Lb4 0.109 → 0.0963; Lb3 + Lb6 = 0.103 (same spectra), library split kept: Lb3 0.0873 → 0.0773, Lb6 0.0287 → 0.0254 |
 | 65 | Tb Mα     | Mz1+Mz2 = 1.204 (TbPO4, 10 spectra; Tb4O7 powder 1.216), Elam + effective absorption; Mg 0.190 |
 | 65 | Tb Lα     | Lb1 + Lb4 = 0.477 (TbPO4, 10 spectra), library split kept: Lb1 0.4410 → 0.3979, Lb4 0.0874 → 0.0789; Lb3 + Lb6 = 0.077 (same spectra), library split kept: Lb3 0.124 → 0.0694, Lb6 0.014 → 0.0078 |
 | 67 | Ho Mα     | Mz1+Mz2 = 0.888 (HoPO4, 15 spectra; Ho2O3 powder 0.976), Elam + effective absorption; Mg 0.151 |

@@ -41,6 +41,9 @@
   "point|C_Ka1|EuPO4": [
    "a5ddb2d48ad2dbb9"
   ],
+  "point|C_Ka1|GdPO4": [
+   "945fff93f1a85705"
+  ],
   "point|C_Ka1|HoPO4": [
    "069e76f959395b34"
   ],
@@ -153,13 +156,16 @@
    "b90dd7df938a6d42"
   ],
   "point|Gd_La1|GdPO4": [
+   "4df9c48a3da034cc",
    "5fd95466254aa73d"
   ],
   "point|Gd_Ma1|GdPO4": [
+   "9dd0b60eec05680d",
    "f5110d0305d7cf7b"
   ],
   "point|Gd_Mz1|GdPO4": [
-   "a1566c24eaf7625d"
+   "a1566c24eaf7625d",
+   "d707d974232e7a7c"
   ],
   "point|Ge_Ka1|Ge": [
    "d51b7cec7c8b0079"
@@ -310,7 +316,8 @@
    "96126963b94c607f"
   ],
   "point|O_Ka1|GdPO4": [
-   "378c4192576cd738"
+   "378c4192576cd738",
+   "9cc3e06fecf5379a"
   ],
   "point|O_Ka1|Ho2O3_powder": [
    "50fe04a72456aba9"
@@ -365,6 +372,7 @@
    "c13782167e8db1d3"
   ],
   "point|P_Ka1|GdPO4": [
+   "48317bfb36bac5cd",
    "4b8d39a6d9b4b5a6"
   ],
   "point|P_Ka1|HoPO4": [
@@ -390,6 +398,7 @@
    "639c4a4b65569ae4"
   ],
   "point|Pb_La1|GdPO4": [
+   "515a02491b9bcf8e",
    "cd911897829571d6"
   ],
   "point|Pb_La1|Pb": [
@@ -404,6 +413,7 @@
    "d3fa19f18e7d8720"
   ],
   "point|Pb_Ma1|GdPO4": [
+   "459732789301caf6",
    "71a9bbfa5b91d1ee"
   ],
   "point|Pb_Ma1|Pb": [

@@ -31,6 +31,7 @@ Mode: point | current: 4.3
     - ID=EuPO4; Corrected_PB=6831.4; Use_for_mean_calc=False
     - ID=TbPO4; Corrected_PB=5319.4; Use_for_mean_calc=False
     - ID=HoPO4; Corrected_PB=5531.3; Use_for_mean_calc=False
+    - ID=GdPO4; Corrected_PB=5054.8; Use_for_mean_calc=False
     - Mean Corrected_PB=5544.8
   Peak N_Ka1
     - ID=GaN; Corrected_PB=4802.7; Use_for_mean_calc=True
@@ -42,7 +43,6 @@ Mode: point | current: 4.3
     - ID=LuPO4; Corrected_PB=6891.8; Use_for_mean_calc=False
     - ID=Ir; Corrected_PB=360.5; Use_for_mean_calc=False
     - ID=DyPO4; Corrected_PB=7053; Use_for_mean_calc=False
-    - ID=GdPO4; Corrected_PB=7167.3; Use_for_mean_calc=False
     - ID=PrPO4; Corrected_PB=8783.9; Use_for_mean_calc=False
     - ID=ErPO4; Corrected_PB=9143.1; Use_for_mean_calc=False
     - ID=SrTiO3; Corrected_PB=7257.9; Use_for_mean_calc=False
@@ -51,6 +51,7 @@ Mode: point | current: 4.3
     - ID=EuPO4; Corrected_PB=8554.2; Use_for_mean_calc=False
     - ID=TbPO4; Corrected_PB=9462.7; Use_for_mean_calc=False
     - ID=HoPO4; Corrected_PB=9542.7; Use_for_mean_calc=False
+    - ID=GdPO4; Corrected_PB=9104.8; Use_for_mean_calc=False
     - Mean Corrected_PB=7701.9
   Peak F_Ka1
     - ID=CaF2; Corrected_PB=7334; Use_for_mean_calc=True
@@ -72,13 +73,13 @@ Mode: point | current: 4.3
     - ID=InP; Corrected_PB=10151.5; Use_for_mean_calc=True
     - ID=LuPO4; Corrected_PB=8879.3; Use_for_mean_calc=False
     - ID=DyPO4; Corrected_PB=11804.5; Use_for_mean_calc=False
-    - ID=GdPO4; Corrected_PB=10058.4; Use_for_mean_calc=False
     - ID=PrPO4; Corrected_PB=11094.9; Use_for_mean_calc=False
     - ID=ErPO4; Corrected_PB=11218.8; Use_for_mean_calc=False
     - ID=SmPO4; Corrected_PB=11366.8; Use_for_mean_calc=False
     - ID=EuPO4; Corrected_PB=11064.5; Use_for_mean_calc=False
     - ID=TbPO4; Corrected_PB=11213.4; Use_for_mean_calc=False
     - ID=HoPO4; Corrected_PB=11611.6; Use_for_mean_calc=False
+    - ID=GdPO4; Corrected_PB=11439.1; Use_for_mean_calc=False
     - Mean Corrected_PB=10151.5
   Peak S_Ka1
     - ID=BaSO4; Corrected_PB=10777.3; Use_for_mean_calc=True
@@ -292,14 +293,14 @@ Mode: point | current: 4.3
     - ID=EuPO4; Corrected_PB=288.2; Use_for_mean_calc=True
     - Mean Corrected_PB=288.2
   Peak Gd_La1
-    - ID=GdPO4; Corrected_PB=1624.5; Use_for_mean_calc=True
-    - Mean Corrected_PB=1624.5
+    - ID=GdPO4; Corrected_PB=1880.7; Use_for_mean_calc=True
+    - Mean Corrected_PB=1880.7
   Peak Gd_Ma1
-    - ID=GdPO4; Corrected_PB=645.2; Use_for_mean_calc=True
-    - Mean Corrected_PB=645.2
+    - ID=GdPO4; Corrected_PB=287.6; Use_for_mean_calc=True
+    - Mean Corrected_PB=287.6
   Peak Gd_Mz1
-    - ID=GdPO4; Corrected_PB=226.2; Use_for_mean_calc=True
-    - Mean Corrected_PB=226.2
+    - ID=GdPO4; Corrected_PB=319.3; Use_for_mean_calc=True
+    - Mean Corrected_PB=319.3
   Peak Tb_La1
     - ID=TbPO4; Corrected_PB=1948.6; Use_for_mean_calc=True
     - Mean Corrected_PB=1948.6
@@ -389,20 +390,19 @@ Mode: point | current: 4.3
     - Mean Corrected_PB=63.5
   Peak Pb_La1
     - ID=Pb; Corrected_PB=262.2; Use_for_mean_calc=True
-    - ID=GdPO4; Corrected_PB=4570.9; Use_for_mean_calc=False
     - ID=PrPO4; Corrected_PB=2502.6; Use_for_mean_calc=False
     - ID=SmPO4; Corrected_PB=4778.4; Use_for_mean_calc=False
+    - ID=GdPO4; Corrected_PB=659.5; Use_for_mean_calc=False
     - Mean Corrected_PB=262.2
   Peak Pb_Ma1
     - ID=Pb; Corrected_PB=1103.1; Use_for_mean_calc=True
-    - ID=GdPO4; Corrected_PB=5724.6; Use_for_mean_calc=False
     - ID=PrPO4; Corrected_PB=1331.8; Use_for_mean_calc=False
     - ID=SmPO4; Corrected_PB=1629.7; Use_for_mean_calc=False
+    - ID=GdPO4; Corrected_PB=510.7; Use_for_mean_calc=False
     - Mean Corrected_PB=1103.1
   Peak Pb_Mz1
-    - ID=GdPO4; Corrected_PB=142.4; Use_for_mean_calc=False
     - ID=PrPO4; Corrected_PB=32.6; Use_for_mean_calc=False
-    - Mean Corrected_PB=87.5
+    - Mean Corrected_PB=32.6
   Peak Bi_La1
     - ID=Bi; Corrected_PB=200.1; Use_for_mean_calc=True
     - Mean Corrected_PB=200.1
