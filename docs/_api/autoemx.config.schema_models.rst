@@ -14,6 +14,7 @@ Submodules
 
    autoemx.config.schema_models.acquisition
    autoemx.config.schema_models.clustering
+   autoemx.config.schema_models.dataset_metadata
    autoemx.config.schema_models.detector_model
    autoemx.config.schema_models.fitting
    autoemx.config.schema_models.frames

@@ -16,6 +16,7 @@ import pandas as pd
 
 import autoemx.config.defaults as dflt
 import autoemx.utils.constants as cnst
+from autoemx._version import LEGACY_VERSION
 from autoemx._logging import get_logger
 from autoemx.config.ledger_io import (
     _background_relpath,
@@ -233,6 +234,7 @@ def _load_legacy_clustering_cfg(sample_result_dir: str) -> Optional[ClusteringCo
             normalized_payload.setdefault("geometry", ClusteringConfig.LEGACY_GEOMETRY)
             # ... and without merging clusters
             normalized_payload.setdefault("auto_merge_clusters", ClusteringConfig.LEGACY_AUTO_MERGE_CLUSTERS)
+            normalized_payload.setdefault("autoemx_version", LEGACY_VERSION)
 
             return ClusteringConfig.model_validate(normalized_payload)
         except Exception:
@@ -551,6 +553,7 @@ def build_legacy_import_quantification_config(
         quant_cfg = _load_legacy_quant_cfg(sample_result_dir)
 
     legacy_clustering_cfg = _load_legacy_clustering_cfg(sample_result_dir) or ClusteringConfig(
+        autoemx_version=LEGACY_VERSION,
         geometry=ClusteringConfig.LEGACY_GEOMETRY,
         auto_merge_clusters=ClusteringConfig.LEGACY_AUTO_MERGE_CLUSTERS,
     )
@@ -683,6 +686,7 @@ def build_legacy_import_quantification_config(
             ClusteringAnalysis(
                 config=ClusteringConfig(
                     clustering_id=0,
+                    autoemx_version=LEGACY_VERSION,
                     method=str(getattr(legacy_clustering_cfg, "method", "kmeans")),
                     # Legacy data was clustered in Euclidean geometry
                     geometry=ClusteringConfig.LEGACY_GEOMETRY,

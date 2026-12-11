@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""The ledger and its quantification runs record the AutoEMX version; newer ledgers name the version to install."""
+"""The ledger, its quantification runs and their clustering configs record the AutoEMX version; newer ledgers name the version to install."""
 
 from __future__ import annotations
 
@@ -11,8 +11,9 @@ from pathlib import Path
 import pytest
 
 import autoemx
-from autoemx._version import LEGACY_VERSION
+from autoemx._version import CLUSTERING_LEGACY_VERSION, LEGACY_VERSION
 from autoemx.config.ledger_schemas import LedgerVersionError, SampleLedger
+from autoemx.config.schema_models.clustering import ClusteringConfig
 from autoemx.core.composition_analysis.analyser import EMXSp_Composition_Analyzer
 from autoemx.core.composition_analysis.ledger import LedgerModule
 import autoemx.utils.constants as cnst
@@ -52,6 +53,25 @@ def test_version_not_in_quantification_fingerprint(ledger_path: Path):
     quant_config = SampleLedger.from_json_file(ledger_path).quantifications[0]
     same_science = quant_config.model_copy(update={"autoemx_version": "99.0.0"})
     assert same_science.fingerprint() == quant_config.fingerprint()
+
+
+def test_old_clustering_configs_get_legacy_version(ledger_path: Path):
+    ledger = SampleLedger.from_json_file(ledger_path)
+    configs = [analysis.config for q in ledger.quantifications for analysis in q.clustering_analyses]
+    assert configs
+    assert all(config.autoemx_version == CLUSTERING_LEGACY_VERSION for config in configs)
+
+
+def test_new_clustering_config_records_installed_version():
+    assert ClusteringConfig().autoemx_version == autoemx.__version__
+
+
+def test_version_not_in_clustering_fingerprint(ledger_path: Path):
+    # A new AutoEMX version alone must not trigger a new clustering run
+    config = SampleLedger.from_json_file(ledger_path).quantifications[0].clustering_analyses[0].config
+    same_science = config.model_copy(update={"autoemx_version": "99.0.0"})
+    assert same_science.fingerprint() == config.fingerprint()
+    assert not same_science.fingerprint_differences(config)
 
 
 def test_saving_records_installed_version(ledger_path: Path):

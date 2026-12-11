@@ -33,3 +33,4 @@ Submodules
    autoemx.runners.quantify_external_spectra
    autoemx.runners.reinitialize_ledger
    autoemx.runners.set_active_analysis
+   autoemx.runners.set_dataset_metadata

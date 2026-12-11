@@ -3,6 +3,7 @@
 
 from .acquisition import AcquisitionDetails, Coordinate2D, ParticleInfo, SpectrumEntry, SpotCoordinates
 from .clustering import AitchisonParams, ClusteringAnalysis, ClusteringConfig, ClusteringResult, ClusterMergeParams, DBSCANParams, MixtureParams
+from .dataset_metadata import Creator, DatasetMetadata
 from .fitting import FitResult, FittedPeakResult
 from .ledger import LedgerConfigs, LedgerVersionError, SampleLedger
 from .frames import FramePurpose, FrameRecord
@@ -38,6 +39,8 @@ __all__ = [
     "AcquisitionDetails",
     "ClusteringAnalysis",
     "Coordinate2D",
+    "Creator",
+    "DatasetMetadata",
     "ClusteringConfig",
     "ClusteringResult",
     "DBSCANParams",

@@ -121,6 +121,7 @@ def test_acquisition_with_quantification(tmp_path: Path, monkeypatch):
         verbose=False,
         results_dir=str(tmp_path),
         sample_id=SAMPLE_ID,
+        dataset_metadata={"creators": [{"name": "A. Smith"}], "license": "CC-BY-4.0"},
     )
     analyzer.run_collection_and_quantification(quantify=True)
 
@@ -136,6 +137,14 @@ def test_acquisition_with_quantification(tmp_path: Path, monkeypatch):
     assert {s["quantification_results"][0]["quantification_id"] for s in spectra} == {0}
     # The quantification run and the ledger record the AutoEMX version that produced them
     assert [q["autoemx_version"] for q in ledger["quantifications"]] == [autoemx.__version__]
+    # ... and when they were created; so do their clustering configs
+    assert all(q["datetime"] for q in ledger["quantifications"])
+    clustering_configs = [a["config"] for q in ledger["quantifications"] for a in q["clustering_analyses"]]
+    assert clustering_configs
+    assert all(c["autoemx_version"] == autoemx.__version__ and c["datetime"] for c in clustering_configs)
     assert ledger["autoemx_version"] == autoemx.__version__
+    # The new ledger records the metadata given to the analyzer
+    assert ledger["metadata"]["creators"] == [{"name": "A. Smith", "orcid": None, "affiliation": None}]
+    assert ledger["metadata"]["license"] == "CC-BY-4.0"
     # Pool is built from the first 3 spectra (across particles) and passed to the later ones
     assert received_pools == {0: [], 1: [], 2: [], 3: ["Ti"], 4: ["Ti"]}

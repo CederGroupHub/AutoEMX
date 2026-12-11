@@ -117,6 +117,7 @@ from autoemx.config import (
 from autoemx.config.ledger_schemas import (
 
     AcquisitionDetails,
+    DatasetMetadata,
     ClusteringConfig as LedgerClusteringConfig,
     Coordinate2D,
     ParticleInfo,
@@ -385,6 +386,10 @@ class EMXSp_Composition_Analyzer:
         Canonical identifier of the analyzed sample/run. Used for persistence
         (e.g., ledger.sample_id), output directory naming, and file prefixes.
         If omitted, it is derived from `results_dir` basename.
+    dataset_metadata : DatasetMetadata or dict, optional
+        Creators, license, description and identifiers recorded in a ledger created by this analysis. If None
+        (default), they are taken from defaults.dataset_creators and defaults.dataset_license. Ledgers that
+        already exist keep their metadata.
 
     Attributes
     ----------
@@ -481,6 +486,7 @@ class EMXSp_Composition_Analyzer:
         xsp_spot_selector: Optional[XSpSpotSelectorCallback] = None,
         particle_ids: Optional[List[int]] = None,
         particle_coords_mm: Optional[List[Tuple[float, float]]] = None,
+        dataset_metadata: Optional[Union[DatasetMetadata, Dict[str, Any]]] = None,
     ):
         """
         Initialize the EMXSp_Composition_Analyzer with all configuration objects.
@@ -505,6 +511,10 @@ class EMXSp_Composition_Analyzer:
             
         # --- Define use of class instance
         self.is_acquisition = is_acquisition
+        # Metadata of a ledger created by this analysis (None: from the defaults)
+        self.dataset_metadata = (
+            DatasetMetadata.model_validate(dataset_metadata) if dataset_metadata is not None else None
+        )
         self.development_mode = development_mode
         self.xsp_spot_selector = xsp_spot_selector
         self._particle_ids = list(particle_ids) if particle_ids is not None else None
@@ -1001,6 +1011,8 @@ class EMXSp_Composition_Analyzer:
             lines.append(f"  Quantification ID    : {qc.quantification_id}")
             if qc.label:
                 lines.append(f"  Label                : {qc.label}")
+            lines.append(f"  AutoEMX version      : {qc.autoemx_version}")
+            lines.append(f"  Created              : {qc.datetime or 'unknown'}")
             if qc.sample_elements:
                 lines.append(f"  Sample elements      : {', '.join(qc.sample_elements)}")
             if qc.substrate_elements:
@@ -1064,6 +1076,12 @@ class EMXSp_Composition_Analyzer:
         lines.append("=" * 60)
         if hasattr(cc, "clustering_id"):
             lines.append(f"  Clustering ID        : {cc.clustering_id}")
+        # Version and creation time of the clustering config stored in the ledger, which the runtime copy may lack
+        active_clustering = qc.get_active_clustering_analysis() if qc is not None else None
+        stored_cc = active_clustering.config if active_clustering is not None else cc
+        if getattr(stored_cc, "autoemx_version", None) is not None:
+            lines.append(f"  AutoEMX version      : {stored_cc.autoemx_version}")
+            lines.append(f"  Created              : {getattr(stored_cc, 'datetime', None) or 'unknown'}")
         lines.append(f"  Method               : {cc.method}")
         lines.append(f"  Features             : {cc.features}")
         if cc.k_forced is not None:

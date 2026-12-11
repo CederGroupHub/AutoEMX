@@ -26,10 +26,11 @@ import os
 import shutil
 import traceback
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import autoemx.calibrations as calibs
 import autoemx.config.defaults as dflt
+from autoemx.config.ledger_schemas import DatasetMetadata
 import autoemx.utils.constants as cnst
 from autoemx.config.ledger_io import create_sample_ledger, ingest_spectra, load_sample_ledger
 from autoemx.config.ledger_schemas import ClusteringConfig, LedgerConfigs  # type: ignore
@@ -145,6 +146,7 @@ def quantify_external_spectra(
     standards_dict: Optional[dict] = None,
     verbose: bool = True,
     quantify: bool = True,
+    dataset_metadata: Optional[Union[DatasetMetadata, Dict[str, Any]]] = None,
 ) -> List[EMXSp_Composition_Analyzer]:
     """
     Copy externally-acquired spectra into the AutoEMX sample folder layout,
@@ -233,6 +235,11 @@ def quantify_external_spectra(
     quantify : bool
         If False, only copies the spectra and builds the ledgers (no quantification nor analysis);
         the samples can then be quantified with :func:`batch_quantify_and_analyze`. Default: True.
+    dataset_metadata : DatasetMetadata or dict, optional
+        Creators, license, description and identifiers recorded in the ledgers created, e.g.
+        ``{'creators': [{'name': 'A. Smith', 'orcid': '0000-0002-1825-0097'}], 'license': 'CC-BY-4.0'}``.
+        If None (default), they are taken from defaults.dataset_creators and defaults.dataset_license.
+        Existing ledgers keep their metadata.
 
     Returns
     -------
@@ -393,6 +400,7 @@ def quantify_external_spectra(
                         sample_substrate_cfg=sample_substrate_cfg,
                         plot_cfg=plot_cfg,
                     ),
+                    metadata=DatasetMetadata.model_validate(dataset_metadata) if dataset_metadata is not None else None,
                 )
             n_ingested, _ = ingest_spectra(ledger)
             if not ledger.spectra:

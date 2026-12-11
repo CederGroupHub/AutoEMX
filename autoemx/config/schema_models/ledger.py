@@ -4,13 +4,15 @@
 import json
 import os
 import time
+import uuid
 from pathlib import Path, PureWindowsPath, PurePosixPath
 from typing import Any, Dict, List, Literal, Optional
 
 from packaging.version import InvalidVersion, Version
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
-from autoemx._version import __version__ as AUTOEMX_VERSION
+from autoemx._version import AUTOEMX_CITATION, __version__ as AUTOEMX_VERSION
+from autoemx.config.schema_models.dataset_metadata import DatasetMetadata
 
 import autoemx.utils.constants as cnst
 from autoemx.config.runtime_configs import (
@@ -123,6 +125,14 @@ class SampleLedger(BaseModel):
     # Version of AutoEMX that last saved the ledger. Ledgers saved before this field existed get the current
     # version, since the current version reads them (through the legacy compatibility code).
     autoemx_version: str = AUTOEMX_VERSION
+    # Publication to cite for the software that produced the ledger
+    software_citation: str = AUTOEMX_CITATION
+    # Unique, permanent identifier of the sample dataset, kept if the folder or sample_id is renamed. Ledgers saved
+    # before this field existed get one when loaded, which is kept from their next save.
+    dataset_uuid: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    # Creators, license and identifiers of the data. New ledgers take them from the defaults (see
+    # DatasetMetadata.from_defaults); ledgers saved before this field existed have none.
+    metadata: DatasetMetadata = Field(default_factory=DatasetMetadata)
     sample_id: str
     sample_path: str
     configs: LedgerConfigs

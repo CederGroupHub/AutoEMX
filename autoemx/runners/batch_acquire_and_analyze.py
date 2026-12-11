@@ -33,7 +33,7 @@ Created on Fri Jul 26 09:34:34 2024
 """
 
 import logging
-from typing import List, Dict, Tuple, Any, Optional, Sequence, Callable
+from typing import List, Dict, Tuple, Any, Optional, Sequence, Callable, Union
 
 from autoemx.core.composition_analysis import EMXSp_Composition_Analyzer
 from autoemx.core.em_runtime.xsp_spot_selection import XSpSpotSelectorCallback
@@ -41,6 +41,7 @@ import autoemx.calibrations as calibs
 import autoemx.utils.constants as cnst
 from autoemx.utils import print_double_separator
 import autoemx.config.defaults as dflt
+from autoemx.config.ledger_schemas import DatasetMetadata
 from autoemx.config import (
     MicroscopeConfig,
     SampleConfig,
@@ -116,6 +117,7 @@ def batch_acquire_and_analyze(
     size_stats_n_par_target: Optional[int] = None,
     size_stats_powder_meas_cfg_kwargs: Optional[Dict[str, Any]] = None,
     on_sample_done: Optional[Callable[[str, Optional[BaseException]], None]] = None,
+    dataset_metadata: Optional[Union[DatasetMetadata, Dict[str, Any]]] = None,
 ) -> EMXSp_Composition_Analyzer:
     """
     Batch acquisition (and optional quantification) of X-ray spectra for a list of powder samples.
@@ -311,6 +313,11 @@ def batch_acquire_and_analyze(
             on_sample_done(sample_id: str, error: Optional[BaseException])
 
         Errors raised by the callback are logged and do not stop the batch.
+    dataset_metadata : DatasetMetadata or dict, optional
+        Creators, license, description and identifiers recorded in the ledgers created, e.g.
+        ``{'creators': [{'name': 'A. Smith', 'orcid': '0000-0002-1825-0097'}], 'license': 'CC-BY-4.0'}``.
+        If None (default), they are taken from defaults.dataset_creators and defaults.dataset_license.
+        Existing ledgers keep their metadata.
     
             
     Returns
@@ -498,6 +505,7 @@ def batch_acquire_and_analyze(
 
         # --- Run Composition Analyzer
         comp_analyzer = EMXSp_Composition_Analyzer(
+            dataset_metadata=dataset_metadata,
             microscope_cfg=microscope_cfg,
             sample_id=sample_ID,
             sample_cfg=sample_cfg,

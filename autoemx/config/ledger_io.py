@@ -18,6 +18,7 @@ from autoemx.config.ledger_schemas import (  # type: ignore
     QuantificationConfig,
     QuantificationResult,
     SampleLedger,
+    DatasetMetadata,
     SpectrumEntry,
 )
 from autoemx.config.runtime_configs import (
@@ -153,9 +154,19 @@ def _build_spectrum_entry(
     )
 
 
-def create_sample_ledger(sample_dir: str | Path, sample_id: str, configs: LedgerConfigs) -> SampleLedger:
-    """New ledger of a sample, with its configurations and no spectra, particles or quantification runs (not saved)."""
+def create_sample_ledger(
+    sample_dir: str | Path,
+    sample_id: str,
+    configs: LedgerConfigs,
+    metadata: Optional[DatasetMetadata] = None,
+) -> SampleLedger:
+    """New ledger of a sample, with its configurations and no spectra, particles or quantification runs (not saved).
+
+    ``metadata`` (creators, license, ...) defaults to DatasetMetadata.from_defaults(), i.e. defaults.dataset_creators
+    and defaults.dataset_license.
+    """
     return SampleLedger(
+        metadata=metadata if metadata is not None else DatasetMetadata.from_defaults(),
         sample_id=sample_id,
         sample_path=os.path.abspath(sample_dir),
         configs=configs,

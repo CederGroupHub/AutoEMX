@@ -338,7 +338,10 @@ class LedgerModule:
             ledger = LedgerModule._load_existing_ledger(self)
             ledger_changed = False
             if ledger is None:
-                ledger = create_sample_ledger(self.sample_result_dir, self.sample_id, LedgerModule._build_ledger_configs(self))
+                ledger = create_sample_ledger(
+                    self.sample_result_dir, self.sample_id, LedgerModule._build_ledger_configs(self),
+                    metadata=getattr(self, "dataset_metadata", None),
+                )
                 self._last_acq_ledger_created = True
                 ledger_changed = True
 
@@ -527,7 +530,10 @@ class LedgerModule:
         """
         ledger = LedgerModule._load_existing_ledger(self)
         if ledger is None:
-            ledger = create_sample_ledger(self.sample_result_dir, self.sample_id, LedgerModule._build_ledger_configs(self))
+            ledger = create_sample_ledger(
+                self.sample_result_dir, self.sample_id, LedgerModule._build_ledger_configs(self),
+                metadata=getattr(self, "dataset_metadata", None),
+            )
         ledger_path = LedgerModule._get_ledger_path(self)
         ledger.to_json_file(ledger_path)
 
@@ -643,7 +649,10 @@ class LedgerModule:
         except Exception:
             ledger = None
         if ledger is None:
-            ledger = create_sample_ledger(self.sample_result_dir, self.sample_id, LedgerModule._build_ledger_configs(self))
+            ledger = create_sample_ledger(
+                self.sample_result_dir, self.sample_id, LedgerModule._build_ledger_configs(self),
+                metadata=getattr(self, "dataset_metadata", None),
+            )
         ledger.spectra.append(spectrum_entry)
         LedgerModule._store_eds_search_frames(self, ledger)
         if particle_id is not None:
@@ -1036,6 +1045,7 @@ class LedgerModule:
             quantification_id=quantification_id,
             label=label,
             autoemx_version=AUTOEMX_VERSION,
+            datetime=datetime.now().isoformat(timespec="seconds"),
             sample_elements=sample_elements,
             substrate_elements=substrate_elements,
             els_w_fr=LedgerModule._get_forced_mass_fractions(self),
@@ -1339,6 +1349,8 @@ class LedgerModule:
         """Build a persisted clustering config descriptor for the current analysis settings."""
         return LedgerClusteringConfig(
             clustering_id=clustering_id,
+            autoemx_version=AUTOEMX_VERSION,
+            datetime=datetime.now().isoformat(timespec="seconds"),
             method=self.clustering_cfg.method,
             features=self.clustering_cfg.features,
             k_forced=self.clustering_cfg.k_forced,

@@ -9,6 +9,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 import autoemx.config.defaults as dflt
+from autoemx._version import CLUSTERING_LEGACY_VERSION, __version__ as AUTOEMX_VERSION
 
 
 def _canonicalize_json_value(value: Any) -> Any:
@@ -327,6 +328,12 @@ class ClusteringConfig(BaseModel):
     LEGACY_AUTO_MERGE_CLUSTERS: ClassVar[bool] = False
 
     clustering_id: int = 0
+    # Version of AutoEMX that created this clustering config. Configs saved before AutoEMX recorded it get
+    # CLUSTERING_LEGACY_VERSION. Not part of the fingerprint.
+    autoemx_version: str = AUTOEMX_VERSION
+    # Local time this clustering config was created (ISO 8601, seconds); None for configs created before AutoEMX
+    # recorded it. Not part of the fingerprint.
+    datetime: Optional[str] = None
     method: str = "kmeans"
     # Geometry in which clustering distances are computed. "aitchison" clusters
     # CLR-transformed compositions; reported centroids/statistics stay in fraction space.
@@ -547,11 +554,13 @@ class ClusteringAnalysis(BaseModel):
     def backfill_legacy_geometry(cls, data: Any) -> Any:
         """
         Configs saved before ``geometry`` existed were clustered in Euclidean geometry, and configs
-        saved before ``auto_merge_clusters`` existed without merging clusters.
+        saved before ``auto_merge_clusters`` existed without merging clusters. Configs saved before
+        ``autoemx_version`` existed get CLUSTERING_LEGACY_VERSION.
         """
         if isinstance(data, dict) and isinstance(data.get("config"), dict):
             config = dict(data["config"])
             config.setdefault("geometry", ClusteringConfig.LEGACY_GEOMETRY)
             config.setdefault("auto_merge_clusters", ClusteringConfig.LEGACY_AUTO_MERGE_CLUSTERS)
+            config.setdefault("autoemx_version", CLUSTERING_LEGACY_VERSION)
             data = {**data, "config": config}
         return data

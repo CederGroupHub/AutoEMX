@@ -12,6 +12,7 @@ advanced API.
    :maxdepth: 3
 
    sdd_calib
+   local_defaults
    new_exp_stds
    new_XSpdetector
    new_EMdriver

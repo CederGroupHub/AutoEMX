@@ -163,6 +163,9 @@ class QuantificationConfig(BaseModel):
     # Version of AutoEMX that computed this quantification run. Runs computed before AutoEMX recorded its
     # version get LEGACY_VERSION ("<=1.4.0"). Not part of the fingerprint.
     autoemx_version: str = LEGACY_VERSION
+    # Local time this quantification run was created (ISO 8601, seconds); None for runs created before AutoEMX
+    # recorded it. Not part of the fingerprint.
+    datetime: Optional[str] = None
     sample_elements: List[str] = Field(default_factory=list)
     substrate_elements: List[str] = Field(default_factory=list)
     els_w_fr: Optional[Dict[str, float]] = None

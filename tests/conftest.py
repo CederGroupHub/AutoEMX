@@ -6,7 +6,12 @@ from __future__ import annotations
 
 import os
 import shutil
+import tempfile
 from pathlib import Path
+
+# Local AutoEMX folder of the tests, set before AutoEMX is imported: the user's local defaults file
+# (~/.autoemx/defaults.py), read when AutoEMX is imported, must not change the results of the tests
+os.environ["AUTOEMX_HOME"] = tempfile.mkdtemp(prefix="autoemx_home_")
 
 import pytest
 

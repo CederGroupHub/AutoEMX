@@ -39,6 +39,8 @@ from .schema_models import (  # noqa: F401
     QuantificationDiagnostics,
     QuantificationResult,
     SampleLedger,
+    Creator,
+    DatasetMetadata,
     SpectrumEntry,
     SpotCoordinates,
 )
@@ -75,6 +77,8 @@ __all__ = [
     "QuantificationDiagnostics",
     "QuantificationResult",
     "SampleLedger",
+    "Creator",
+    "DatasetMetadata",
     "SpectrumEntry",
     "SpotCoordinates",
 ]

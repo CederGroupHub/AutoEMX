@@ -1,9 +1,14 @@
-from typing import Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
 AutoEMX default values to define microscope environment.
+
+Any of these values can be changed in the local defaults file ``~/.autoemx/defaults.py``, a copy of this file
+created the first time AutoEMX is imported. As for the local standards files, the values not changed there are
+updated when a new version of AutoEMX changes them, while the values changed there are kept. Scripts can also change
+a value at run time (``dflt.<name> = ...``), before the values are read.
 
 Defined Variables
 ------------------
@@ -140,6 +145,14 @@ inhomogeneous_cluster_min_rms_dist : float
     homogeneous ("Unlikely"); between the two thresholds, "Unsure". Default is `0.05` (5 at%).
 homogeneity_min_n_points : int
     Clusters with fewer spectra than this are too small to judge homogeneity ("Not Applicable"). Default is `5`.
+dataset_creators : list of dict
+    Creators recorded in the metadata of each new sample ledger (DatasetMetadata.creators), each a dict with
+    `'name'` and optionally `'orcid'` (e.g. `'0000-0002-1825-0097'`) and `'affiliation'`. Read when a ledger is
+    created, so a script can also set them before running: ``dflt.dataset_creators = [{'name': 'A. Smith'}]``.
+    Default is `[]`.
+dataset_license : str or None
+    License of the data in each new sample ledger, as an SPDX identifier (e.g. `'CC-BY-4.0'`). Read when a ledger
+    is created, like dataset_creators. Default is `None` (no license stated).
 
 Created on Sun Dec 21 18:59:50 2025
 
@@ -229,3 +242,29 @@ homogeneity_min_n_points: int = 5
 escape_peak_probability = 0.03
 pileup_peak_probability = 0.003
 weight_Ll_ref_Ka1 = 0.05
+
+# Metadata of new sample ledgers (see DatasetMetadata). Read when a ledger is created, so scripts can modify them.
+dataset_creators: List[Dict[str, Any]] = []
+dataset_license: Optional[str] = None
+
+
+def _apply_local_defaults() -> None:
+    """Replace the values above with those of the local defaults file, ~/.autoemx/defaults.py, which follows the
+    package values except those changed locally."""
+    import ast
+    from pathlib import Path
+
+    from autoemx._paths import load_local_defaults
+
+    package_file = Path(__file__)
+    names = [
+        target.id
+        for node in ast.parse(package_file.read_text(encoding="utf-8")).body
+        if isinstance(node, (ast.Assign, ast.AnnAssign))
+        for target in (node.targets if isinstance(node, ast.Assign) else [node.target])
+        if isinstance(target, ast.Name)
+    ]
+    globals().update(load_local_defaults(package_file, {name: globals()[name] for name in names}))
+
+
+_apply_local_defaults()

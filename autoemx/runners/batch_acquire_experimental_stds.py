@@ -33,11 +33,12 @@ Created on Fri Aug 20 09:34:34 2025
 
 import logging
 from pathlib import Path
-from typing import List, Dict, Tuple, Any, Optional
+from typing import List, Dict, Tuple, Any, Optional, Union
 
 from autoemx.core.composition_analysis import EMXSp_Composition_Analyzer
 import autoemx.calibrations as calibs
 import autoemx.config.defaults as dflts
+from autoemx.config.ledger_schemas import DatasetMetadata
 import autoemx.utils.constants as cnst
 import autoemx._paths as paths
 from autoemx.utils import print_double_separator
@@ -100,6 +101,7 @@ def batch_acquire_experimental_stds(
     verbose: bool = True,
     exp_std_dir: Optional[str] = None,
     is_manual_meas: bool = False,
+    dataset_metadata: Optional[Union[DatasetMetadata, Dict[str, Any]]] = None,
 ) -> List[Optional[EMXSp_Composition_Analyzer]]:
     """
     Batch acquisition (and optional quantification) of X-ray spectra for a list of powder samples.
@@ -225,6 +227,11 @@ def batch_acquire_experimental_stds(
         Default is `None`.
     is_manual_meas : bool, optional
         If True, all samples are measured in manual navigation mode unless overridden by 'is_manual_meas' in the sample dict. Default is False.
+    dataset_metadata : DatasetMetadata or dict, optional
+        Creators, license, description and identifiers recorded in the ledgers created, e.g.
+        ``{'creators': [{'name': 'A. Smith', 'orcid': '0000-0002-1825-0097'}], 'license': 'CC-BY-4.0'}``.
+        If None (default), they are taken from defaults.dataset_creators and defaults.dataset_license.
+        Existing ledgers keep their metadata.
 
     Returns
     -------
@@ -358,6 +365,7 @@ def batch_acquire_experimental_stds(
 
         # --- Run Composition Analyzer
         comp_analyzer = EMXSp_Composition_Analyzer(
+            dataset_metadata=dataset_metadata,
             microscope_cfg=microscope_cfg,
             sample_id=sample_ID,
             sample_cfg=sample_cfg,

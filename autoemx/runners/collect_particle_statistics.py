@@ -7,11 +7,12 @@ Created on Thu Oct  9 10:14:12 2025
 """
 
 import logging
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Union
 
 from autoemx.core.composition_analysis import EMXSp_Composition_Analyzer
 from autoemx.utils import print_double_separator
 import autoemx.config.defaults as dflt
+from autoemx.config.ledger_schemas import DatasetMetadata
 from autoemx.config import (
     MicroscopeConfig,
     SampleConfig,
@@ -53,6 +54,7 @@ def collect_particle_statistics(
     verbose: bool = True,
     results_dir: Optional[str] = None,
     on_sample_done: Optional[Callable[[str, Optional[BaseException]], None]] = None,
+    dataset_metadata: Optional[Union[DatasetMetadata, Dict[str, Any]]] = None,
 ) -> None:
     """
     Particle size statistics of a list of powder samples, measured at the electron microscope.
@@ -135,6 +137,11 @@ def collect_particle_statistics(
         made it fail (the batch then continues with the next sample). Signature::
 
             on_sample_done(sample_id: str, error: Optional[BaseException])
+    dataset_metadata : DatasetMetadata or dict, optional
+        Creators, license, description and identifiers recorded in the ledgers created, e.g.
+        ``{'creators': [{'name': 'A. Smith', 'orcid': '0000-0002-1825-0097'}], 'license': 'CC-BY-4.0'}``.
+        If None (default), they are taken from defaults.dataset_creators and defaults.dataset_license.
+        Existing ledgers keep their metadata.
     
             
     Returns
@@ -193,6 +200,7 @@ def collect_particle_statistics(
         
         # --- Run Composition Analyzer
         EM_analyzer = EMXSp_Composition_Analyzer(
+            dataset_metadata=dataset_metadata,
             microscope_cfg=microscope_cfg,
             sample_id=sample_ID,
             sample_cfg=sample_cfg,
