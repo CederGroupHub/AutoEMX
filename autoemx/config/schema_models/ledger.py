@@ -9,7 +9,7 @@ from pathlib import Path, PureWindowsPath, PurePosixPath
 from typing import Any, Dict, List, Literal, Optional
 
 from packaging.version import InvalidVersion, Version
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, ValidationError, field_validator, model_validator
 
 from autoemx._version import AUTOEMX_CITATION, __version__ as AUTOEMX_VERSION
 from autoemx.config.schema_models.dataset_metadata import DatasetMetadata
@@ -119,9 +119,23 @@ def _newer_ledger_version_message(payload: Any) -> Optional[str]:
     )
 
 
+# JSON schema of the ledgers written by this version of AutoEMX (see autoemx.config.ledger_schema_export), at the git
+# tag of the version, so that each ledger links to the schema it follows
+LEDGER_SCHEMA_RELPATH = "autoemx/data/schemas/ledger_schema.json"
+LEDGER_SCHEMA_URL = (
+    f"https://raw.githubusercontent.com/CederGroupHub/AutoEMX/v{AUTOEMX_VERSION}/{LEDGER_SCHEMA_RELPATH}"
+)
+
+
 class SampleLedger(BaseModel):
     """Single-sample ledger with per-spectrum pointers and configuration bundle."""
 
+    # Written as "$schema", the standard JSON key, first in the file. Updated on save, like autoemx_version.
+    json_schema: str = Field(
+        LEDGER_SCHEMA_URL,
+        alias="$schema",
+        description="URL of the JSON schema of this ledger, for the AutoEMX version that saved it.",
+    )
     # Version of AutoEMX that last saved the ledger. Ledgers saved before this field existed get the current
     # version, since the current version reads them (through the legacy compatibility code).
     autoemx_version: str = AUTOEMX_VERSION
@@ -134,7 +148,13 @@ class SampleLedger(BaseModel):
     # DatasetMetadata.from_defaults); ledgers saved before this field existed have none.
     metadata: DatasetMetadata = Field(default_factory=DatasetMetadata)
     sample_id: str
-    sample_path: str
+    # Absolute path of the sample folder on this computer. Not saved: it is set from the location of ledger.json
+    # when the ledger is loaded (SampleLedger.from_json_file), so the ledger can be moved or shared. Paths inside the
+    # sample folder (spectrum_relpath, ...) are saved relative to it. Ledgers saved with sample_path still load; the
+    # saved value is ignored.
+    sample_path: Optional[str] = Field(default=None, exclude=True)
+    # Whether the file it was loaded from still holds sample_path (saved by an earlier AutoEMX version)
+    _file_has_sample_path: bool = PrivateAttr(default=False)
     configs: LedgerConfigs
     spectra: List[SpectrumEntry]
     particles: List[ParticleInfo] = Field(default_factory=list)
@@ -148,7 +168,7 @@ class SampleLedger(BaseModel):
     active_quant: Optional[int] = None
     quantifications: List[QuantificationConfig] = Field(default_factory=list)
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     @model_validator(mode="before")
     @classmethod
@@ -180,7 +200,9 @@ class SampleLedger(BaseModel):
 
     @field_validator("sample_path")
     @classmethod
-    def validate_sample_path(cls, v: str) -> str:
+    def validate_sample_path(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
         # Check if it is a valid absolute path on EITHER Windows or POSIX
         is_windows_abs = PureWindowsPath(v).is_absolute()
         is_posix_abs = PurePosixPath(v).is_absolute()
@@ -225,25 +247,10 @@ class SampleLedger(BaseModel):
 
         config_id_set = set(config_ids)
         for spectrum_index, spectrum in enumerate(self.spectra):
-            if spectrum.spectrum_relpath is not None:
-                resolved = (Path(self.sample_path) / spectrum.spectrum_relpath).resolve()
-                sample_root = Path(self.sample_path).resolve()
-                try:
-                    resolved.relative_to(sample_root)
-                except ValueError as exc:
-                    raise ValueError(
-                        f"Spectrum at index {spectrum_index} has spectrum_relpath outside sample_path"
-                    ) from exc
-
-            if spectrum.instrument_background_relpath is not None:
-                resolved = (Path(self.sample_path) / spectrum.instrument_background_relpath).resolve()
-                sample_root = Path(self.sample_path).resolve()
-                try:
-                    resolved.relative_to(sample_root)
-                except ValueError as exc:
-                    raise ValueError(
-                        f"Spectrum at index {spectrum_index} has instrument_background_relpath outside sample_path"
-                    ) from exc
+            for field_name in ("spectrum_relpath", "instrument_background_relpath"):
+                relpath = getattr(spectrum, field_name)
+                if relpath is not None and not self._is_inside_sample_folder(relpath):
+                    raise ValueError(f"Spectrum at index {spectrum_index} has {field_name} outside sample_path")
 
             result_ids = set()
             for result in spectrum.quantification_results:
@@ -464,6 +471,18 @@ class SampleLedger(BaseModel):
             )
         self.spectra[spectrum_index].quantification_results.append(result)
 
+    def _is_inside_sample_folder(self, relpath: str) -> bool:
+        """Whether a path relative to the sample folder stays inside it, following links. Without the folder (a
+        ledger not loaded from its file) only the path itself is checked, by SpectrumEntry: relative, without '..'."""
+        if self.sample_path is None:
+            return True
+        sample_root = Path(self.sample_path).resolve()
+        try:
+            (sample_root / relpath).resolve().relative_to(sample_root)
+            return True
+        except ValueError:
+            return False
+
     @classmethod
     def from_json_file(cls, file_path: str | Path) -> "SampleLedger":
         """Load and validate a ledger from JSON in one call.
@@ -476,8 +495,14 @@ class SampleLedger(BaseModel):
         path = Path(file_path)
         with path.open("r", encoding="utf-8") as f:
             payload = json.load(f)
+        file_has_sample_path = isinstance(payload, dict) and "sample_path" in payload
+        if isinstance(payload, dict):
+            # The sample folder is where the ledger is, wherever it was saved
+            payload["sample_path"] = str(path.parent.resolve())
         try:
-            return cls.model_validate(payload)
+            ledger = cls.model_validate(payload)
+            ledger._file_has_sample_path = file_has_sample_path
+            return ledger
         except ValidationError as e:
             message = _newer_ledger_version_message(payload)
             if message is not None:
@@ -491,7 +516,7 @@ class SampleLedger(BaseModel):
         include_configs: bool = True,
     ) -> Dict[str, Any]:
         """Serialize ledger to a dict and choose config key suffix style."""
-        payload = self.model_dump(mode="json")
+        payload = self.model_dump(mode="json", by_alias=True)
         if not include_configs:
             payload.pop("configs", None)
             return payload
@@ -521,6 +546,7 @@ class SampleLedger(BaseModel):
     ) -> None:
         """Write ledger to JSON in one call, recording the AutoEMX version that saved it."""
         self.autoemx_version = AUTOEMX_VERSION
+        self.json_schema = LEDGER_SCHEMA_URL
         path = Path(file_path)
         payload = self.to_dict(config_key_style=config_key_style, include_configs=include_configs)
         path.parent.mkdir(parents=True, exist_ok=True)

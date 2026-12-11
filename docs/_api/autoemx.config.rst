@@ -22,5 +22,6 @@ Submodules
 
    autoemx.config.defaults
    autoemx.config.ledger_io
+   autoemx.config.ledger_schema_export
    autoemx.config.ledger_schemas
    autoemx.config.runtime_configs

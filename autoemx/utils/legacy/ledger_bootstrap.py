@@ -43,7 +43,7 @@ from autoemx.utils.legacy.legacy_backfill import (
 )
 from autoemx.utils.legacy.legacy_config_loader import load_legacy_configurations_from_json
 from autoemx.config.runtime_configs import BulkMeasurementConfig, ExpStandardsConfig, PowderMeasurementConfig
-from autoemx.utils.legacy.spectrum_pointer_writer import load_vendor_msa_template_lines, write_spectrum_pointer_file
+from autoemx.utils.legacy.spectrum_pointer_writer import write_spectrum_pointer_file
 
 logger = get_logger(__name__)
 
@@ -723,8 +723,30 @@ def _load_existing_ledger(sample_result_dir: str) -> Optional[SampleLedger]:
         return None
 
 
-def build_legacy_msa_pointer_writer(sample_result_dir: str, xperchan: float, offset: float) -> Callable[..., str]:
-    """Build a resolver callback that writes .msa pointer files from legacy Data.csv rows."""
+def msa_header_values(microscope_cfg: Any, measurement_cfg: Any) -> Dict[str, Optional[float]]:
+    """
+    Values of the configs to write in the header of a spectrum file that AutoEMX writes itself: detector calibration
+    (xperchan, offset, in eV), beam energy (keV) and emergence angle (degrees). Unknown values are None.
+    """
+    bin_width = getattr(microscope_cfg, "bin_width", None)
+    energy_zero = getattr(microscope_cfg, "energy_zero", None)
+    return {
+        "xperchan": None if bin_width is None else float(bin_width) * 1000,
+        "offset": None if energy_zero is None else float(energy_zero) * 1000,
+        "beam_energy_keV": getattr(measurement_cfg, "beam_energy_keV", None),
+        "emergence_angle": getattr(measurement_cfg, "emergence_angle", None),
+    }
+
+
+def build_legacy_msa_pointer_writer(
+    sample_result_dir: str,
+    xperchan: float,
+    offset: float,
+    beam_energy_keV: Optional[float] = None,
+    emergence_angle: Optional[float] = None,
+) -> Callable[..., str]:
+    """Build a resolver callback that writes .msa pointer files from legacy Data.csv rows (calibration in eV, beam
+    energy in keV, emergence angle in degrees)."""
     sample_root = Path(sample_result_dir)
     spectra_dir = sample_root / cnst.SPECTRA_DIR
     spectra_dir.mkdir(parents=True, exist_ok=True)
@@ -750,7 +772,9 @@ def build_legacy_msa_pointer_writer(sample_result_dir: str, xperchan: float, off
             offset=offset,
             live_time=live_time,
             real_time=real_time,
-            sample_result_dir = sample_root,
+            sample_result_dir=str(sample_root),
+            beam_energy_keV=beam_energy_keV,
+            emergence_angle=emergence_angle,
         )
         return relpath
 
@@ -865,9 +889,7 @@ def load_or_create_ledger_with_legacy_data_csv(
             existing_spectrum_ids.add(spectrum_id)
             ledger_changed = True
 
-        if ledger.sample_path != os.path.abspath(sample_result_dir):
-            ledger.sample_path = os.path.abspath(sample_result_dir)
-            ledger_changed = True
+        ledger.sample_path = os.path.abspath(sample_result_dir)  # in memory only: not saved
 
         if ledger_changed:
             ledger.to_json_file(ledger_path)
@@ -1075,9 +1097,6 @@ def create_analyzer_ledger_from_legacy_data_csv(
         elif not hasattr(analyzer, "energy_vals"):
             analyzer.energy_vals = np.array([], dtype=float)
 
-    template_lines: List[str] = []
-    template_loaded = False
-
     def resolve_or_create_spectrum_pointer(
         spectrum_id: str,
         spectrum_vals: List[float],
@@ -1090,21 +1109,24 @@ def create_analyzer_ledger_from_legacy_data_csv(
         If no vendor template file is available in the sample directory, the spectrum is written with the minimal
         EMSA fallback format.
         """
-        nonlocal template_lines, template_loaded
         spectrum_relpath = os.path.join(cnst.SPECTRA_DIR, f"{cnst.SPECTRUM_FILENAME_PREFIX}{spectrum_id}{dflt.RAW_SPECTRUM_EXT}")
         spectrum_pointer_abs_path = os.path.join(sample_result_dir, spectrum_relpath)
         if os.path.exists(spectrum_pointer_abs_path):
             return spectrum_relpath
-        if not template_loaded:
-            template_lines = load_vendor_msa_template_lines(sample_result_dir, cnst.MSA_SP_FILENAME)
-            template_loaded = True
+        header = msa_header_values(analyzer.microscope_cfg, analyzer.measurement_cfg)
+        if header["xperchan"] is None or header["offset"] is None:
+            raise ValueError(
+                f"Cannot write spectrum {spectrum_id} of '{sample_result_dir}' from Data.csv: the detector calibration "
+                "(energy_zero, bin_width) was not recovered from the legacy configuration files."
+            )
         write_spectrum_pointer_file(
             spectrum_pointer_abs_path,
             spectrum_vals,
-            analyzer.energy_vals,
-            template_lines=template_lines,
+            sample_result_dir=sample_result_dir,
+            template_filename=cnst.MSA_SP_FILENAME,
             live_time=live_time,
             real_time=real_time,
+            **header,
         )
         return spectrum_relpath
 

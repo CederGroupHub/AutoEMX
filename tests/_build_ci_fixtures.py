@@ -44,11 +44,8 @@ def build_wulfenite_mini() -> Path:
         for analysis in quant.get("clustering_analyses") or []:
             analysis["result"] = None
 
-    # sample_path must be absolute for schema validation; load_sample_ledger
-    # rewrites it to the directory that contains ledger.json at runtime.
     mini = {
         "sample_id": "Wulfenite_mini",
-        "sample_path": str(dst.resolve()),
         "configs": wulf["configs"],
         "spectra": spectra,
         "active_quant": 0,
@@ -117,7 +114,6 @@ def build_k412_cluster_mini() -> Path:
 
     mini = {
         "sample_id": "K412_cluster_mini",
-        "sample_path": str(dst.resolve()),
         "configs": k412["configs"],
         "spectra": selected,
         "active_quant": 0,

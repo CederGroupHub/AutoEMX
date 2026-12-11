@@ -36,19 +36,23 @@ class ParticleSizeStats(BaseModel):
     """
 
     n_par_analysed: int
-    mean: float
-    stdev: float  # population standard deviation
-    median: float
-    max: float
-    min: float
-    D10: float
-    D25: float
-    D75: float
-    D90: float
-    D43: Optional[float] = None
-    Dv10: Optional[float] = None
-    Dv50: Optional[float] = None
-    Dv90: Optional[float] = None
+    mean: float = Field(description="Mean equivalent diameter, in µm.")
+    stdev: float = Field(
+        description="Population standard deviation of the equivalent diameters, in µm.")  # population standard deviation
+    median: float = Field(description="Median equivalent diameter (D50), in µm.")
+    max: float = Field(description="Largest equivalent diameter, in µm.")
+    min: float = Field(description="Smallest equivalent diameter, in µm.")
+    D10: float = Field(description="10th percentile of the equivalent diameters (number-weighted), in µm.")
+    D25: float = Field(description="25th percentile of the equivalent diameters (number-weighted), in µm.")
+    D75: float = Field(description="75th percentile of the equivalent diameters (number-weighted), in µm.")
+    D90: float = Field(description="90th percentile of the equivalent diameters (number-weighted), in µm.")
+    D43: Optional[float] = Field(None, description="Volume-weighted mean diameter D[4,3], in µm.")
+    Dv10: Optional[float] = Field(None,
+        description="10th percentile of the equivalent diameters (volume-weighted), in µm.")
+    Dv50: Optional[float] = Field(None,
+        description="50th percentile of the equivalent diameters (volume-weighted), in µm.")
+    Dv90: Optional[float] = Field(None,
+        description="90th percentile of the equivalent diameters (volume-weighted), in µm.")
 
     model_config = ConfigDict(extra="forbid")
 

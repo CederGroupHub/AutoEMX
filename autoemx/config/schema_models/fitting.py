@@ -12,15 +12,17 @@ class FittedPeakResult(BaseModel):
 
     element: str
     line: str
-    area: Optional[float] = None
-    sigma: Optional[float] = None
-    center: Optional[float] = None
-    fwhm: Optional[float] = None
-    peak_intensity: Optional[float] = None
-    background_intensity: Optional[float] = None
-    theoretical_energy: Optional[float] = None
-    height: Optional[float] = None
-    pb_ratio: Optional[float] = None
+    area: Optional[float] = Field(None, description="Fitted peak area, in counts.")
+    sigma: Optional[float] = Field(None, description="Standard deviation of the fitted peak, in keV.")
+    center: Optional[float] = Field(None, description="Fitted peak centre, in keV.")
+    fwhm: Optional[float] = Field(None, description="Full width at half maximum of the fitted peak, in keV.")
+    peak_intensity: Optional[float] = Field(None, description="Counts of the fitted peak, summed over the spectrum.")
+    background_intensity: Optional[float] = Field(None,
+        description="Background at the theoretical line energy, in counts/eV.")
+    theoretical_energy: Optional[float] = Field(None, description="Theoretical energy of the X-ray line, in keV.")
+    height: Optional[float] = Field(None, description="Maximum of the fitted peak, in counts.")
+    pb_ratio: Optional[float] = Field(None,
+        description="Peak-to-background ratio: peak_intensity / background_intensity, in eV.")
 
     model_config = ConfigDict(extra="forbid")
 

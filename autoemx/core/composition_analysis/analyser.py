@@ -804,6 +804,8 @@ class EMXSp_Composition_Analyzer:
             if ledger_path.is_dir():
                 ledger_path = ledger_path / f"{cnst.LEDGER_FILENAME}{cnst.LEDGER_FILEEXT}"
             ledger = load_sample_ledger(ledger_path)
+        if ledger.sample_path is None:  # sample folder known only for ledgers loaded from their file
+            raise ValueError("The sample folder of the ledger is unknown: pass the path of its ledger.json instead")
         if configs is None:
             configs = ledger_runtime_configs(ledger)
         return cls(
@@ -1310,12 +1312,16 @@ class EMXSp_Composition_Analyzer:
 
         pointer_path = Path(msa_file_path)
         if not pointer_path.exists():
+            # The microscope software did not save the spectrum: written from the counts and the configs
+            from autoemx.utils.legacy.ledger_bootstrap import msa_header_values
             from autoemx.utils.legacy.spectrum_pointer_writer import write_spectrum_pointer_file
             write_spectrum_pointer_file(
                 str(pointer_path),
                 list(counts_arr),
-                getattr(self, 'energy_vals', []),
-                real_time=measured_real_time
+                sample_result_dir=self.sample_result_dir,
+                template_filename=cnst.MSA_SP_FILENAME,
+                real_time=measured_real_time,
+                **msa_header_values(self.microscope_cfg, self.measurement_cfg),
             )
         loaded_counts = SampleLedger._load_counts_from_pointer_file(pointer_path)
         counts_arr = np.asarray(loaded_counts, dtype=float)

@@ -139,6 +139,9 @@ def test_acquisition_with_quantification(tmp_path: Path, monkeypatch):
     assert [q["autoemx_version"] for q in ledger["quantifications"]] == [autoemx.__version__]
     # ... and when they were created; so do their clustering configs
     assert all(q["datetime"] for q in ledger["quantifications"])
+    # Each reference value has the datetime of its reference mean in the standards (null where not recorded)
+    for q in ledger["quantifications"]:
+        assert set(q["reference_mean_datetimes_by_el_line"]) == set(q["reference_values_by_el_line"])
     clustering_configs = [a["config"] for q in ledger["quantifications"] for a in q["clustering_analyses"]]
     assert clustering_configs
     assert all(c["autoemx_version"] == autoemx.__version__ and c["datetime"] for c in clustering_configs)

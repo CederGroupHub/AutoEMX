@@ -1,0 +1,2940 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/CederGroupHub/AutoEMX/v1.9.0/autoemx/data/schemas/ledger_schema.json",
+  "title": "AutoEMX sample ledger (AutoEMX 1.9.0)",
+  "$defs": {
+    "AcquisitionDetails": {
+      "additionalProperties": false,
+      "description": "Structured acquisition context for one spectrum.",
+      "properties": {
+        "frame_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frame Id"
+        },
+        "particle_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Particle Id"
+        },
+        "spot_coordinates": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpotCoordinates"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "AcquisitionDetails",
+      "type": "object"
+    },
+    "AitchisonParams": {
+      "additionalProperties": false,
+      "description": "Parameters for clustering in Aitchison geometry.\n\nOnly relevant when :attr:`ClusteringConfig.geometry` is ``\"aitchison\"`` or ``\"auto\"``.\nBefore the CLR transform, compositions are closed and low values are replaced\nmultiplicatively (Martín-Fernández et al., 2003) with 0.65 x ``detection_limit_percent``:\n\n- exact zeros of every element (a measured zero means \"below detection\");\n- all values below the detection limit of *trace* elements, i.e. elements whose\n  median fraction across the clustered compositions is below 2 x the detection limit.\n\nMeasured sub-detection-limit values of major elements are kept. This prevents noisy\ntrace elements from dominating log-ratio distances without collapsing real low\nconcentrations of major elements.\n\nWith ``geometry=\"auto\"``, Euclidean geometry is used instead of Aitchison when either\ncondition below holds on the clustered compositions, since log-ratios then tend to\namplify noise or over-split:\n\n- at most two elements are present (log-ratio space is one-dimensional);\n- in at least ``auto_max_near_zero_fraction`` of the spectra, some major element\n  (median >= 2 x the detection limit) is below ``auto_near_zero_percent``, e.g. phases\n  with largely disjoint elements, or mixture lines reaching an end-member.",
+      "properties": {
+        "detection_limit_percent": {
+          "default": 0.5,
+          "title": "Detection Limit Percent",
+          "type": "number"
+        },
+        "auto_near_zero_percent": {
+          "default": 1.0,
+          "title": "Auto Near Zero Percent",
+          "type": "number"
+        },
+        "auto_max_near_zero_fraction": {
+          "default": 0.1,
+          "title": "Auto Max Near Zero Fraction",
+          "type": "number"
+        }
+      },
+      "title": "AitchisonParams",
+      "type": "object"
+    },
+    "BandSummary": {
+      "additionalProperties": false,
+      "description": "Size band (or frames searched by EDS) as counted in a statistics result.",
+      "properties": {
+        "d_min_um": {
+          "title": "D Min Um",
+          "type": "number"
+        },
+        "d_max_um": {
+          "title": "D Max Um",
+          "type": "number"
+        },
+        "frame_width_um": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frame Width Um"
+        },
+        "n_frames": {
+          "title": "N Frames",
+          "type": "integer"
+        },
+        "scanned_area_um2": {
+          "title": "Scanned Area Um2",
+          "type": "number"
+        },
+        "n_particles": {
+          "title": "N Particles",
+          "type": "integer"
+        },
+        "number_density_per_mm2": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Number Density Per Mm2"
+        },
+        "n_eds_particles": {
+          "default": 0,
+          "title": "N Eds Particles",
+          "type": "integer"
+        },
+        "frame_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Frame Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "d_min_um",
+        "d_max_um",
+        "n_frames",
+        "scanned_area_um2",
+        "n_particles"
+      ],
+      "title": "BandSummary",
+      "type": "object"
+    },
+    "BulkMeasurementConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for characterization or bulk-like samples.\n\nAttributes\n----------\ngrid_spot_spacing_um : float\n    Distance between grid points to measure, in micrometers (µm).\nmin_xsp_spots_distance_um : float\n    Offset distance for acquisition spot grid if the original grid\n    does not contain enough spots to measure the required number\n    of spectra, in micrometers (µm).\nimage_frame_width_um : float, optional\n    Width of the image frame in micrometers (µm). If not specified,\n    defaults to 10 × grid_spot_spacing_um.\nrandomize_frames : bool\n    Whether to randomize the order of spectra acquisition in the constructed grid.\nexclude_sample_margin : bool\n    Whether to exclude the margin of the sample (useful if contaminated).",
+      "properties": {
+        "grid_spot_spacing_um": {
+          "default": 100.0,
+          "title": "Grid Spot Spacing Um",
+          "type": "number"
+        },
+        "min_xsp_spots_distance_um": {
+          "default": 5.0,
+          "title": "Min Xsp Spots Distance Um",
+          "type": "number"
+        },
+        "image_frame_width_um": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Image Frame Width Um"
+        },
+        "randomize_frames": {
+          "default": false,
+          "title": "Randomize Frames",
+          "type": "boolean"
+        },
+        "exclude_sample_margin": {
+          "default": false,
+          "title": "Exclude Sample Margin",
+          "type": "boolean"
+        }
+      },
+      "title": "BulkMeasurementConfig",
+      "type": "object"
+    },
+    "ClusterMergeParams": {
+      "additionalProperties": false,
+      "description": "Parameters for merging k-means clusters that are pieces of one continuous population.\n\nOnly used when :attr:`ClusteringConfig.auto_merge_clusters` is ``True``, with k-means and an\nautomatically chosen number of clusters. k-means can cut a continuous spread of compositions,\ne.g. a mixture line between two phases, into several clusters. After clustering, two clusters\nare merged when all of the following hold, in the clustering geometry:\n\n- their compositions projected onto the axis joining the two cluster centers form a single\n  mode (Hartigan's dip test, p-value above ``dip_alpha``);\n- the empty gap between them along that axis is below ``max_gap_ratio`` times the spread\n  (standard deviation) of the larger cluster;\n- DBSCAN connects them through dense neighbourhoods, with ``min_samples = dbscan_min_samples``\n  and ``eps = dbscan_eps_factor`` times the median distance of the compositions to their\n  ``dbscan_min_samples``-th nearest neighbour.\n\nPairs are merged one at a time, most compatible first, and the criteria are re-evaluated after\neach merge. Clusters are never split.",
+      "properties": {
+        "dip_alpha": {
+          "default": 0.05,
+          "title": "Dip Alpha",
+          "type": "number"
+        },
+        "max_gap_ratio": {
+          "default": 1.0,
+          "title": "Max Gap Ratio",
+          "type": "number"
+        },
+        "dbscan_min_samples": {
+          "default": 5,
+          "title": "Dbscan Min Samples",
+          "type": "integer"
+        },
+        "dbscan_eps_factor": {
+          "default": 3.0,
+          "title": "Dbscan Eps Factor",
+          "type": "number"
+        }
+      },
+      "title": "ClusterMergeParams",
+      "type": "object"
+    },
+    "ClusteringAnalysis": {
+      "additionalProperties": false,
+      "description": "Bundle of the clustering config and the resulting analysis artifacts.",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/ClusteringConfig"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClusteringResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "config"
+      ],
+      "title": "ClusteringAnalysis",
+      "type": "object"
+    },
+    "ClusteringConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for clustering of compositions and their filtering.",
+      "properties": {
+        "clustering_id": {
+          "default": 0,
+          "title": "Clustering Id",
+          "type": "integer"
+        },
+        "autoemx_version": {
+          "default": "1.9.0",
+          "title": "Autoemx Version",
+          "type": "string"
+        },
+        "datetime": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Datetime"
+        },
+        "method": {
+          "default": "kmeans",
+          "title": "Method",
+          "type": "string"
+        },
+        "geometry": {
+          "default": "auto",
+          "title": "Geometry",
+          "type": "string"
+        },
+        "features": {
+          "default": "at_fr",
+          "title": "Features",
+          "type": "string"
+        },
+        "k_forced": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "K Forced"
+        },
+        "k_resolved": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "K Resolved"
+        },
+        "k_finding_method": {
+          "default": "silhouette",
+          "title": "K Finding Method",
+          "type": "string"
+        },
+        "max_k": {
+          "default": 6,
+          "title": "Max K",
+          "type": "integer"
+        },
+        "ref_formulae": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Ref Formulae",
+          "type": "array"
+        },
+        "do_matrix_decomposition": {
+          "default": true,
+          "title": "Do Matrix Decomposition",
+          "type": "boolean"
+        },
+        "max_analytical_error_percent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 5.0,
+          "description": "Maximum absolute analytical error of the spectra clustered, in w% (mass %).",
+          "title": "Max Analytical Error Percent"
+        },
+        "min_bckgrnd_cnts": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 5.0,
+          "description": "Minimum background under the reference peaks, in counts: spectra below are flagged (quant_flag 8). None: disabled.",
+          "title": "Min Bckgrnd Cnts"
+        },
+        "quant_flags_accepted": {
+          "description": "Quantification flags kept for clustering. See the user documentation page 'Quantification flags (quant_flag)'.",
+          "items": {
+            "type": "integer"
+          },
+          "title": "Quant Flags Accepted",
+          "type": "array"
+        },
+        "dbscan": {
+          "$ref": "#/$defs/DBSCANParams"
+        },
+        "aitchison": {
+          "$ref": "#/$defs/AitchisonParams"
+        },
+        "auto_merge_clusters": {
+          "default": true,
+          "title": "Auto Merge Clusters",
+          "type": "boolean"
+        },
+        "cluster_merge": {
+          "$ref": "#/$defs/ClusterMergeParams"
+        },
+        "mixture": {
+          "$ref": "#/$defs/MixtureParams"
+        }
+      },
+      "title": "ClusteringConfig",
+      "type": "object"
+    },
+    "ClusteringResult": {
+      "additionalProperties": false,
+      "description": "Cluster analysis artifacts produced by one analysis run.",
+      "properties": {
+        "centroids": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Centroids",
+          "type": "array"
+        },
+        "els_std_dev_per_cluster": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Els Std Dev Per Cluster",
+          "type": "array"
+        },
+        "centroids_other_fr": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Centroids Other Fr",
+          "type": "array"
+        },
+        "els_std_dev_per_cluster_other_fr": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Els Std Dev Per Cluster Other Fr",
+          "type": "array"
+        },
+        "n_points_per_cluster": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "N Points Per Cluster",
+          "type": "array"
+        },
+        "wcss_per_cluster": {
+          "description": "Within-cluster sum of squares of each cluster, in squared units of the clustering features.",
+          "items": {
+            "type": "number"
+          },
+          "title": "Wcss Per Cluster",
+          "type": "array"
+        },
+        "rms_dist_cluster": {
+          "description": "RMS distance of the spectra of each cluster from its centroid, in units of the clustering features (atomic or mass fractions).",
+          "items": {
+            "type": "number"
+          },
+          "title": "Rms Dist Cluster",
+          "type": "array"
+        },
+        "rms_dist_cluster_other_fr": {
+          "description": "RMS distance of the spectra of each cluster from its centroid, in the other fractions (mass if clustered on atomic fractions, and vice versa).",
+          "items": {
+            "type": "number"
+          },
+          "title": "Rms Dist Cluster Other Fr",
+          "type": "array"
+        },
+        "refs_assigned_rows": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Refs Assigned Rows",
+          "type": "array"
+        },
+        "wcss": {
+          "description": "Within-cluster sum of squares, in squared units of the clustering features.",
+          "title": "Wcss",
+          "type": "number"
+        },
+        "sil_score": {
+          "title": "Sil Score",
+          "type": "number"
+        },
+        "tot_n_points": {
+          "title": "Tot N Points",
+          "type": "integer"
+        },
+        "clusters_assigned_mixtures": {
+          "items": {},
+          "title": "Clusters Assigned Mixtures",
+          "type": "array"
+        }
+      },
+      "required": [
+        "wcss",
+        "sil_score",
+        "tot_n_points"
+      ],
+      "title": "ClusteringResult",
+      "type": "object"
+    },
+    "Coordinate2D": {
+      "additionalProperties": false,
+      "description": "Simple 2D coordinate pair.",
+      "properties": {
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "title": "Coordinate2D",
+      "type": "object"
+    },
+    "Creator": {
+      "additionalProperties": false,
+      "description": "A person who created the data of a sample ledger.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "orcid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Orcid"
+        },
+        "affiliation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Affiliation"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Creator",
+      "type": "object"
+    },
+    "DBSCANParams": {
+      "additionalProperties": false,
+      "description": "Parameters for DBSCAN clustering.\n\nOnly relevant when :attr:`ClusteringConfig.method` is ``\"dbscan\"``. Grouped in\na dedicated sub-model so method-specific knobs do not pollute the top-level\nclustering config and remain individually typed and validated.\n\n``eps`` is a distance in the clustering geometry, whose scale differs by roughly an\norder of magnitude between fractions (Euclidean) and CLR coordinates (Aitchison).\nWhen left as ``None``, the geometry-specific default in ``DEFAULT_EPS`` is used.",
+      "properties": {
+        "eps": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eps"
+        },
+        "min_samples": {
+          "default": 3,
+          "title": "Min Samples",
+          "type": "integer"
+        },
+        "metric": {
+          "default": "euclidean",
+          "title": "Metric",
+          "type": "string"
+        }
+      },
+      "title": "DBSCANParams",
+      "type": "object"
+    },
+    "DatasetMetadata": {
+      "additionalProperties": false,
+      "description": "Descriptive metadata of a sample ledger, which does not affect any result.\n\nNew ledgers take creators and license from ``defaults.dataset_creators`` and ``defaults.dataset_license``\nunless given explicitly. Ledgers created before this metadata existed have none (their creators are unknown).",
+      "properties": {
+        "creators": {
+          "items": {
+            "$ref": "#/$defs/Creator"
+          },
+          "title": "Creators",
+          "type": "array"
+        },
+        "license": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "License"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "identifiers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Identifiers",
+          "type": "array"
+        }
+      },
+      "title": "DatasetMetadata",
+      "type": "object"
+    },
+    "ExpStandardsConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for the collection of experimental standards.\n\nAttributes:\n    is_exp_std_measurement (bool):\n        Whether the configuration corresponds to the measurement of an experimental standard (Default = False)\n        If True, a valid `formula` must be provided and weight fractions will be automatically calculated.\n\n    formula (str):\n        Chemical formula of the experimental standard. Required if `is_exp_std_measurement` is True.\n        Must be parseable by `pymatgen.core.Composition`.\n\n    els_to_use_for_mean_PB_calc (Optional[List[str]]):\n        List of element symbols (e.g., [\"Fe\", \"O\"]) to use for mean PB calculation.\n        Special values:\n\n        - [\"all\"] or [\"All\"]: use all elements/lines as standards (default)\n        - None, [], [\"none\"], or [\"None\"]: use no elements/lines\n\n    generate_separate_std_dict (bool):\n        Whether the acquired reference standard values are added to the current reference dictionary. If True,\n        copies the current standard dictionary to the project folder and updates it. If such .json file is already\n        present in the project folder, then it updates it. This is generally used when measuring the extent of\n        the intermixing of known phases (samples quantified with QuantificationOptionsConfig.is_known_phase_mixture = True).\n\n    min_acceptable_PB_ratio (float):\n        Minimum PB ratio required for a peak to be accepted as a standard. in cnts/cnts*keV^-1 (Default = 10).\n\n    quant_flags_accepted (List[int]):\n        List of quantification flags considered acceptable. Other spectra are filtered out before clustering.\n        See the user documentation page \"Quantification flags (quant_flag)\" for the meaning of each value.\n        Common defaults are ``[0]`` (experimental standards) or ``[0, -1]`` (analysis workflows).\n\nRaises:\n    ValueError:\n        If `is_exp_std_measurement` is True but `formula` is missing or invalid.",
+      "properties": {
+        "is_exp_std_measurement": {
+          "default": false,
+          "title": "Is Exp Std Measurement",
+          "type": "boolean"
+        },
+        "formula": {
+          "default": "",
+          "title": "Formula",
+          "type": "string"
+        },
+        "els_to_use_for_mean_PB_calc": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": [
+            "all"
+          ],
+          "title": "Els To Use For Mean Pb Calc"
+        },
+        "generate_separate_std_dict": {
+          "default": false,
+          "title": "Generate Separate Std Dict",
+          "type": "boolean"
+        },
+        "min_acceptable_PB_ratio": {
+          "default": 10,
+          "title": "Min Acceptable Pb Ratio",
+          "type": "number"
+        },
+        "quant_flags_accepted": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Quant Flags Accepted",
+          "type": "array"
+        }
+      },
+      "title": "ExpStandardsConfig",
+      "type": "object"
+    },
+    "FitResult": {
+      "additionalProperties": false,
+      "description": "Compact fit data persisted for downstream re-use without refitting.",
+      "properties": {
+        "r_squared": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "R Squared"
+        },
+        "reduced_chi_squared": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reduced Chi Squared"
+        },
+        "fitted_peaks": {
+          "additionalProperties": {
+            "$ref": "#/$defs/FittedPeakResult"
+          },
+          "title": "Fitted Peaks",
+          "type": "object"
+        }
+      },
+      "title": "FitResult",
+      "type": "object"
+    },
+    "FittedPeakResult": {
+      "additionalProperties": false,
+      "description": "Persisted fit summary for one fitted elemental line.",
+      "properties": {
+        "element": {
+          "title": "Element",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "string"
+        },
+        "area": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Fitted peak area, in counts.",
+          "title": "Area"
+        },
+        "sigma": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Standard deviation of the fitted peak, in keV.",
+          "title": "Sigma"
+        },
+        "center": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Fitted peak centre, in keV.",
+          "title": "Center"
+        },
+        "fwhm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Full width at half maximum of the fitted peak, in keV.",
+          "title": "Fwhm"
+        },
+        "peak_intensity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Counts of the fitted peak, summed over the spectrum.",
+          "title": "Peak Intensity"
+        },
+        "background_intensity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Background at the theoretical line energy, in counts/eV.",
+          "title": "Background Intensity"
+        },
+        "theoretical_energy": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Theoretical energy of the X-ray line, in keV.",
+          "title": "Theoretical Energy"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Maximum of the fitted peak, in counts.",
+          "title": "Height"
+        },
+        "pb_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Peak-to-background ratio: peak_intensity / background_intensity, in eV.",
+          "title": "Pb Ratio"
+        }
+      },
+      "required": [
+        "element",
+        "line"
+      ],
+      "title": "FittedPeakResult",
+      "type": "object"
+    },
+    "FrameRecord": {
+      "additionalProperties": false,
+      "description": "A frame acquired on the sample: what the acquisition fixed (position of its centre on the stage, if known, frame\nwidth, pixel size, area and saved image), and the particles found in it by each segmentation (never replaced:\nsegmenting it again adds a result).\n\n``frame_id`` is unique in the ledger and names the image file (``<sample>_fr<frame_id>_particles``); ``label`` is\nthe label of the frame navigation (``A0``, ``A0_a0``), as in ``AcquisitionDetails.frame_id`` of the spectra\nacquired in it. ``search_window_um`` are the particle diameters searched (particle area limits of the\nacquisition); ``measurement_id`` is the particle size statistics measurement that acquired it.",
+      "properties": {
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "purpose": {
+          "enum": [
+            "eds_search",
+            "size_stats"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        },
+        "measurement_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Measurement Id"
+        },
+        "datetime": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Datetime"
+        },
+        "center_mm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Coordinate2D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "frame_width_um": {
+          "title": "Frame Width Um",
+          "type": "number"
+        },
+        "pixel_size_um": {
+          "title": "Pixel Size Um",
+          "type": "number"
+        },
+        "area_um2": {
+          "title": "Area Um2",
+          "type": "number"
+        },
+        "search_window_um": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Search Window Um",
+          "type": "array"
+        },
+        "image_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Image File"
+        },
+        "segmentations": {
+          "items": {
+            "$ref": "#/$defs/FrameSegmentation"
+          },
+          "title": "Segmentations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "frame_id",
+        "label",
+        "purpose",
+        "frame_width_um",
+        "pixel_size_um",
+        "area_um2",
+        "search_window_um"
+      ],
+      "title": "FrameRecord",
+      "type": "object"
+    },
+    "FrameSegmentation": {
+      "additionalProperties": false,
+      "description": "Particles found in a frame by one segmentation (``segmentation_id``): area, frame-edge correction and mark\n(x, y and radius in pixels, on the frame image) of each particle valid for the statistics: in ``d_range_um``\n(the diameters searched in the frame, from the smallest with at least ``min_par_pixels`` pixels) and not touching\nthe frame edge. Particle ``i`` of the frame is identified by ``(frame_id, i)``.",
+      "properties": {
+        "segmentation_id": {
+          "title": "Segmentation Id",
+          "type": "integer"
+        },
+        "d_range_um": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "D Range Um",
+          "type": "array"
+        },
+        "particle_areas_um2": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Particle Areas Um2",
+          "type": "array"
+        },
+        "particle_edge_corrections": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Particle Edge Corrections",
+          "type": "array"
+        },
+        "particle_marks_px": {
+          "description": "(x, y, radius) of each particle on the frame image, in px.",
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Particle Marks Px",
+          "type": "array"
+        }
+      },
+      "required": [
+        "segmentation_id",
+        "d_range_um"
+      ],
+      "title": "FrameSegmentation",
+      "type": "object"
+    },
+    "LedgerConfigs": {
+      "additionalProperties": false,
+      "description": "Typed config bundle persisted in the ledger.",
+      "properties": {
+        "microscope_cfg": {
+          "$ref": "#/$defs/MicroscopeConfig"
+        },
+        "sample_cfg": {
+          "$ref": "#/$defs/SampleConfig"
+        },
+        "measurement_cfg": {
+          "$ref": "#/$defs/MeasurementConfig"
+        },
+        "sample_substrate_cfg": {
+          "$ref": "#/$defs/SampleSubstrateConfig"
+        },
+        "plot_cfg": {
+          "$ref": "#/$defs/PlotConfig"
+        }
+      },
+      "required": [
+        "microscope_cfg",
+        "sample_cfg",
+        "measurement_cfg",
+        "sample_substrate_cfg",
+        "plot_cfg"
+      ],
+      "title": "LedgerConfigs",
+      "type": "object"
+    },
+    "MeasurementConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for the measurement/acquisition session.\n\nAttributes:\n    type (str): Measurement type. Allowed: 'EDS' (implemented), 'WDS' (not implemented).\n    mode (str): Measurement mode (e.g., 'point'). Defines set of measurement parameters (i.e., beam current), determining detector calibration parameters\n    working_distance (Optional[float]): Working distance to use for current measurement, in mm. Takes it from EM_driver if left unspecified.\n    working_distance_tolerance (Optional[float]): Defines maximum accepted deviation of working distance from its typical value, in mm.\n        Used to prevent gross mistakes from EM autofocus. Default: 1 mm.\n    beam_energy_keV (float): Electron beam energy in keV.\n    beam_current (Optional[float]): Beam current; must be provided at initialization or via detector channel calibration file.\n    emergence_angle (Optional[float]): Emergence angle; updated from microscope driver file if not provided.\n    is_manual_navigation (bool): If True, instrument navigation is performed manually.\n    max_acquisition_time (float): Maximum X-ray spectral acquisition time in seconds.\n    target_acquisition_counts (int): Target number of counts for acquisition of X-ray spectrum.\n    min_n_spectra (int): Minimum number of spectra to acquire.\n    max_n_spectra (int): Maximum number of spectra to acquire.\n    powder_meas_cfg (Optional[PowderMeasurementConfig]): Powder acquisition settings.\n    bulk_meas_cfg (Optional[BulkMeasurementConfig]): Bulk/grid acquisition settings.\n    exp_stds_cfg (Optional[ExpStandardsConfig]): Experimental standards settings.\n    saved_images_extension (str): Extension used when saving SEM frame images.\n    save_raw_images (bool): Whether to also save the non-annotated version of annotated SEM images (when\n        ``annotate_particle_images`` is True).\n    annotate_particle_images (bool): Whether to annotate the images saved during acquisition: spectrum spots\n        (dot + spectrum ID) on particle images, particles found (circle + particle number) on frame images,\n        and a scale bar. If False (default), raw images are saved; annotated copies can be made afterwards\n        with ``Annotate_Particle_Images.py``, from the positions stored in the ledger.",
+      "properties": {
+        "type": {
+          "default": "EDS",
+          "title": "Type",
+          "type": "string"
+        },
+        "mode": {
+          "default": "point",
+          "title": "Mode",
+          "type": "string"
+        },
+        "working_distance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Working distance, in mm.",
+          "title": "Working Distance"
+        },
+        "working_distance_tolerance": {
+          "default": 1,
+          "description": "Tolerance on the working distance, in mm.",
+          "title": "Working Distance Tolerance",
+          "type": "number"
+        },
+        "beam_energy_keV": {
+          "default": 15.0,
+          "title": "Beam Energy Kev",
+          "type": "number"
+        },
+        "beam_current": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Beam current, in instrument units.",
+          "title": "Beam Current"
+        },
+        "emergence_angle": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "X-ray emergence (take-off) angle, in degrees.",
+          "title": "Emergence Angle"
+        },
+        "is_manual_navigation": {
+          "default": false,
+          "title": "Is Manual Navigation",
+          "type": "boolean"
+        },
+        "max_acquisition_time": {
+          "default": 30.0,
+          "description": "Maximum acquisition time of a spectrum, in s.",
+          "title": "Max Acquisition Time",
+          "type": "number"
+        },
+        "target_acquisition_counts": {
+          "default": 50000,
+          "title": "Target Acquisition Counts",
+          "type": "integer"
+        },
+        "min_n_spectra": {
+          "default": 50,
+          "title": "Min N Spectra",
+          "type": "integer"
+        },
+        "max_n_spectra": {
+          "default": 100,
+          "title": "Max N Spectra",
+          "type": "integer"
+        },
+        "powder_meas_cfg": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PowderMeasurementConfig"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bulk_meas_cfg": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BulkMeasurementConfig"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exp_stds_cfg": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExpStandardsConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "saved_images_extension": {
+          "default": "png",
+          "title": "Saved Images Extension",
+          "type": "string"
+        },
+        "save_raw_images": {
+          "default": false,
+          "title": "Save Raw Images",
+          "type": "boolean"
+        },
+        "annotate_particle_images": {
+          "default": false,
+          "title": "Annotate Particle Images",
+          "type": "boolean"
+        }
+      },
+      "title": "MeasurementConfig",
+      "type": "object"
+    },
+    "MicroscopeConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for the microscope hardware.\n\nAttributes:\n    ID (str): Identifier for the microscope, defining instrument calibrations at autoemx/calibrations/ID.\n    type (str): Type of microscope. Allowed: 'SEM' (implemented), 'STEM' (not implemented).\n    is_auto_BC (bool): If True, brightness/contrast are set automatically.\n    brightness (Optional[float]): Manual brightness value; required if is_auto_BC is False.\n    contrast (Optional[float]): Manual contrast value; required if is_auto_BC is False.\n    energy_zero (Optional[float]): Set from detector calibration files during spectral collection.\n    bin_width (Optional[float]): Set from detector calibration files during spectral collection.\n\nNotes:\n    - If `is_auto_BC` is False, both `brightness` and `contrast` must be provided.\n    - STEM mode is not implemented and will raise NotImplementedError.\n    - The microscope ID must correspond to a folder at autoemx/calibrations/ID containing all necessary calibration files.",
+      "properties": {
+        "ID": {
+          "default": "PhenomXL",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "default": "SEM",
+          "title": "Type",
+          "type": "string"
+        },
+        "detector_type": {
+          "default": "BSD",
+          "title": "Detector Type",
+          "type": "string"
+        },
+        "is_auto_BC": {
+          "default": true,
+          "title": "Is Auto Bc",
+          "type": "boolean"
+        },
+        "brightness": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Image brightness, in instrument units.",
+          "title": "Brightness"
+        },
+        "contrast": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Image contrast, in instrument units.",
+          "title": "Contrast"
+        },
+        "energy_zero": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Energy of detector channel 0 (offset of the energy scale), in keV.",
+          "title": "Energy Zero"
+        },
+        "bin_width": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Energy width of a detector channel, in keV.",
+          "title": "Bin Width"
+        }
+      },
+      "title": "MicroscopeConfig",
+      "type": "object"
+    },
+    "MixtureParams": {
+      "additionalProperties": false,
+      "description": "Parameters for decomposing clusters into mixtures of candidate phases (``ref_formulae``).\n\nClusters are fitted as non-negative combinations of candidate phases (NNLS), scored by the\nexponential reconstruction error ``mean(exp(recon_error_alpha * |X - WH|) - 1)``, which is\nmapped to a confidence score ``exp(-error^2 / (2 * conf_sigma^2))``.\n\nAdding phases always lowers the reconstruction error, so only the fewest phases that the\nshape of the cluster requires are used: a binary mixture spreads along a line between two\nphases (with a width set by measurement noise), a ternary one over a plane.\nPairs of candidate phases are always tested, and listed when their error is below\n``max_recon_error_binary`` (1, confidence ~0.14; only pairs below ``max_recon_error``\nexplain the cluster, weaker pairs are listed for inspection). Combinations of 3 up to ``max_n_phases`` phases are only tested\nwhen no combination with fewer phases reaches an error below ``max_recon_error``, stopping\nat the first number of phases that does. ``max_n_phases = 2`` restricts the analysis to\nbinary mixtures. The default ``max_recon_error`` (0.4, confidence ~0.73) separates\nsingle-phase standards, known binary mixtures and ternary mixtures measured on a Phenom XL.\n\nCombinations whose reconstruction errors differ by less than ``equivalent_recon_error_tol``\nexplain the cluster equally well, e.g. collinear candidate phases such as CaO and Ca4Ta2O9\nin a CaO-Ta2O5 mixture. Among these, the combination with fewer phases and then with the\nphases closest to each other in composition space (smallest sum of pairwise distances) is\nranked first.\n\nAll mixtures are saved in the ledger. ``Clusters.csv`` shows a mixture only if its confidence\nis at least ``min_reported_conf_ratio`` of the best one in the cluster, and it is among the\nfirst ``max_reported_mixtures`` or its confidence is within ``report_within_conf_ratio`` of the\nbest one. A note in ``Clusters.csv`` gives the number of mixtures only saved in the ledger. With\n``collapse_equivalent_mixtures``, mixtures whose phases span the same mixing line or plane as a\nbetter-ranked mixture (within ``equivalent_span_tol``, in fractions) are equivalent decompositions\nand are not shown either, e.g. pairs of Sr-Ta oxides that all lie on the SrO-Ta2O5 line.\n\nClusters are not decomposed if they are considered single-phase: their RMS distance from the\ncentroid is below ``single_phase_max_rms_dist`` and they match a candidate phase with\nconfidence above ``single_phase_min_ref_conf``. If no mixture of candidate phases reaches a\nconfidence of ``nmf_min_mixture_conf``, the cluster is also decomposed into two phases of\nunknown composition with free NMF.",
+      "properties": {
+        "max_n_phases": {
+          "default": 4,
+          "title": "Max N Phases",
+          "type": "integer"
+        },
+        "max_recon_error": {
+          "default": 0.4,
+          "title": "Max Recon Error",
+          "type": "number"
+        },
+        "max_recon_error_binary": {
+          "default": 1.0,
+          "title": "Max Recon Error Binary",
+          "type": "number"
+        },
+        "recon_error_alpha": {
+          "default": 15.0,
+          "title": "Recon Error Alpha",
+          "type": "number"
+        },
+        "conf_sigma": {
+          "default": 0.5,
+          "title": "Conf Sigma",
+          "type": "number"
+        },
+        "single_phase_max_rms_dist": {
+          "default": 0.03,
+          "title": "Single Phase Max Rms Dist",
+          "type": "number"
+        },
+        "single_phase_min_ref_conf": {
+          "default": 0.5,
+          "title": "Single Phase Min Ref Conf",
+          "type": "number"
+        },
+        "nmf_min_mixture_conf": {
+          "default": 0.5,
+          "title": "Nmf Min Mixture Conf",
+          "type": "number"
+        },
+        "equivalent_recon_error_tol": {
+          "default": 0.01,
+          "title": "Equivalent Recon Error Tol",
+          "type": "number"
+        },
+        "max_reported_mixtures": {
+          "default": 5,
+          "title": "Max Reported Mixtures",
+          "type": "integer"
+        },
+        "report_within_conf_ratio": {
+          "default": 0.9,
+          "title": "Report Within Conf Ratio",
+          "type": "number"
+        },
+        "min_reported_conf_ratio": {
+          "default": 0.5,
+          "title": "Min Reported Conf Ratio",
+          "type": "number"
+        },
+        "collapse_equivalent_mixtures": {
+          "default": true,
+          "title": "Collapse Equivalent Mixtures",
+          "type": "boolean"
+        },
+        "equivalent_span_tol": {
+          "default": 0.005,
+          "title": "Equivalent Span Tol",
+          "type": "number"
+        }
+      },
+      "title": "MixtureParams",
+      "type": "object"
+    },
+    "ParticleInfo": {
+      "additionalProperties": false,
+      "description": "Geometry and analysis summary for one segmented particle.\n\n``coordinates`` are absolute stage positions in mm of the particle center.\nThey are not the frame-relative ``SpotCoordinates.machine_coordinates``.\n``image_pixel_size_um`` is the pixel size of the particle image saved with the\nspectrum spots (``SEM images/<sample>_par<id>_fr<frame>_xyspots``), in which the\n``SpotCoordinates.pixel_coordinates`` of its spectra are given.\n``selection`` is how the particle was chosen: found by a particle size statistics measurement\n('size_stats'), or measured by EDS with particle selection mode 'auto', 'manual' or 'list'\n(None in ledgers saved before AutoEMX recorded it).\n``edge_correction`` is the Miles-Lantuéjoul correction of a particle found by particle size statistics: the\ninverse of the fraction of frame positions where it would not touch the frame edge (particles touching it are\nleft out), by which its weight is multiplied so that large particles are not under-counted.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "integer"
+        },
+        "area_um": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Projected area of the particle, in µm² (despite the name).",
+          "title": "Area Um"
+        },
+        "eq_diameter_um": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eq Diameter Um"
+        },
+        "coordinates": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Coordinate2D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Stage position of the particle, in mm."
+        },
+        "frame_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frame Id"
+        },
+        "image_pixel_size_um": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Image Pixel Size Um"
+        },
+        "clusters": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Clusters",
+          "type": "array"
+        },
+        "composition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Composition"
+        },
+        "selection": {
+          "anyOf": [
+            {
+              "enum": [
+                "size_stats",
+                "auto",
+                "manual",
+                "list"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Selection"
+        },
+        "edge_correction": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edge Correction"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "ParticleInfo",
+      "type": "object"
+    },
+    "ParticleSizeStats": {
+      "additionalProperties": false,
+      "description": "Summary statistics of particle equivalent diameters, in µm (``median`` is the D50).\n\n``D43`` (volume-weighted mean, D[4,3]) and the volume-weighted percentiles ``Dv10``, ``Dv50``, ``Dv90`` weight\neach particle by the volume of a sphere of its equivalent diameter, for comparison with laser diffraction\n(not computed before AutoEMX 1.6.0).",
+      "properties": {
+        "n_par_analysed": {
+          "title": "N Par Analysed",
+          "type": "integer"
+        },
+        "mean": {
+          "description": "Mean equivalent diameter, in µm.",
+          "title": "Mean",
+          "type": "number"
+        },
+        "stdev": {
+          "description": "Population standard deviation of the equivalent diameters, in µm.",
+          "title": "Stdev",
+          "type": "number"
+        },
+        "median": {
+          "description": "Median equivalent diameter (D50), in µm.",
+          "title": "Median",
+          "type": "number"
+        },
+        "max": {
+          "description": "Largest equivalent diameter, in µm.",
+          "title": "Max",
+          "type": "number"
+        },
+        "min": {
+          "description": "Smallest equivalent diameter, in µm.",
+          "title": "Min",
+          "type": "number"
+        },
+        "D10": {
+          "description": "10th percentile of the equivalent diameters (number-weighted), in µm.",
+          "title": "D10",
+          "type": "number"
+        },
+        "D25": {
+          "description": "25th percentile of the equivalent diameters (number-weighted), in µm.",
+          "title": "D25",
+          "type": "number"
+        },
+        "D75": {
+          "description": "75th percentile of the equivalent diameters (number-weighted), in µm.",
+          "title": "D75",
+          "type": "number"
+        },
+        "D90": {
+          "description": "90th percentile of the equivalent diameters (number-weighted), in µm.",
+          "title": "D90",
+          "type": "number"
+        },
+        "D43": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Volume-weighted mean diameter D[4,3], in µm.",
+          "title": "D43"
+        },
+        "Dv10": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "10th percentile of the equivalent diameters (volume-weighted), in µm.",
+          "title": "Dv10"
+        },
+        "Dv50": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "50th percentile of the equivalent diameters (volume-weighted), in µm.",
+          "title": "Dv50"
+        },
+        "Dv90": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "90th percentile of the equivalent diameters (volume-weighted), in µm.",
+          "title": "Dv90"
+        }
+      },
+      "required": [
+        "n_par_analysed",
+        "mean",
+        "stdev",
+        "median",
+        "max",
+        "min",
+        "D10",
+        "D25",
+        "D75",
+        "D90"
+      ],
+      "title": "ParticleSizeStats",
+      "type": "object"
+    },
+    "ParticleSizeStatsResult": {
+      "additionalProperties": false,
+      "description": "Particle size statistics of the sample computed from frames under a segmentation: the frames of measurement\n``measurement_id`` segmented with ``segmentation_id`` and, if ``eds_segmentation_id`` is set, the frames searched\nby EDS segmented with it (usually the same segmentation); frames without result of the segmentation are left out.\nFor samples measured before frames searched by EDS were recorded, the particles measured by EDS with automatic\nselection (``n_par_by_selection['auto']``) share the weight of the band of their diameter.\n\n``size_stats`` are number-weighted: each particle counts its frame-edge correction over the area of the frames\nable to observe its size, so that each size counts in proportion to its number of particles per unit area of\nthe sample; ``unweighted_size_stats`` treat all particles equally. ``confidence_intervals_95`` are bootstrapped\nby frame. Frames and particles left out (``excluded_frame_ids``, ``excluded_particles`` as (frame_id, index))\nare recorded; ``overlapping_frame_ids`` are left out because a larger frame counts the same sizes there.\n``powder_meas_cfg`` are the settings of the measurement (of the EDS acquisition, without measurement).",
+      "properties": {
+        "result_id": {
+          "title": "Result Id",
+          "type": "integer"
+        },
+        "autoemx_version": {
+          "default": "1.9.0",
+          "title": "Autoemx Version",
+          "type": "string"
+        },
+        "datetime": {
+          "title": "Datetime",
+          "type": "string"
+        },
+        "measurement_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Measurement Id"
+        },
+        "segmentation_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Segmentation Id"
+        },
+        "eds_segmentation_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eds Segmentation Id"
+        },
+        "n_par_target": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "N Par Target"
+        },
+        "powder_meas_cfg": {
+          "$ref": "#/$defs/PowderMeasurementConfig"
+        },
+        "n_par_by_selection": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "N Par By Selection",
+          "type": "object"
+        },
+        "size_stats": {
+          "$ref": "#/$defs/ParticleSizeStats"
+        },
+        "unweighted_size_stats": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParticleSizeStats"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "n_par_without_weight": {
+          "default": 0,
+          "title": "N Par Without Weight",
+          "type": "integer"
+        },
+        "confidence_intervals_95": {
+          "additionalProperties": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Confidence Intervals 95",
+          "type": "object"
+        },
+        "precision_reached": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precision Reached"
+        },
+        "bands": {
+          "items": {
+            "$ref": "#/$defs/BandSummary"
+          },
+          "title": "Bands",
+          "type": "array"
+        },
+        "eds_scans": {
+          "items": {
+            "$ref": "#/$defs/BandSummary"
+          },
+          "title": "Eds Scans",
+          "type": "array"
+        },
+        "excluded_frame_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Excluded Frame Ids",
+          "type": "array"
+        },
+        "excluded_particles": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Excluded Particles",
+          "type": "array"
+        },
+        "overlapping_frame_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Overlapping Frame Ids",
+          "type": "array"
+        },
+        "missing_frame_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Frame Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "result_id",
+        "powder_meas_cfg",
+        "size_stats"
+      ],
+      "title": "ParticleSizeStatsResult",
+      "type": "object"
+    },
+    "PlotConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for plotting.\n\nAttributes:\n    show_unused_comps_clust (bool): Whether to plot unused data points in clustering plot.\n    els_excluded_clust_plot (List[str]): Elements to exclude in cluster plot when more than 3 elements are present.\n    els_to_plot (List[str]): Elements forced onto the clustering plot axes (opposite of\n        ``els_excluded_clust_plot``). When non-empty, these elements are kept and the final\n        axes must contain exactly 2 or 3 elements.\n    show_legend_clustering bool : Whether to show the legend in the clustering plot. Default: True\n    save_plots (bool): Whether to save plots to disk.\n    show_plots (bool): Whether to display plots interactively.\n    use_custom_plots (bool): Whether to use custom plotting routines.\n    custom_plot_file (Optional[str]): Path to a user-editable custom plotting file.\n    plot_best_mixture (bool): Whether to plot the top-ranked mixture of each cluster, when it\n        combines 2 or 3 candidate phases (Mixture_plot_cl<i>.png). Default: True\n    intermixing_violin_plots (Optional[bool]): Whether to plot the intermixing of the phases of the reported\n        mixtures as violin plots (Mixture_decomposition_plot_cl<i>_*.png). If None (default), they are plotted\n        for samples quantified as known phase mixtures (QuantificationOptionsConfig.is_known_phase_mixture).",
+      "properties": {
+        "show_unused_comps_clust": {
+          "default": true,
+          "title": "Show Unused Comps Clust",
+          "type": "boolean"
+        },
+        "els_excluded_clust_plot": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Els Excluded Clust Plot",
+          "type": "array"
+        },
+        "els_to_plot": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Els To Plot",
+          "type": "array"
+        },
+        "show_legend_clustering": {
+          "default": true,
+          "title": "Show Legend Clustering",
+          "type": "boolean"
+        },
+        "save_plots": {
+          "default": true,
+          "title": "Save Plots",
+          "type": "boolean"
+        },
+        "show_plots": {
+          "default": false,
+          "title": "Show Plots",
+          "type": "boolean"
+        },
+        "use_custom_plots": {
+          "default": false,
+          "title": "Use Custom Plots",
+          "type": "boolean"
+        },
+        "custom_plot_file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Custom Plot File"
+        },
+        "plot_best_mixture": {
+          "default": true,
+          "title": "Plot Best Mixture",
+          "type": "boolean"
+        },
+        "intermixing_violin_plots": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Intermixing Violin Plots"
+        }
+      },
+      "title": "PlotConfig",
+      "type": "object"
+    },
+    "PowderMeasurementConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for powder measurement.\n\nAttributes:\n    par_selection_mode (str): Particle navigation mode (default: 'auto'):\n\n        - ``'auto'``: automatic frame scan and particle detection\n        - ``'manual'``: prompt the user to center each particle\n        - ``'list'``: visit a caller-supplied list of ledger particle ids or\n          absolute stage coordinates in mm (see ``batch_acquire_and_analyze``)\n    img_shift_tracking (bool): Whether to use image shift tracking during acquisition (Default = True).\n    par_search_frame_width_um (float, optional): Frame width used when searching for particles, in um.\n        Default: min(20*max_par_radius, 500 um)\n    max_n_par_per_frame (int): Maximum number of particles analyzed in a single frame.\n        Used to ensure spatial representation of the analyzed sample.\n    max_spectra_per_par (int): Maximum number of spot X-ray spectra collected in a single particle.\n        Limiting this ensures more particles are analyzed.\n    max_area_par (float): Maximum area (in µm²) for a particle to be considered.\n    min_area_par (float): Minimum area (in µm²) for a particle to be considered.\n    par_mask_margin (float): Margin (in µm) from particle edge where X-ray spectra should not be collected.\n    xsp_spots_distance_um (float): Min distance between X-ray spectrum acquisition points\n    par_segmentation_model (str) : Model to use for particle segmentation. Default: \"threshold_bright\"\n    par_brightness_thresh (int): Intensity threshold in 8-bit image that defines a particle over a dark background.\n    par_xy_spots_thresh (int): Intensity threshold in 8-bit image that defines bright (i.e., thickest) regions in particles.\n        X-ray spectra are acquired only from these regions.\n        Particle pixel intensities are scaled to 8-bit prior threhsolding, i.e., darkest pixel will be set to 0, and brightest to 255.\n    par_feature_selection (str): 'random' for random selection of points within bright regions, 'peaks' for brightest peak spots (default: 'random').\n    par_spot_spacing (str): 'random' for unbiased spot selecton, 'maximized' for maximized spot spacing over particle (default: 'random').\n    par_spot_selection_mode (str): 'auto' for built-in spot selection, 'callback' to supply spots via xsp_spot_selector (default: 'auto').\n    min_par_pixels (int): Minimum number of pixels covered by a particle for its area to be measured in particle\n        size statistics (default: 80, i.e. a diameter of about 10 pixels). Smaller particles are measured in\n        frames of a finer size band (see EM_Particle_Finder.get_particle_stats).\n    size_stats_plot_format (str): File format of the particle size distribution plot: 'png' (default), 'svg',\n        'pdf', 'jpg' or 'tif'.\n    size_stats_ci_tolerance (float, optional): Particle size statistics stop when the 95 % confidence interval of\n        each of size_stats_ci_quantities is within ± this fraction of its value (e.g. 0.05), n_par_target then\n        being the minimum number of particles per size band. None (default): stop at n_par_target.\n    size_stats_ci_quantities (list of str): Statistics whose precision is checked: 'D10', 'D50', 'D90', 'D43',\n        'Dv10', 'Dv50', 'Dv90' (default: ['D50']).\n    size_stats_max_n_frames (int): Maximum number of frames analysed when stopping on precision (default: 500).\n    size_stats_max_time_min (float, optional): Maximum duration, in minutes, of a measurement stopping on\n        precision (default: None, no limit).\n    include_eds_auto_particles (bool): Whether particle size statistics also include what EDS measured on the\n        sample with par_selection_mode 'auto' (default: True): the particles counted in the frames it searched,\n        or, for samples measured before these were recorded, the particles it measured. Particles chosen\n        manually or from a list are never included, since their choice is not unbiased.",
+      "properties": {
+        "par_selection_mode": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "manual",
+            "list"
+          ],
+          "title": "Par Selection Mode",
+          "type": "string"
+        },
+        "img_shift_tracking": {
+          "default": true,
+          "title": "Img Shift Tracking",
+          "type": "boolean"
+        },
+        "par_search_frame_width_um": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Par Search Frame Width Um"
+        },
+        "max_n_par_per_frame": {
+          "default": 30,
+          "title": "Max N Par Per Frame",
+          "type": "integer"
+        },
+        "max_spectra_per_par": {
+          "default": 3,
+          "title": "Max Spectra Per Par",
+          "type": "integer"
+        },
+        "max_area_par": {
+          "default": 300.0,
+          "description": "Maximum area of a particle to be measured, in µm².",
+          "title": "Max Area Par",
+          "type": "number"
+        },
+        "min_area_par": {
+          "default": 10.0,
+          "description": "Minimum area of a particle to be measured, in µm².",
+          "title": "Min Area Par",
+          "type": "number"
+        },
+        "par_mask_margin": {
+          "default": 1.0,
+          "description": "Margin from the particle edge where no spectrum is acquired, in µm.",
+          "title": "Par Mask Margin",
+          "type": "number"
+        },
+        "xsp_spots_distance_um": {
+          "default": 1.0,
+          "title": "Xsp Spots Distance Um",
+          "type": "number"
+        },
+        "par_spot_selection_mode": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "callback"
+          ],
+          "title": "Par Spot Selection Mode",
+          "type": "string"
+        },
+        "par_segmentation_model": {
+          "default": "threshold_bright",
+          "title": "Par Segmentation Model",
+          "type": "string"
+        },
+        "par_brightness_thresh": {
+          "default": 100,
+          "description": "Grey level (8-bit, 0-255) separating particles from the dark background.",
+          "title": "Par Brightness Thresh",
+          "type": "integer"
+        },
+        "par_segmentation_params": {
+          "additionalProperties": true,
+          "title": "Par Segmentation Params",
+          "type": "object"
+        },
+        "par_xy_spots_thresh": {
+          "default": 100,
+          "description": "Grey level (8-bit, 0-255) defining the bright (thickest) regions of particles.",
+          "title": "Par Xy Spots Thresh",
+          "type": "integer"
+        },
+        "par_feature_selection": {
+          "default": "random",
+          "title": "Par Feature Selection",
+          "type": "string"
+        },
+        "par_spot_spacing": {
+          "default": "random",
+          "title": "Par Spot Spacing",
+          "type": "string"
+        },
+        "min_par_pixels": {
+          "default": 80,
+          "title": "Min Par Pixels",
+          "type": "integer"
+        },
+        "size_stats_plot_format": {
+          "default": "png",
+          "enum": [
+            "png",
+            "svg",
+            "pdf",
+            "jpg",
+            "tif"
+          ],
+          "title": "Size Stats Plot Format",
+          "type": "string"
+        },
+        "size_stats_ci_tolerance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Particle size statistics stop when the 95 % confidence interval of each of size_stats_ci_quantities is within ± this fraction of its value (e.g. 0.05 = ±5 %); None: stop at n_par_target.",
+          "title": "Size Stats Ci Tolerance"
+        },
+        "size_stats_ci_quantities": {
+          "items": {
+            "enum": [
+              "D10",
+              "D50",
+              "D90",
+              "D43",
+              "Dv10",
+              "Dv50",
+              "Dv90"
+            ],
+            "type": "string"
+          },
+          "title": "Size Stats Ci Quantities",
+          "type": "array"
+        },
+        "size_stats_max_n_frames": {
+          "default": 500,
+          "title": "Size Stats Max N Frames",
+          "type": "integer"
+        },
+        "size_stats_max_time_min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size Stats Max Time Min"
+        },
+        "include_eds_auto_particles": {
+          "default": true,
+          "title": "Include Eds Auto Particles",
+          "type": "boolean"
+        }
+      },
+      "title": "PowderMeasurementConfig",
+      "type": "object"
+    },
+    "QuantificationConfig": {
+      "additionalProperties": false,
+      "description": "Configuration descriptor for one full quantification run.\n\nThe `options` mapping stores quantification-method options used to decide\nwhether a previous run can be resumed (for example\n`use_project_specific_std_dict`).\n\nThe `reference_lines_by_element` mapping records which spectral line was selected\nfor each element during this quantification run, or the candidate lines joined by '|' when each spectrum uses\nthe one with the largest fitted area (the line used is then in each spectrum's diagnostics). This enables comparison between\nruns to detect whether line selection changed, which would require requantification.",
+      "properties": {
+        "quantification_id": {
+          "title": "Quantification Id",
+          "type": "integer"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "autoemx_version": {
+          "default": "<=1.4.0",
+          "title": "Autoemx Version",
+          "type": "string"
+        },
+        "datetime": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Datetime"
+        },
+        "sample_elements": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sample Elements",
+          "type": "array"
+        },
+        "substrate_elements": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Substrate Elements",
+          "type": "array"
+        },
+        "els_w_fr": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Els W Fr"
+        },
+        "options": {
+          "additionalProperties": true,
+          "description": "Quantification options of the run. Units: beam_energy_keV in keV, emergence_angle in degrees, det_ch_offset and det_ch_width in keV, energy_range_keV in keV, spectrum_lims in channels.",
+          "title": "Options",
+          "type": "object"
+        },
+        "reference_values_by_el_line": {
+          "additionalProperties": true,
+          "description": "Reference peak-to-background ratios used for each X-ray line, in eV.",
+          "title": "Reference Values By El Line",
+          "type": "object"
+        },
+        "reference_mean_datetimes_by_el_line": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": "Date and time the reference mean of each X-ray line in reference_values_by_el_line was computed, as recorded in the standards library; null where unknown (e.g. runs or standards saved before it was recorded).",
+          "title": "Reference Mean Datetimes By El Line",
+          "type": "object"
+        },
+        "reference_lines_by_element": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Reference Lines By Element",
+          "type": "object"
+        },
+        "active_clustering_analysis_index": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Active Clustering Analysis Index"
+        },
+        "clustering_analyses": {
+          "items": {
+            "$ref": "#/$defs/ClusteringAnalysis"
+          },
+          "title": "Clustering Analyses",
+          "type": "array"
+        }
+      },
+      "required": [
+        "quantification_id"
+      ],
+      "title": "QuantificationConfig",
+      "type": "object"
+    },
+    "QuantificationDiagnostics": {
+      "additionalProperties": false,
+      "description": "Execution diagnostics captured during iterative quantification.\n\nAttributes\n----------\niterations_run : int, optional\n    Number of quantification iterations performed.\nconverged : bool, optional\n    True if the iterative fit converged within the allowed iterations.\ninterrupted : bool, optional\n    True when no composition result was produced, either because the spectrum\n    failed a pre-fit validity check (insufficient counts, background too low,\n    etc.) or because the iterative fit was aborted early after detecting signs\n    of an unreliable result (poor fit quality, excessive analytical error, or\n    excessive X-ray absorption) while ``interrupt_fits_bad_spectra=True``.\n    Spectra with ``interrupted=True`` are automatically re-quantified on the\n    next run when ``interrupt_fits_bad_spectra=False``.\nmin_background_ref_lines : float, optional\n    Minimum background counts under any reference peak used for quantification.\nmissing_reference_peaks : list of str, optional\n    Reference peaks that were absent or below the minimum acceptable PB ratio.\nreference_lines : list of str, optional\n    Line used to quantify each element in this spectrum (e.g. ['Ge_La1', 'O_Ka1']). The run configuration records\n    several lines for an element when the choice depends on the fitted peak areas.\nadded_elements : list of str, optional\n    Elements found by the identification of missing elements, added to the fit and quantified.\nadded_unquantified_elements : list of str, optional\n    Elements found by the identification of missing elements and added to the fit, but not quantified (no standard).\npossible_elements : list of str, optional\n    Elements whose presence is suggested by the identification of missing elements, but not confirmed by the fit\n    (only reported, for manual checking).\nidentification_note : str, optional\n    Note of the identification of missing elements (e.g. unreliable background of the starting fit).",
+      "properties": {
+        "iterations_run": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Iterations Run"
+        },
+        "converged": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Converged"
+        },
+        "interrupted": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interrupted"
+        },
+        "min_background_ref_lines": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Lowest background under the reference peaks of the quantified elements, in counts.",
+          "title": "Min Background Ref Lines"
+        },
+        "missing_reference_peaks": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Missing Reference Peaks"
+        },
+        "reference_lines": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Lines"
+        },
+        "added_elements": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Added Elements"
+        },
+        "added_unquantified_elements": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Added Unquantified Elements"
+        },
+        "possible_elements": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Possible Elements"
+        },
+        "identification_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Identification Note"
+        }
+      },
+      "title": "QuantificationDiagnostics",
+      "type": "object"
+    },
+    "QuantificationResult": {
+      "additionalProperties": false,
+      "description": "Persisted per-spectrum quantification output for a specific run/config.",
+      "properties": {
+        "quantification_id": {
+          "title": "Quantification Id",
+          "type": "integer"
+        },
+        "quant_flag": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quant Flag"
+        },
+        "comment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Comment"
+        },
+        "composition_atomic_fractions": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Composition Atomic Fractions"
+        },
+        "composition_weight_fractions": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Composition Weight Fractions"
+        },
+        "analytical_error": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Analytical error: sum of the quantified mass fractions minus 1, as a mass fraction (e.g. -0.0327 = -3.27 w%).",
+          "title": "Analytical Error"
+        },
+        "fit_result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FitResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "diagnostics": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuantificationDiagnostics"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "quantification_id"
+      ],
+      "title": "QuantificationResult",
+      "type": "object"
+    },
+    "SampleConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for the sample.\n\nAttributes:\n    elements (List[str]): List of elemental symbols (e.g., ['Fe', 'O']).\n    type (str): Sample type. Allowed types:\n\n        - powder: Expects particles, and uses geometrical correction factors during spectral fits.\n        - powder_continuous: Expects a quasi-continuous powder mixture, sampled in a grid (NO PARTICLE DETECTION APPLIED).\n          Applies geometrical correction factors during spectral fits.\n        - bulk: Expects a flat, continuous surface, sampled in a grid. Does not apply geometrical factors.\n        - bulk_rough: Expects a continuous surface, sampled in a grid. Applies geometrical factors.\n        - film: NOT IMPLEMENTED YET\n    w_frs (Dict[str,float]): Known elemental mass fractions, kept fixed during fits (e.g., {'Fe': 0.4, 'O': 0.6}).\n        Set automatically for experimental standards from their formula (ExpStandardsConfig.formula_w_frs).\n    center_pos (Tuple[float, float]): (x, y) center position of the sample on the stage, in mm.\n    half_width_mm (float): Half-width of the sample in millimeters.\n\nNotes:\n    - Only 'powder' and 'bulk' type are implemented. 'film' will raise NotImplementedError.\n    - Element symbols are validated. An error is raised if any symbol is unrecognized.",
+      "properties": {
+        "elements": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Elements",
+          "type": "array"
+        },
+        "type": {
+          "default": "powder",
+          "title": "Type",
+          "type": "string"
+        },
+        "w_frs": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "W Frs"
+        },
+        "center_pos": {
+          "default": [
+            0.0,
+            0.0
+          ],
+          "description": "(x, y) stage position of the sample centre, in mm.",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Center Pos",
+          "type": "array"
+        },
+        "half_width_mm": {
+          "default": 2.9,
+          "title": "Half Width Mm",
+          "type": "number"
+        },
+        "is_powder_sample": {
+          "default": false,
+          "title": "Is Powder Sample",
+          "type": "boolean"
+        },
+        "is_surface_rough": {
+          "default": false,
+          "title": "Is Surface Rough",
+          "type": "boolean"
+        },
+        "is_grid_acquisition": {
+          "default": false,
+          "title": "Is Grid Acquisition",
+          "type": "boolean"
+        },
+        "is_particle_acquisition": {
+          "default": false,
+          "title": "Is Particle Acquisition",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "elements"
+      ],
+      "title": "SampleConfig",
+      "type": "object"
+    },
+    "SampleSubstrateConfig": {
+      "additionalProperties": false,
+      "description": "Configuration for the sample substrate.\n\nAttributes:\n    elements (List[str]): List of element symbols present in the sample substrate.\n    type (str): Type of the sample substrate. Allowed values: 'Ctape'.\n    shape (str): Shape of the sample substrate. Allowed values: 'circle', 'rectangle'.\n    auto_detection (bool): Whether to attempt automatic detection of substrate. (implemented only for type = Ctape & shape = 'circle')\n    stub_w_mm (float): Lateral dimension of substrate holder in mm, used for determining image size for auto_detection.\n\nNotes:\n    - Element symbols are validated. An error is raised if any symbol is unrecognized.",
+      "properties": {
+        "elements": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Elements",
+          "type": "array"
+        },
+        "type": {
+          "default": "Ctape",
+          "title": "Type",
+          "type": "string"
+        },
+        "shape": {
+          "default": "circle",
+          "title": "Shape",
+          "type": "string"
+        },
+        "auto_detection": {
+          "default": true,
+          "title": "Auto Detection",
+          "type": "boolean"
+        },
+        "stub_w_mm": {
+          "default": 12,
+          "title": "Stub W Mm",
+          "type": "number"
+        }
+      },
+      "title": "SampleSubstrateConfig",
+      "type": "object"
+    },
+    "SegmentationConfig": {
+      "additionalProperties": false,
+      "description": "Settings of a particle segmentation of the frames of a sample: segmentation model, brightness threshold (used by\nthe threshold model), minimum number of pixels of a particle for its area to be measured, and options of the\nmodel (``PowderMeasurementConfig.par_segmentation_params``, e.g. the SAM2 checkpoint). ``source`` tells\nwhether frames were segmented with it during an acquisition, or again afterwards from their saved images.",
+      "properties": {
+        "segmentation_id": {
+          "title": "Segmentation Id",
+          "type": "integer"
+        },
+        "label": {
+          "default": "",
+          "title": "Label",
+          "type": "string"
+        },
+        "autoemx_version": {
+          "default": "1.9.0",
+          "title": "Autoemx Version",
+          "type": "string"
+        },
+        "datetime": {
+          "title": "Datetime",
+          "type": "string"
+        },
+        "source": {
+          "default": "acquisition",
+          "enum": [
+            "acquisition",
+            "reanalysis"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "par_segmentation_model": {
+          "title": "Par Segmentation Model",
+          "type": "string"
+        },
+        "par_brightness_thresh": {
+          "description": "Grey level (8-bit, 0-255) separating particles from the dark background.",
+          "title": "Par Brightness Thresh",
+          "type": "integer"
+        },
+        "min_par_pixels": {
+          "title": "Min Par Pixels",
+          "type": "integer"
+        },
+        "model_params": {
+          "additionalProperties": true,
+          "title": "Model Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "segmentation_id",
+        "par_segmentation_model",
+        "par_brightness_thresh",
+        "min_par_pixels"
+      ],
+      "title": "SegmentationConfig",
+      "type": "object"
+    },
+    "SizeBand": {
+      "additionalProperties": false,
+      "description": "Size band of a particle size statistics measurement: diameters searched, frame width, and its frames.",
+      "properties": {
+        "d_min_um": {
+          "title": "D Min Um",
+          "type": "number"
+        },
+        "d_max_um": {
+          "title": "D Max Um",
+          "type": "number"
+        },
+        "frame_width_um": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frame Width Um"
+        },
+        "frame_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Frame Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "d_min_um",
+        "d_max_um"
+      ],
+      "title": "SizeBand",
+      "type": "object"
+    },
+    "SizeMeasurement": {
+      "additionalProperties": false,
+      "description": "A particle size statistics measurement of the sample: its target, settings, size bands (largest particles\nfirst, with the frames acquired in each) and the segmentation used while acquiring (which decided when each\nband reached its target). ``status`` is 'in_progress' while acquiring (an interrupted measurement with the same\ntarget and settings is resumed), then 'completed', or 'interrupted' if a new measurement started instead of\nresuming it (its frames are kept). ``count_eds_frames``: it continued an EDS acquisition, counting the frames\nsearched by EDS.",
+      "properties": {
+        "measurement_id": {
+          "title": "Measurement Id",
+          "type": "integer"
+        },
+        "autoemx_version": {
+          "default": "1.9.0",
+          "title": "Autoemx Version",
+          "type": "string"
+        },
+        "datetime": {
+          "title": "Datetime",
+          "type": "string"
+        },
+        "status": {
+          "default": "in_progress",
+          "enum": [
+            "in_progress",
+            "completed",
+            "interrupted"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "n_par_target": {
+          "title": "N Par Target",
+          "type": "integer"
+        },
+        "powder_meas_cfg": {
+          "$ref": "#/$defs/PowderMeasurementConfig"
+        },
+        "segmentation_id": {
+          "title": "Segmentation Id",
+          "type": "integer"
+        },
+        "count_eds_frames": {
+          "default": false,
+          "title": "Count Eds Frames",
+          "type": "boolean"
+        },
+        "bands": {
+          "items": {
+            "$ref": "#/$defs/SizeBand"
+          },
+          "title": "Bands",
+          "type": "array"
+        },
+        "precision_reached": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precision Reached"
+        }
+      },
+      "required": [
+        "measurement_id",
+        "n_par_target",
+        "powder_meas_cfg",
+        "segmentation_id"
+      ],
+      "title": "SizeMeasurement",
+      "type": "object"
+    },
+    "SpectrumEntry": {
+      "additionalProperties": false,
+      "description": "Minimal per-spectrum record inside a sample ledger.",
+      "properties": {
+        "spectrum_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spectrum Id"
+        },
+        "total_counts": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total counts of the spectrum.",
+          "title": "Total Counts"
+        },
+        "live_acquisition_time": {
+          "description": "Live acquisition time of the spectrum, in s.",
+          "title": "Live Acquisition Time",
+          "type": "number"
+        },
+        "acquisition_details": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AcquisitionDetails"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "spectrum_relpath": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spectrum Relpath"
+        },
+        "instrument_background_relpath": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instrument Background Relpath"
+        },
+        "quantification_results": {
+          "items": {
+            "$ref": "#/$defs/QuantificationResult"
+          },
+          "title": "Quantification Results",
+          "type": "array"
+        }
+      },
+      "required": [
+        "live_acquisition_time"
+      ],
+      "title": "SpectrumEntry",
+      "type": "object"
+    },
+    "SpotCoordinates": {
+      "additionalProperties": false,
+      "description": "Acquisition spot coordinates within a frame image.\n\n``machine_coordinates`` are normalized frame-relative coordinates (as used by\nthe EM API), not absolute stage positions in mm. They are derived from\n``pixel_coordinates`` via ``frame_pixel_to_rel_coords``.",
+      "properties": {
+        "machine_coordinates": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Coordinate2D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Spot position in normalised frame coordinates (as used by the microscope API), dimensionless."
+        },
+        "pixel_coordinates": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "(x, y) spot position on the frame image, in px.",
+          "title": "Pixel Coordinates"
+        }
+      },
+      "title": "SpotCoordinates",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Single-sample ledger with per-spectrum pointers and configuration bundle.",
+  "properties": {
+    "$schema": {
+      "default": "https://raw.githubusercontent.com/CederGroupHub/AutoEMX/v1.9.0/autoemx/data/schemas/ledger_schema.json",
+      "description": "URL of the JSON schema of this ledger, for the AutoEMX version that saved it.",
+      "title": "$Schema",
+      "type": "string"
+    },
+    "autoemx_version": {
+      "default": "1.9.0",
+      "title": "Autoemx Version",
+      "type": "string"
+    },
+    "software_citation": {
+      "default": "https://doi.org/10.1038/s41467-026-76633-x",
+      "title": "Software Citation",
+      "type": "string"
+    },
+    "dataset_uuid": {
+      "title": "Dataset Uuid",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/DatasetMetadata"
+    },
+    "sample_id": {
+      "title": "Sample Id",
+      "type": "string"
+    },
+    "configs": {
+      "$ref": "#/$defs/LedgerConfigs"
+    },
+    "spectra": {
+      "items": {
+        "$ref": "#/$defs/SpectrumEntry"
+      },
+      "title": "Spectra",
+      "type": "array"
+    },
+    "particles": {
+      "items": {
+        "$ref": "#/$defs/ParticleInfo"
+      },
+      "title": "Particles",
+      "type": "array"
+    },
+    "frames": {
+      "items": {
+        "$ref": "#/$defs/FrameRecord"
+      },
+      "title": "Frames",
+      "type": "array"
+    },
+    "segmentations": {
+      "items": {
+        "$ref": "#/$defs/SegmentationConfig"
+      },
+      "title": "Segmentations",
+      "type": "array"
+    },
+    "size_measurements": {
+      "items": {
+        "$ref": "#/$defs/SizeMeasurement"
+      },
+      "title": "Size Measurements",
+      "type": "array"
+    },
+    "size_results": {
+      "items": {
+        "$ref": "#/$defs/ParticleSizeStatsResult"
+      },
+      "title": "Size Results",
+      "type": "array"
+    },
+    "active_size_result": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Active Size Result"
+    },
+    "active_quant": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Active Quant"
+    },
+    "quantifications": {
+      "items": {
+        "$ref": "#/$defs/QuantificationConfig"
+      },
+      "title": "Quantifications",
+      "type": "array"
+    }
+  },
+  "required": [
+    "sample_id",
+    "configs",
+    "spectra"
+  ],
+  "type": "object"
+}

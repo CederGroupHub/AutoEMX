@@ -213,3 +213,53 @@ def test_extract_reference_values_filters_to_sample_quant_ref_lines():
     )
 
     assert result == {"Mo_La1": 1.2}
+
+
+def _standards_analyzer(standards_by_line, sample_elements=("Mo", "Pb")):
+    return SimpleNamespace(
+        all_els_sample=list(sample_elements),
+        quant_cfg=SimpleNamespace(use_project_specific_std_dict=False, method="PB"),
+        standards_dict=standards_by_line,
+        standards=None,
+        measurement_cfg=SimpleNamespace(mode="TEM"),
+        detectable_els_sample=list(sample_elements),
+        detectable_els_substrate=[],
+    )
+
+
+def test_reference_mean_datetimes_come_from_the_standards():
+    import autoemx.utils.constants as cnst
+    from autoemx.config.schema_models.standards import StandardLine
+
+    standards_by_line = {
+        "Mo_La1": StandardLine.model_validate({"reference_mean": {
+            cnst.DATETIME_KEY: "2026-03-01T10:00:00", cnst.COR_PB_DF_KEY: 1.2,
+            cnst.STDEV_PB_DF_KEY: 0.1, cnst.REL_ER_PERCENT_PB_DF_KEY: 8.3}}),
+        # Reference mean saved before its datetime was recorded
+        "Pb_Ma1": {"reference_mean": {cnst.COR_PB_DF_KEY: 3.4}},
+    }
+    analyzer = _standards_analyzer(standards_by_line)
+    assert LedgerModule._get_reference_mean_datetimes_by_el_line(
+        analyzer, {"Mo_La1": 1.2, "Pb_Ma1": 3.4}
+    ) == {"Mo_La1": "2026-03-01T10:00:00", "Pb_Ma1": None}
+
+
+def test_reference_mean_datetimes_kept_with_values_of_the_active_config():
+    active = _quant_config(reference_values_by_el_line={"Mo_La1": 1.2})
+    active.reference_mean_datetimes_by_el_line = {"Mo_La1": "2025-01-01T00:00:00"}
+    analyzer = _standards_analyzer({}, sample_elements=["Mo"])
+    with patch.object(LedgerModule, "_extract_reference_mean_datetimes_from_standards",
+                      lambda analyzer, load_if_missing: {"Mo_La1": "2026-03-01T10:00:00"}):
+        # Values kept from the active config: its datetimes are kept
+        assert LedgerModule._get_reference_mean_datetimes_by_el_line(
+            analyzer, {"Mo_La1": 1.2}, active_quant_config=active) == {"Mo_La1": "2025-01-01T00:00:00"}
+        # New values from the standards: datetimes of the standards
+        assert LedgerModule._get_reference_mean_datetimes_by_el_line(
+            analyzer, {"Mo_La1": 1.5}, active_quant_config=active) == {"Mo_La1": "2026-03-01T10:00:00"}
+
+
+def test_reference_mean_datetimes_are_not_in_the_fingerprint():
+    left = _quant_config(reference_values_by_el_line={"Mo_La1": 1.2})
+    right = _quant_config(reference_values_by_el_line={"Mo_La1": 1.2})
+    right.reference_mean_datetimes_by_el_line = {"Mo_La1": "2026-03-01T10:00:00"}
+    assert left.fingerprint_payload() == right.fingerprint_payload()

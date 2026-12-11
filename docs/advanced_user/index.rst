@@ -13,6 +13,8 @@ advanced API.
 
    sdd_calib
    local_defaults
+   ledger_schema
+   data_deposit
    new_exp_stds
    new_XSpdetector
    new_EMdriver

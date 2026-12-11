@@ -23,6 +23,7 @@ Submodules
    autoemx.runners.calibrate_peak_sigma_params
    autoemx.runners.calibrate_peak_weights_experimental_standard
    autoemx.runners.collect_particle_statistics
+   autoemx.runners.export_for_deposit
    autoemx.runners.extract_experimental_standards_details
    autoemx.runners.fit_and_quantify_spectrum
    autoemx.runners.fit_and_quantify_spectrum_from_ledger

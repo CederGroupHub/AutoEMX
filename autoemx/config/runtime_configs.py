@@ -63,10 +63,11 @@ class MicroscopeConfig(BaseModel):
     type: str = dflt.microscope_type
     detector_type: str = dflt.detector_type
     is_auto_BC: bool = True
-    brightness: Optional[float] = None
-    contrast: Optional[float] = None
-    energy_zero: Optional[float] = None
-    bin_width: Optional[float] = None
+    brightness: Optional[float] = Field(None, description="Image brightness, in instrument units.")
+    contrast: Optional[float] = Field(None, description="Image contrast, in instrument units.")
+    energy_zero: Optional[float] = Field(None,
+        description="Energy of detector channel 0 (offset of the energy scale), in keV.")
+    bin_width: Optional[float] = Field(None, description="Energy width of a detector channel, in keV.")
 
     ALLOWED_TYPES: ClassVar[Tuple[str, ...]] = ("SEM", "STEM")
     ALLOWED_DETECTOR_TYPES: ClassVar[Tuple[str, ...]] = ("BSD",)
@@ -135,7 +136,8 @@ class SampleConfig(BaseModel):
     elements: List[str]
     type: str = cnst.S_POWDER_SAMPLE_TYPE
     w_frs: Optional[Dict[str, float]] = None
-    center_pos: Tuple[float, float] = (0.0, 0.0)  # in mm
+    center_pos: Tuple[float, float] = Field((0.0, 0.0),
+        description="(x, y) stage position of the sample centre, in mm.")
     half_width_mm: float = dflt.sample_halfwidth_mm  # in mm
 
     ALLOWED_TYPES: ClassVar[Tuple[str, ...]] = (
@@ -262,13 +264,14 @@ class MeasurementConfig(BaseModel):
 
     type: str = dflt.measurement_type
     mode: str = dflt.measurement_mode
-    working_distance: Optional[float] = None  # mm
-    working_distance_tolerance: float = dflt.working_distance_tolerance_mm  # mm
+    working_distance: Optional[float] = Field(None, description="Working distance, in mm.")
+    working_distance_tolerance: float = Field(dflt.working_distance_tolerance_mm,
+        description="Tolerance on the working distance, in mm.")
     beam_energy_keV: float = dflt.beam_energy_keV  # in keV
-    beam_current: Optional[float] = None
-    emergence_angle: Optional[float] = None
+    beam_current: Optional[float] = Field(None, description="Beam current, in instrument units.")
+    emergence_angle: Optional[float] = Field(None, description="X-ray emergence (take-off) angle, in degrees.")
     is_manual_navigation: bool = False
-    max_acquisition_time: float = 30.0  # seconds
+    max_acquisition_time: float = Field(30.0, description="Maximum acquisition time of a spectrum, in s.")
     target_acquisition_counts: int = dflt.target_Xsp_counts
     min_n_spectra: int = dflt.min_n_spectra
     max_n_spectra: int = dflt.max_n_spectra
@@ -428,7 +431,7 @@ class PowderMeasurementConfig(BaseModel):
         img_shift_tracking (bool): Whether to use image shift tracking during acquisition (Default = True).
         par_search_frame_width_um (float, optional): Frame width used when searching for particles, in um.
             Default: min(20*max_par_radius, 500 um)
-        max_n_par_per_frame (int): Maximum number of particles analyzed in a single frame. 
+        max_n_par_per_frame (int): Maximum number of particles analyzed in a single frame.
             Used to ensure spatial representation of the analyzed sample.
         max_spectra_per_par (int): Maximum number of spot X-ray spectra collected in a single particle.
             Limiting this ensures more particles are analyzed.
@@ -471,20 +474,28 @@ class PowderMeasurementConfig(BaseModel):
     par_search_frame_width_um: Optional[float] = None
     max_n_par_per_frame: int = 30
     max_spectra_per_par: int = 3
-    max_area_par: float = 300.0    # µm²
-    min_area_par: float = 10.0     # µm²
-    par_mask_margin: float = 1.0   # µm
+    max_area_par: float = Field(300.0, description="Maximum area of a particle to be measured, in µm².")
+    min_area_par: float = Field(10.0, description="Minimum area of a particle to be measured, in µm².")
+    par_mask_margin: float = Field(1.0,
+        description="Margin from the particle edge where no spectrum is acquired, in µm.")
     xsp_spots_distance_um: float = 1.0  # µm
     par_spot_selection_mode: Literal['auto', 'callback'] = 'auto'
-    par_segmentation_model: str = DEFAULT_PAR_SEGMENTATION_MODEL    # "threshold_bright"    
-    par_brightness_thresh: int = 100  # in 8-bit image
+    par_segmentation_model: str = DEFAULT_PAR_SEGMENTATION_MODEL    # "threshold_bright"
+    par_brightness_thresh: int = Field(100,
+        description="Grey level (8-bit, 0-255) separating particles from the dark background.")
     par_segmentation_params: Dict[str, Any] = Field(default_factory=dict)  # options of the segmentation model
-    par_xy_spots_thresh: int = 100
+    par_xy_spots_thresh: int = Field(100,
+        description="Grey level (8-bit, 0-255) defining the bright (thickest) regions of particles.")
     par_feature_selection: str = 'random'
     par_spot_spacing: str = 'random'
     min_par_pixels: int = 80
     size_stats_plot_format: Literal['png', 'svg', 'pdf', 'jpg', 'tif'] = 'png'
-    size_stats_ci_tolerance: Optional[float] = None
+    size_stats_ci_tolerance: Optional[float] = Field(None,
+        description=(
+            "Particle size statistics stop when the 95 % confidence interval of each of size_stats_ci_quantities "
+            "is within ± this fraction of its value (e.g. 0.05 = ±5 %); None: stop at n_par_target."
+        ),
+    )
     size_stats_ci_quantities: List[Literal['D10', 'D50', 'D90', 'D43', 'Dv10', 'Dv50', 'Dv90']] = Field(
         default_factory=lambda: ['D50']
     )

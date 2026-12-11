@@ -251,14 +251,11 @@ def load_sample_ledger(file_path: str | Path) -> SampleLedger:
     ledger_path = Path(file_path)
 
     if ledger_path.exists():
-        ledger = SampleLedger.from_json_file(ledger_path)
-        sample_root = str(ledger_path.parent.resolve())
-        sample_path_changed = ledger.sample_path != sample_root
-        if sample_path_changed:
-            ledger.sample_path = sample_root
+        ledger = SampleLedger.from_json_file(ledger_path)  # sample_path: the folder of ledger_path
 
         n_ingested, n_removed = ingest_spectra(ledger)
-        if sample_path_changed or n_ingested > 0 or n_removed > 0:
+        # Saved again without the absolute path of the sample folder, which earlier versions wrote to the file
+        if n_ingested > 0 or n_removed > 0 or ledger._file_has_sample_path:
             ledger.to_json_file(ledger_path)
 
         if n_ingested > 0 or n_removed > 0:
@@ -283,6 +280,7 @@ def load_sample_ledger(file_path: str | Path) -> SampleLedger:
         build_legacy_import_quantification_config, # type: ignore
         build_legacy_msa_pointer_writer, # type: ignore
         load_or_create_ledger_with_legacy_data_csv, # type: ignore
+        msa_header_values, # type: ignore
     )
 
     legacy_ledger_configs_raw = load_ledger_configs_from_legacy_json(str(sample_result_dir))
@@ -307,9 +305,10 @@ def load_sample_ledger(file_path: str | Path) -> SampleLedger:
             sample_result_dir=str(sample_result_dir),
             ledger_configs=legacy_ledger_configs,
         )
-        xperchan = legacy_ledger_configs.microscope_cfg.bin_width *1000
-        offset = legacy_ledger_configs.microscope_cfg.energy_zero  *1000
-        resolve_or_create_spectrum_pointer = build_legacy_msa_pointer_writer(str(sample_result_dir), xperchan=xperchan, offset=offset)
+        resolve_or_create_spectrum_pointer = build_legacy_msa_pointer_writer(
+            str(sample_result_dir),
+            **msa_header_values(legacy_ledger_configs.microscope_cfg, legacy_ledger_configs.measurement_cfg),
+        )
         write_background_pointer = build_legacy_background_pointer_writer(str(sample_result_dir))
 
         ledger = load_or_create_ledger_with_legacy_data_csv(

@@ -34,8 +34,10 @@ class SpotCoordinates(BaseModel):
     ``pixel_coordinates`` via ``frame_pixel_to_rel_coords``.
     """
 
-    machine_coordinates: Optional[Coordinate2D] = None
-    pixel_coordinates: Optional[Tuple[int, int]] = None
+    machine_coordinates: Optional[Coordinate2D] = Field(None,
+        description="Spot position in normalised frame coordinates (as used by the microscope API), dimensionless.")
+    pixel_coordinates: Optional[Tuple[int, int]] = Field(None,
+        description="(x, y) spot position on the frame image, in px.")
 
     model_config = ConfigDict(extra="forbid")
 
@@ -93,9 +95,9 @@ class ParticleInfo(BaseModel):
     """
 
     id: int
-    area_um: Optional[float] = None
+    area_um: Optional[float] = Field(None, description="Projected area of the particle, in µm² (despite the name).")
     eq_diameter_um: Optional[float] = None
-    coordinates: Optional[Coordinate2D] = None
+    coordinates: Optional[Coordinate2D] = Field(None, description="Stage position of the particle, in mm.")
     frame_id: Optional[str] = None
     image_pixel_size_um: Optional[float] = None
     clusters: List[int] = Field(default_factory=list)
@@ -141,8 +143,8 @@ class SpectrumEntry(BaseModel):
     """Minimal per-spectrum record inside a sample ledger."""
 
     spectrum_id: Optional[str] = None
-    total_counts: Optional[int] = None
-    live_acquisition_time: float
+    total_counts: Optional[int] = Field(None, description="Total counts of the spectrum.")
+    live_acquisition_time: float = Field(description="Live acquisition time of the spectrum, in s.")
     acquisition_details: Optional[AcquisitionDetails] = None
     spectrum_relpath: Optional[str] = None
     instrument_background_relpath: Optional[str] = None

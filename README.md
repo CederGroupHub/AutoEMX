@@ -46,6 +46,8 @@ DOI: [https://doi.org/10.1038/s41467-026-76633-x](https://doi.org/10.1038/s41467
 
 - **Automated particle size distribution measurements** scripts
 
+- **FAIR data** — documented ledger format, dataset metadata, and export for repository deposit
+
 - **Extensible architecture** — adaptable to other techniques such as  
   - Wavelength Dispersive Spectroscopy (WDS)  
   - Scanning Transmission Electron Microscopy (STEM) with EDS  
@@ -155,6 +157,7 @@ This repository includes a collection of scripts that streamline the use of **Au
 - **Run_Quantification.py** — Quantify acquired spectra (single or multiple samples) and perform machine-learning analysis.
 - **Run_Analysis.py** — Launch customized machine-learning analysis on previously quantified data.
 - **Set_Active_Analysis.py** — Choose which quantification run and analysis of a sample are active (reused by later runs, shown in the GUI).
+- **Export_For_Deposit.py** — Package samples (ledgers, spectra, images, analyses) with README and RO-Crate/Zenodo metadata, for deposit in a data repository.
 - **Fit_Quant_Single_AutoEMX_Spectrum.py** — Fit and optionally quantify a single spectrum measured with AutoEMX. Prints fitting parameters and plots fitted spectrum for detailed inspection of model performance.
 - **Fit_Quant_Single_MSA_Spectrum.py** — Fit and optionally quantify a single spectrum exported by proprietary software.
 - **quantify_external_spectra.py** — Quantify spectra acquired outside AutoEMX (e.g., from other SEM-EDS systems).

@@ -53,7 +53,8 @@ class QuantificationDiagnostics(BaseModel):
     iterations_run: Optional[int] = None
     converged: Optional[bool] = None
     interrupted: Optional[bool] = None
-    min_background_ref_lines: Optional[float] = None
+    min_background_ref_lines: Optional[float] = Field(None,
+        description="Lowest background under the reference peaks of the quantified elements, in counts.")
     missing_reference_peaks: Optional[List[str]] = None
     reference_lines: Optional[List[str]] = None
     added_elements: Optional[List[str]] = None
@@ -169,8 +170,22 @@ class QuantificationConfig(BaseModel):
     sample_elements: List[str] = Field(default_factory=list)
     substrate_elements: List[str] = Field(default_factory=list)
     els_w_fr: Optional[Dict[str, float]] = None
-    options: Dict[str, Any] = Field(default_factory=dict)
-    reference_values_by_el_line: Dict[str, Any] = Field(default_factory=dict)
+    options: Dict[str, Any] = Field(default_factory=dict,
+        description=(
+            "Quantification options of the run. Units: beam_energy_keV in keV, emergence_angle in degrees, "
+            "det_ch_offset and det_ch_width in keV, energy_range_keV in keV, spectrum_lims in channels."
+        ),
+    )
+    reference_values_by_el_line: Dict[str, Any] = Field(default_factory=dict,
+        description="Reference peak-to-background ratios used for each X-ray line, in eV.")
+    # Not part of the fingerprint: same values measured at another time quantify the same way
+    reference_mean_datetimes_by_el_line: Dict[str, Optional[str]] = Field(default_factory=dict,
+        description=(
+            "Date and time the reference mean of each X-ray line in reference_values_by_el_line was computed, as "
+            "recorded in the standards library; null where unknown (e.g. runs or standards saved before it was "
+            "recorded)."
+        ),
+    )
     reference_lines_by_element: Dict[str, str] = Field(default_factory=dict)
     active_clustering_analysis_index: Optional[int] = None
     clustering_analyses: List[ClusteringAnalysis] = Field(default_factory=list)
@@ -531,7 +546,12 @@ class QuantificationResult(BaseModel):
     comment: Optional[str] = None
     composition_atomic_fractions: Optional[Dict[str, float]] = None
     composition_weight_fractions: Optional[Dict[str, float]] = None
-    analytical_error: Optional[float] = None
+    analytical_error: Optional[float] = Field(None,
+        description=(
+            "Analytical error: sum of the quantified mass fractions minus 1, as a mass fraction (e.g. -0.0327 = "
+            "-3.27 w%)."
+        ),
+    )
     fit_result: Optional[FitResult] = None
     diagnostics: Optional[QuantificationDiagnostics] = None
 

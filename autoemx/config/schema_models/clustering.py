@@ -348,10 +348,16 @@ class ClusteringConfig(BaseModel):
     max_k: int = dflt.max_n_clusters
     ref_formulae: List[str] = Field(default_factory=list)
     do_matrix_decomposition: bool = True
-    max_analytical_error_percent: Optional[float] = dflt.max_analytical_error_percent
+    max_analytical_error_percent: Optional[float] = Field(dflt.max_analytical_error_percent,
+        description="Maximum absolute analytical error of the spectra clustered, in w% (mass %).")
     # Minimum background counts under the reference peaks: spectra below are flagged (quant_flag 8). Applied from
     # the background counts stored with each quantification result, so changing it needs no re-quantification.
-    min_bckgrnd_cnts: Optional[float] = dflt.min_bckgrnd_cnts
+    min_bckgrnd_cnts: Optional[float] = Field(dflt.min_bckgrnd_cnts,
+        description=(
+            "Minimum background under the reference peaks, in counts: spectra below are flagged (quant_flag 8). "
+            "None: disabled."
+        ),
+    )
     quant_flags_accepted: List[int] = Field(
         default_factory=lambda: [0, -1],
         description=(
@@ -529,11 +535,22 @@ class ClusteringResult(BaseModel):
     centroids_other_fr: List[List[float]] = Field(default_factory=list)
     els_std_dev_per_cluster_other_fr: List[List[float]] = Field(default_factory=list)
     n_points_per_cluster: List[int] = Field(default_factory=list)
-    wcss_per_cluster: List[float] = Field(default_factory=list)
-    rms_dist_cluster: List[float] = Field(default_factory=list)
-    rms_dist_cluster_other_fr: List[float] = Field(default_factory=list)
+    wcss_per_cluster: List[float] = Field(default_factory=list,
+        description="Within-cluster sum of squares of each cluster, in squared units of the clustering features.")
+    rms_dist_cluster: List[float] = Field(default_factory=list,
+        description=(
+            "RMS distance of the spectra of each cluster from its centroid, in units of the clustering features "
+            "(atomic or mass fractions)."
+        ),
+    )
+    rms_dist_cluster_other_fr: List[float] = Field(default_factory=list,
+        description=(
+            "RMS distance of the spectra of each cluster from its centroid, in the other fractions (mass if "
+            "clustered on atomic fractions, and vice versa)."
+        ),
+    )
     refs_assigned_rows: List[Dict[str, Any]] = Field(default_factory=list)
-    wcss: float
+    wcss: float = Field(description="Within-cluster sum of squares, in squared units of the clustering features.")
     sil_score: float
     tot_n_points: int
     clusters_assigned_mixtures: List[Any] = Field(default_factory=list)

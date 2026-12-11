@@ -34,7 +34,8 @@ class SegmentationConfig(BaseModel):
     datetime: str = Field(default_factory=lambda: datetime.now().isoformat(timespec="seconds"))
     source: Literal["acquisition", "reanalysis"] = "acquisition"
     par_segmentation_model: str
-    par_brightness_thresh: int
+    par_brightness_thresh: int = Field(
+        description="Grey level (8-bit, 0-255) separating particles from the dark background.")
     min_par_pixels: int
     model_params: Dict[str, Any] = Field(default_factory=dict)
 
@@ -99,7 +100,8 @@ class FrameSegmentation(BaseModel):
     d_range_um: Tuple[float, float]
     particle_areas_um2: List[float] = Field(default_factory=list)
     particle_edge_corrections: List[float] = Field(default_factory=list)
-    particle_marks_px: List[Tuple[int, int, int]] = Field(default_factory=list)
+    particle_marks_px: List[Tuple[int, int, int]] = Field(default_factory=list,
+        description="(x, y, radius) of each particle on the frame image, in px.")
 
     model_config = ConfigDict(extra="forbid")
 

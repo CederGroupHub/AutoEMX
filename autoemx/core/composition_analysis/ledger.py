@@ -350,9 +350,7 @@ class LedgerModule:
             if n_ingested > 0 or n_removed > 0:
                 ledger_changed = True
 
-            if ledger.sample_path != os.path.abspath(self.sample_result_dir):
-                ledger.sample_path = os.path.abspath(self.sample_result_dir)
-                ledger_changed = True
+            ledger.sample_path = os.path.abspath(self.sample_result_dir)  # in memory only: not saved
 
             if ledger_changed:
                 ledger.to_json_file(LedgerModule._get_ledger_path(self))
@@ -706,6 +704,9 @@ class LedgerModule:
         current_substrate_elements = list(self.all_els_substrate)
         current_options = LedgerModule._build_quantification_options(self)
         current_reference_values = LedgerModule._get_reference_values_by_el_line(self, active_quant_config=active_quant_config)
+        current_reference_datetimes = LedgerModule._get_reference_mean_datetimes_by_el_line(
+            self, current_reference_values, active_quant_config=active_quant_config
+        )
 
         candidate_id = (
             active_quant_config.quantification_id
@@ -718,6 +719,7 @@ class LedgerModule:
             substrate_elements=current_substrate_elements,
             options=current_options,
             reference_values_by_el_line=current_reference_values,
+            reference_mean_datetimes_by_el_line=current_reference_datetimes,
         )
 
         if (
@@ -782,6 +784,7 @@ class LedgerModule:
             substrate_elements=current_substrate_elements,
             options=current_options,
             reference_values_by_el_line=current_reference_values,
+            reference_mean_datetimes_by_el_line=current_reference_datetimes,
         )
         self.current_quantification_id = quantification_id
         LedgerModule._ensure_current_clustering_run(self, self.current_quant_config)
@@ -879,6 +882,29 @@ class LedgerModule:
 
         return current_reference_values
 
+    def _get_reference_mean_datetimes_by_el_line(
+        self: Any,
+        reference_values_by_el_line: Dict[str, Any],
+        active_quant_config: Optional[QuantificationConfig] = None,
+    ) -> Dict[str, Optional[str]]:
+        """Datetime of the reference mean behind each of the reference values chosen for a run.
+
+        Values kept from the active config keep that config's datetimes; values taken from the standards get the
+        datetimes of their reference means. None where the datetime is unknown.
+        """
+        if not reference_values_by_el_line:
+            return {}
+        if active_quant_config is not None and active_quant_config.reference_values_by_el_line:
+            cached_values = LedgerModule._filter_reference_values_for_elements(
+                active_quant_config.reference_values_by_el_line,
+                relevant_elements=set(self.all_els_sample),
+            )
+            if cached_values == dict(reference_values_by_el_line):
+                cached_datetimes = active_quant_config.reference_mean_datetimes_by_el_line
+                return {el_line: cached_datetimes.get(el_line) for el_line in sorted(reference_values_by_el_line)}
+        standards_datetimes = LedgerModule._extract_reference_mean_datetimes_from_standards(self, load_if_missing=True)
+        return {el_line: standards_datetimes.get(el_line) for el_line in sorted(reference_values_by_el_line)}
+
     @staticmethod
     def _filter_reference_values_for_elements(
         reference_values_by_el_line: Dict[str, Any],
@@ -933,6 +959,18 @@ class LedgerModule:
 
     def _extract_reference_values_from_standards(self: Any, load_if_missing: bool) -> Dict[str, Any]:
         """Extract per-reference-line values from standards for the configured quantification method."""
+        reference_means = LedgerModule._extract_reference_means_from_standards(self, load_if_missing)
+        return {el_line: value for el_line, (value, _) in reference_means.items()}
+
+    def _extract_reference_mean_datetimes_from_standards(self: Any, load_if_missing: bool) -> Dict[str, Optional[str]]:
+        """Datetime of the reference mean of each reference line in the standards (None where it is not recorded)."""
+        reference_means = LedgerModule._extract_reference_means_from_standards(self, load_if_missing)
+        return {el_line: dt for el_line, (_, dt) in reference_means.items()}
+
+    def _extract_reference_means_from_standards(
+        self: Any, load_if_missing: bool
+    ) -> Dict[str, Tuple[float, Optional[str]]]:
+        """Reference value and datetime of its reference mean, per reference line, from the standards."""
         standards_by_line = None
 
         if self.quant_cfg.use_project_specific_std_dict:
@@ -963,7 +1001,7 @@ class LedgerModule:
         # Persist/compare only sample-element reference lines (never substrate).
         relevant_elements = set(self.detectable_els_sample)
         reference_line_suffixes = tuple(XSp_Quantifier.xray_quant_ref_lines)
-        reference_values_by_el_line: Dict[str, Any] = {}
+        reference_values_by_el_line: Dict[str, Tuple[float, Optional[str]]] = {}
         if self.quant_cfg.method == "PB":
             for el_line, std_values in standards_by_line.items():
                 element, _, line_suffix = str(el_line).partition("_")
@@ -974,13 +1012,15 @@ class LedgerModule:
                     reference_mean = getattr(std_values, "reference_mean", None)
                     if reference_mean is None:
                         continue
-                    reference_values_by_el_line[str(el_line)] = float(reference_mean.corrected_pb)
+                    reference_values_by_el_line[str(el_line)] = (
+                        float(reference_mean.corrected_pb), reference_mean.datetime)
                     continue
 
                 if isinstance(std_values, dict):
                     reference_mean = std_values.get("reference_mean")
                     if isinstance(reference_mean, dict) and cnst.COR_PB_DF_KEY in reference_mean:
-                        reference_values_by_el_line[str(el_line)] = float(reference_mean[cnst.COR_PB_DF_KEY])
+                        reference_values_by_el_line[str(el_line)] = (
+                            float(reference_mean[cnst.COR_PB_DF_KEY]), reference_mean.get(cnst.DATETIME_KEY))
                         continue
                     std_values = std_values.get("entries", [])
 
@@ -990,7 +1030,8 @@ class LedgerModule:
                 )
                 if mean_std is None or cnst.COR_PB_DF_KEY not in mean_std:
                     continue
-                reference_values_by_el_line[str(el_line)] = float(mean_std[cnst.COR_PB_DF_KEY])
+                reference_values_by_el_line[str(el_line)] = (
+                    float(mean_std[cnst.COR_PB_DF_KEY]), mean_std.get(cnst.DATETIME_KEY))
 
         return dict(sorted(reference_values_by_el_line.items()))
 
@@ -1006,6 +1047,7 @@ class LedgerModule:
         substrate_elements: List[str],
         options: Dict[str, Any],
         reference_values_by_el_line: Dict[str, Any],
+        reference_mean_datetimes_by_el_line: Optional[Dict[str, Optional[str]]] = None,
     ) -> QuantificationConfig:
         """Build the persisted descriptor for the current quantification run."""
         label = f"Quant {quantification_id} {self.output_filename_suffix}"
@@ -1051,6 +1093,10 @@ class LedgerModule:
             els_w_fr=LedgerModule._get_forced_mass_fractions(self),
             options=options,
             reference_values_by_el_line=sample_reference_values,
+            reference_mean_datetimes_by_el_line={
+                el_line: (reference_mean_datetimes_by_el_line or {}).get(el_line)
+                for el_line in sample_reference_values
+            },
             reference_lines_by_element=reference_lines_by_element,
             clustering_analyses=[],
             active_clustering_analysis_index=None,
@@ -1546,12 +1592,16 @@ class LedgerModule:
             # are saved to ledger even before any quantification run is executed.
             if is_XSp_measurement and not self.exp_stds_cfg.is_exp_std_measurement and not ledger.quantifications:
                 quantification_id = LedgerModule._next_quantification_id(ledger)
+                reference_values = LedgerModule._get_reference_values_by_el_line(self, active_quant_config=None)
                 self.current_quant_config = LedgerModule._build_quantification_config(self, 
                     quantification_id=quantification_id,
                     sample_elements=list(self.all_els_sample),
                     substrate_elements=list(self.all_els_substrate),
                     options=LedgerModule._build_quantification_options(self),
-                    reference_values_by_el_line=LedgerModule._get_reference_values_by_el_line(self, active_quant_config=None),
+                    reference_values_by_el_line=reference_values,
+                    reference_mean_datetimes_by_el_line=LedgerModule._get_reference_mean_datetimes_by_el_line(
+                        self, reference_values
+                    ),
                 )
                 self.current_quantification_id = quantification_id
                 LedgerModule._ensure_current_clustering_run(self, self.current_quant_config)
