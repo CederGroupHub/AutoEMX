@@ -358,6 +358,9 @@
    "0ab207065b42c828",
    "11e78532ad06d293"
   ],
+  "point|O_Ka1|Yb2O3_powder": [
+   "e1a2176027036ba4"
+  ],
   "point|P_Ka1|DyPO4": [
    "a997bca8014afb6d"
   ],
@@ -574,6 +577,24 @@
   ],
   "point|Y_Mz1|Y": [
    "93a78800d0ece6c3"
+  ],
+  "point|Yb_La1|Yb": [
+   "a156d317b7c5a243"
+  ],
+  "point|Yb_La1|Yb2O3_powder": [
+   "cab153bdb0a1b5ae"
+  ],
+  "point|Yb_Ma1|Yb": [
+   "44859de2e25721c6"
+  ],
+  "point|Yb_Ma1|Yb2O3_powder": [
+   "db8c41cfb00cb198"
+  ],
+  "point|Yb_Mz1|Yb": [
+   "2cba01bbe685f789"
+  ],
+  "point|Yb_Mz1|Yb2O3_powder": [
+   "5d2d291eda11c8b2"
   ],
   "point|Zn_Ka1|Zn": [
    "483f8ebef32fd46a"

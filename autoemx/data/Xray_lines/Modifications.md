@@ -62,6 +62,8 @@ Recalibrated weights for Si, Bi, Pb, V, and In, along with the following:
 | 67 | Ho Lα     | Lb1 + Lb4 = 0.471 (HoPO4, 15 spectra), library split kept: Lb1 0.508 → 0.4125, Lb4 0.0722 → 0.0586; Lb3 + Lb6 = 0.092 (same spectra), library split kept: Lb3 0.106 → 0.0841, Lb6 0.0105 → 0.0083 |
 | 69 | Er Lα     | Slight recalibration of Lb1, Lb4, Lb7, Lb10, Lb3, Lb6, Ll|
 | 69 | Er Mα     | Recalibration of Mb, Mg, M2N4, Mz1, Mz2              |
+| 70 | Yb Mα     | From Yb2O3 powder (Yb3+; Ma1, Mb, Mz1, Mz2, Mg, M2N1 free, 13 spectra): Mb 0.5944 → 0.7375, Mz1+Mz2 = 0.266 (split kept: Mz1 0.1765 → 0.2281, Mz2 0.0294 → 0.0380). Yb metal (Yb2+) gives Mb 0.546, Mz1+Mz2 0.217: Ma1 is weaker in Yb3+ (4f7/2 hole, resonant 3d→4f self-absorption at M5; Ma1/La1 corrected P/B of Yb2O3 is 0.71× the metal's), so these weights depend on valence; oxide chosen as real samples are Yb3+. Mg and M2N1 kept (oxide and metal agree within scatter). Henke absorption (Elam changes these by < 1%) |
+| 70 | Yb Lα     | Lb1 + Lb4 = 0.386 (Yb metal, 30 spectra; Yb2O3 powder 0.434), library split kept: Lb1 0.4622 → 0.3193, Lb4 0.0959 → 0.0662; Lb3 + Lb6 = 0.071 (same spectra, 40% spread; powder 0.075), library split kept: Lb3 0.1279 → 0.0640, Lb6 0.014 → 0.0070 |
 | 72 | Hf Mα + N | Mostly uncalibrated from NIST                       |
 | 72 | Hf Lα     | Partially uncalibrated by NIST                      |
 | 73 | Ta Mα + N | Mostly uncalibrated from NIST                       |

@@ -477,6 +477,23 @@
               "mass-averaged": 39.93,
               "atomic-averaged": 14.45
             }
+          },
+          {
+            "Corrected_PB": 7662.1,
+            "Rel_stdev_PB (%)": 6.73,
+            "Measured_PB": 358.1,
+            "Stdev_PB": 24.1,
+            "ID": "Yb2O3_powder",
+            "datetime": "2026-12-14 08:15:25",
+            "Formula": "Yb2O3",
+            "Std_type": "powder",
+            "Use_for_mean_calc": false,
+            "Mean_Z": {
+              "Statham2016": 55.88,
+              "Markowicz1984": 60.93,
+              "mass-averaged": 62.45,
+              "atomic-averaged": 32.8
+            }
           }
         ],
         "reference_mean": {
@@ -3152,6 +3169,138 @@
           "Rel_stdev_PB (%)": 0.0,
           "Stdev_PB": 0.0,
           "datetime": "2026-06-18 14:27:46"
+        }
+      },
+      "Yb_La1": {
+        "entries": [
+          {
+            "Corrected_PB": 1627.3,
+            "Rel_stdev_PB (%)": 5.59,
+            "Measured_PB": 1505.6,
+            "Stdev_PB": 84.2,
+            "ID": "Yb2O3_powder",
+            "datetime": "2026-12-14 08:15:25",
+            "Formula": "Yb2O3",
+            "Std_type": "powder",
+            "Use_for_mean_calc": true,
+            "Mean_Z": {
+              "Statham2016": 55.88,
+              "Markowicz1984": 60.93,
+              "mass-averaged": 62.45,
+              "atomic-averaged": 32.8
+            }
+          },
+          {
+            "Corrected_PB": 1484.8,
+            "Rel_stdev_PB (%)": 4.81,
+            "Measured_PB": 1381.3,
+            "Stdev_PB": 66.5,
+            "ID": "Yb",
+            "datetime": "2026-12-14 08:15:41",
+            "Formula": "Yb",
+            "Std_type": "bulk",
+            "Use_for_mean_calc": false,
+            "Mean_Z": {
+              "Statham2016": 49.42,
+              "Markowicz1984": 56.69,
+              "mass-averaged": 58.78,
+              "atomic-averaged": 22.96
+            }
+          }
+        ],
+        "reference_mean": {
+          "Corrected_PB": 1627.3,
+          "Rel_stdev_PB (%)": 0.0,
+          "Stdev_PB": 0.0,
+          "datetime": "2026-12-14 08:16:02"
+        }
+      },
+      "Yb_Ma1": {
+        "entries": [
+          {
+            "Corrected_PB": 698.5,
+            "Rel_stdev_PB (%)": 7.7,
+            "Measured_PB": 601.5,
+            "Stdev_PB": 46.3,
+            "ID": "Yb2O3_powder",
+            "datetime": "2026-12-14 08:15:25",
+            "Formula": "Yb2O3",
+            "Std_type": "powder",
+            "Use_for_mean_calc": true,
+            "Mean_Z": {
+              "Statham2016": 55.88,
+              "Markowicz1984": 60.93,
+              "mass-averaged": 62.45,
+              "atomic-averaged": 32.8
+            }
+          },
+          {
+            "Corrected_PB": 859.5,
+            "Rel_stdev_PB (%)": 5.55,
+            "Measured_PB": 715.0,
+            "Stdev_PB": 39.7,
+            "ID": "Yb",
+            "datetime": "2026-12-14 08:15:41",
+            "Formula": "Yb",
+            "Std_type": "bulk",
+            "Use_for_mean_calc": false,
+            "Mean_Z": {
+              "Statham2016": 49.42,
+              "Markowicz1984": 56.69,
+              "mass-averaged": 58.78,
+              "atomic-averaged": 22.96
+            }
+          }
+        ],
+        "reference_mean": {
+          "Corrected_PB": 698.5,
+          "Rel_stdev_PB (%)": 0.0,
+          "Stdev_PB": 0.0,
+          "datetime": "2026-12-14 08:16:02"
+        }
+      },
+      "Yb_Mz1": {
+        "entries": [
+          {
+            "Corrected_PB": 176.1,
+            "Rel_stdev_PB (%)": 2.83,
+            "Measured_PB": 148.3,
+            "Stdev_PB": 4.2,
+            "ID": "Yb2O3_powder",
+            "datetime": "2026-12-14 08:15:25",
+            "Formula": "Yb2O3",
+            "Std_type": "powder",
+            "Use_for_mean_calc": true,
+            "Mean_Z": {
+              "Statham2016": 55.88,
+              "Markowicz1984": 60.93,
+              "mass-averaged": 62.45,
+              "atomic-averaged": 32.8
+            }
+          },
+          {
+            "Corrected_PB": 214.8,
+            "Rel_stdev_PB (%)": 5.7,
+            "Measured_PB": 173.7,
+            "Stdev_PB": 9.9,
+            "ID": "Yb",
+            "datetime": "2026-12-14 08:15:41",
+            "Formula": "Yb",
+            "Std_type": "bulk",
+            "Use_for_mean_calc": false,
+            "Mean_Z": {
+              "Statham2016": 49.42,
+              "Markowicz1984": 56.69,
+              "mass-averaged": 58.78,
+              "atomic-averaged": 22.96
+            }
+          }
+        ],
+        "reference_mean": {
+          "Corrected_PB": 176.1,
+          "Rel_stdev_PB (%)": 0.0,
+          "Stdev_PB": 0.0,
+          "datetime": "2026-12-14 08:16:02"
         }
       },
       "Lu_La1": {

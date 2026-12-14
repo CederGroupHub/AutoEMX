@@ -10,7 +10,7 @@ Standards files found: 1
 Coverage by voltage and current
 --------------------------------------------------------------------------------
 Voltage 15 keV (EDS_Stds_15keV.json)
-  - Mode=point; current=4.3; n_elements=58; n_peaks=116; elements=[B, C, N, O, F, Na, Mg, Al, Si, P, S, Cl, K, Ca, Sc, Ti, V, Cr, Mn, Fe, Co, Ni, Cu, Zn, Ga, Ge, Se, Br, Sr, Y, Zr, Nb, Mo, Ag, Cd, In, Sn, Sb, Ba, La, Ce, Pr, Nd, Sm, Eu, Gd, Tb, Dy, Ho, Er, Lu, Hf, Ta, W, Re, Ir, Pb, Bi]
+  - Mode=point; current=4.3; n_elements=59; n_peaks=119; elements=[B, C, N, O, F, Na, Mg, Al, Si, P, S, Cl, K, Ca, Sc, Ti, V, Cr, Mn, Fe, Co, Ni, Cu, Zn, Ga, Ge, Se, Br, Sr, Y, Zr, Nb, Mo, Ag, Cd, In, Sn, Sb, Ba, La, Ce, Pr, Nd, Sm, Eu, Gd, Tb, Dy, Ho, Er, Yb, Lu, Hf, Ta, W, Re, Ir, Pb, Bi]
   - Mode=map; current=5.1; n_elements=0; n_peaks=0; elements=[none]
 
 
@@ -52,6 +52,7 @@ Mode: point | current: 4.3
     - ID=TbPO4; Corrected_PB=9462.7; Use_for_mean_calc=False
     - ID=HoPO4; Corrected_PB=9542.7; Use_for_mean_calc=False
     - ID=GdPO4; Corrected_PB=9104.8; Use_for_mean_calc=False
+    - ID=Yb2O3_powder; Corrected_PB=7662.1; Use_for_mean_calc=False
     - Mean Corrected_PB=7701.9
   Peak F_Ka1
     - ID=CaF2; Corrected_PB=7334; Use_for_mean_calc=True
@@ -337,6 +338,18 @@ Mode: point | current: 4.3
   Peak Er_Mz1
     - ID=ErPO4; Corrected_PB=224.7; Use_for_mean_calc=True
     - Mean Corrected_PB=224.7
+  Peak Yb_La1
+    - ID=Yb2O3_powder; Corrected_PB=1627.3; Use_for_mean_calc=True
+    - ID=Yb; Corrected_PB=1484.8; Use_for_mean_calc=False
+    - Mean Corrected_PB=1627.3
+  Peak Yb_Ma1
+    - ID=Yb2O3_powder; Corrected_PB=698.5; Use_for_mean_calc=True
+    - ID=Yb; Corrected_PB=859.5; Use_for_mean_calc=False
+    - Mean Corrected_PB=698.5
+  Peak Yb_Mz1
+    - ID=Yb2O3_powder; Corrected_PB=176.1; Use_for_mean_calc=True
+    - ID=Yb; Corrected_PB=214.8; Use_for_mean_calc=False
+    - Mean Corrected_PB=176.1
   Peak Lu_La1
     - ID=LuPO4; Corrected_PB=1456.4; Use_for_mean_calc=True
     - Mean Corrected_PB=1456.4
