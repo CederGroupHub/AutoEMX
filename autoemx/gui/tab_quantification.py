@@ -288,9 +288,11 @@ def register(app) -> None:
         Input("sample-dd", "options"),
         Input("q-summary-poll", "n_intervals"),
         Input("data-version", "data"),
+        # While a quantification runs, each spectrum quantified is saved to its ledger: re-read changed ledgers
+        Input("q-poll", "n_intervals"),
         State("q-edits", "data"),
     )
-    def table_data(options, _, __, edits):
+    def table_data(options, _, __, ___, edits):
         dirs = [o["value"] for o in (options or [])]
         summaries, n_loading = SUMMARIES.get(dirs)
         rows = []
@@ -302,7 +304,8 @@ def register(app) -> None:
                 row.update({k: s[k] for k in ("date", "n_spectra", "n_quantified", "n_runs", "elements", "substrate")})
             row.update((edits or {}).get(d, {}))
             rows.append(row)
-        msg = f"reading {n_loading} ledger(s)…" if n_loading else ""
+        n_missing = sum(d not in summaries for d in dirs)  # changed ledgers keep their previous values meanwhile
+        msg = f"reading {n_missing} ledger(s)…" if n_missing else ""
         return rows, n_loading == 0, msg
 
     @app.callback(
@@ -725,7 +728,7 @@ def register(app) -> None:
             n_done = sum(p["state"] == "done" for p in progress)
             msg = html.Span(f"{job.description} running… sample {min(n_done + 1, len(progress))} of "
                             f"{len(progress)} · {job.elapsed() / 60:.1f} min", className="running")
-            # Ledgers of finished samples changed: refresh the tables every few polls
+            # The samples table re-reads the ledgers changed since the last poll (see table_data)
             return (msg, _progress_view(progress), log[-20000:], True, False, no_update, False, True, no_update)
         for d in job_data.get("dirs", []):
             _info_cache.pop(d, None)

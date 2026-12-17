@@ -275,9 +275,10 @@ body, .dash-spreadsheet-container .dash-spreadsheet-inner td, .dash-spreadsheet-
 
 /* ---------------------------------------------------------------- top-level layout */
 .page[hidden] { display: none !important; }
-.header-sample-box { display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 320px; max-width: 460px; flex: 0 1 460px; }
+.header-sample-box { display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 480px; max-width: 660px; flex: 0 1 660px; }
 .header-label { color: #a9bbd1; font-size: 13px; }
 .header-sample { flex: 1; color: var(--text); }
+.header-sample-sort { flex: 0 0 185px; color: var(--text); font-size: 12px; }
 .main-tabs { flex: 0 0 auto; background: #1c3350; border-bottom: 1px solid var(--border); }
 .main-tabs .main-tab {
   background: #1c3350 !important; color: #c5d3e4 !important; border: none !important; padding: 9px 18px !important;

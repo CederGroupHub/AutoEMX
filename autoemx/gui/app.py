@@ -107,6 +107,27 @@ def active_params(values: Dict[str, Any]) -> Tuple[Dict[str, bool], Dict[str, bo
 # =============================================================================
 # Layout
 # =============================================================================
+#: Orders of the sample list: by name (natural order), by last change of ledger.json, by folder creation
+SAMPLE_SORT_OPTIONS = [
+    {"label": "Name A→Z", "value": "name-asc"},
+    {"label": "Name Z→A", "value": "name-desc"},
+    {"label": "Modified, newest first", "value": "modified-desc"},
+    {"label": "Modified, oldest first", "value": "modified-asc"},
+    {"label": "Created, newest first", "value": "created-desc"},
+    {"label": "Created, oldest first", "value": "created-asc"},
+]
+
+
+def _sort_samples(samples: List[be.SampleRef], order: Optional[str]) -> List[be.SampleRef]:
+    """Samples in the order chosen in the header (name A→Z by default); ties broken by name."""
+    key, _, direction = (order or "name-asc").partition("-")
+    by_name = sorted(samples, key=lambda s: _natural_key(s.label))
+    if key in ("modified", "created"):
+        by_name = sorted(by_name, key=lambda s: getattr(s, key), reverse=direction == "desc")
+        return by_name
+    return by_name[::-1] if direction == "desc" else by_name
+
+
 def _header(results_dir: str) -> html.Div:
     return html.Div(
         [
@@ -126,7 +147,10 @@ def _header(results_dir: str) -> html.Div:
             html.Div(
                 [html.Span("Sample", className="header-label"),
                  dcc.Dropdown(id="sample-dd", options=[], placeholder="Select a sample", clearable=False,
-                              className="header-sample")],
+                              className="header-sample"),
+                 dcc.Dropdown(id="sample-sort", options=SAMPLE_SORT_OPTIONS, value="name-asc", clearable=False,
+                              searchable=False, persistence=True, persistence_type="local",
+                              className="header-sample-sort")],
                 className="header-sample-box",
             ),
         ],
@@ -1031,9 +1055,10 @@ def create_app(results_dir: Optional[str] = None) -> Dash:
         Output("scan-msg", "children"),
         Input("folder", "value"),
         Input("scan-btn", "n_clicks"),
+        Input("sample-sort", "value"),
         State("sample-dd", "value"),
     )
-    def scan(folder, _, current):
+    def scan(folder, _, order, current):
         if not folder:
             return [], None, "Choose the folder containing your AutoEMX sample folders."
         try:
@@ -1043,6 +1068,7 @@ def create_app(results_dir: Optional[str] = None) -> Dash:
         allowed_roots[os.path.realpath(os.path.expanduser(folder))] = True
         if not samples:
             return [], None, html.Span("No sample folders (with ledger.json) found here.", className="err")
+        samples = _sort_samples(samples, order)
         options = [{"label": s.label, "value": s.sample_dir} for s in samples]
         dirs = [s.sample_dir for s in samples]
         value = current if current in dirs else dirs[0]

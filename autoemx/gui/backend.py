@@ -74,6 +74,13 @@ class SampleRef:
     sample_id: str
     sample_dir: str
     label: str
+    created: float = 0.0   # creation time of the sample folder (change time where the system keeps none)
+    modified: float = 0.0  # last time ledger.json was written (acquisition, analysis, edits)
+
+
+def _folder_created(path: Path) -> float:
+    st = path.stat()
+    return float(getattr(st, "st_birthtime", st.st_ctime))
 
 
 def find_samples(root: str, max_depth: int = 5) -> List[SampleRef]:
@@ -95,7 +102,12 @@ def find_samples(root: str, max_depth: int = 5) -> List[SampleRef]:
             path = Path(dirpath)
             rel = path.relative_to(root_path)
             label = path.name if str(rel) == "." else str(rel)
-            samples.append(SampleRef(sample_id=path.name, sample_dir=str(path), label=label))
+            try:
+                created, modified = _folder_created(path), (path / LEDGER_NAME).stat().st_mtime
+            except OSError:
+                created = modified = 0.0
+            samples.append(SampleRef(sample_id=path.name, sample_dir=str(path), label=label,
+                                     created=created, modified=modified))
     return sorted(samples, key=lambda s: s.label.lower())
 
 
@@ -2433,13 +2445,16 @@ def quant_progress(log_text: str, sample_names: List[str]) -> List[Dict[str, Any
         i = int(idx_str) - 1
         if i >= len(progress):
             continue
-        total = re.findall(r"Starting quantification of (\d+) spectra", text)
+        # 'Starting quantification of N spectra' (or 'fitting', when not quantifying)
+        starts = list(re.finditer(r"Starting (?:quantification|fitting) of (\d+) spectra", text))
         progress[i]["state"] = "running"
-        progress[i]["total"] = int(total[-1]) if total else None
-        if total:
-            after = text[text.rfind("Starting quantification of"):]
-            # One ' Spectrum #i/n:' line per processed spectrum; log lines may carry a 'HH:MM:SS INFO: ' prefix
-            progress[i]["done"] = len(re.findall(r"^(?:.*?: )? Spectrum #\d+/\d+:\s*$", after, flags=re.M))
+        progress[i]["total"] = int(starts[-1].group(1)) if starts else None
+        if starts:
+            after = text[starts[-1].start():]
+            # One ' Spectrum #idx (k/n):' line per processed spectrum (older logs: ' Spectrum #i/n:');
+            # log lines may carry a 'HH:MM:SS INFO: ' prefix
+            progress[i]["done"] = len(re.findall(r"^(?:.*?: )? Spectrum #\d+(?: \(\d+/\d+\)|/\d+):\s*$",
+                                                 after, flags=re.M))
     started = [i for i, p in enumerate(progress) if p["state"] == "running"]
     for i in started[:-1]:
         progress[i]["state"] = "done"

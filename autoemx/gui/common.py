@@ -499,12 +499,14 @@ class SummaryLoader:
                 cached = self._disk.get(d)
                 if cached and stamp is not None and cached.get("stamp") == stamp and "meas_type" in cached["summary"]:
                     out[d] = cached["summary"]
-                elif d in self._pending:
-                    if d in self._summaries:
-                        out[d] = self._summaries[d]  # previous version while reloading
                 else:
-                    self._pending.add(d)
-                    to_load.append(d)
+                    # Ledger changed (e.g. during a quantification run): previous version while reloading
+                    previous = self._summaries.get(d) or (cached or {}).get("summary")
+                    if previous is not None:
+                        out[d] = previous
+                    if d not in self._pending:
+                        self._pending.add(d)
+                        to_load.append(d)
             n_pending = len([d for d in sample_dirs if d in self._pending])
         if to_load:
             threading.Thread(target=self._load, args=(to_load,), daemon=True).start()
