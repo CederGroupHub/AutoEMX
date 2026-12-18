@@ -1103,6 +1103,21 @@ def create_app(results_dir: Optional[str] = None) -> Dash:
         return (_sample_info_view(info), options, value, els, els, f"{em_type} images",
                 f"Show in {em_type} image")
 
+    @app.callback(
+        Output(_pid("plot.intermixing_violin_plots"), "options"),
+        Input("sample-dd", "value"),
+        Input("data-version", "data"),
+    )
+    def violin_saved_label(sample_dir, _):
+        # The 'saved' choice shows what it stands for with this sample: e.g. 'saved (yes)'
+        try:
+            info = get_info(sample_dir) if sample_dir else None
+            saved = be.saved_violin_plots(info) if info is not None else None
+        except Exception:
+            saved = None
+        return [{"label": be.saved_choice_label(saved) if c == be.SAVED else c, "value": c}
+                for c in be.SPECS_BY_KEY["plot.intermixing_violin_plots"].choices]
+
     # Sub-tabs showing EDS data: greyed out for samples without spectra (e.g. only particle sizes)
     eds_tabs = ["plot-tab", "clusters-tab", "spectra-tab", "dist-tab", "figures-tab", "settings-tab"]
 

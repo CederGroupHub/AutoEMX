@@ -288,11 +288,9 @@ def register(app) -> None:
         Input("sample-dd", "options"),
         Input("q-summary-poll", "n_intervals"),
         Input("data-version", "data"),
-        # While a quantification runs, each spectrum quantified is saved to its ledger: re-read changed ledgers
-        Input("q-poll", "n_intervals"),
         State("q-edits", "data"),
     )
-    def table_data(options, _, __, ___, edits):
+    def table_data(options, _, __, edits):
         dirs = [o["value"] for o in (options or [])]
         summaries, n_loading = SUMMARIES.get(dirs)
         rows = []
@@ -352,7 +350,8 @@ def register(app) -> None:
 
     # Options shown as 'saved' display the value saved for the ticked samples when they all share it
     _number_keys = ["quant.min_bckgrnd_cnts", "quant.min_total_counts_fraction", "quant.fit_tolerance"]
-    _choice_keys = ["quant.use_project_specific_std_dict", "quant.is_known_phase_mixture"]
+    _choice_keys = ["quant.use_project_specific_std_dict", "quant.is_known_phase_mixture",
+                    "quant.identify_missing_elements"]
 
     def _fmt_saved(key: str, value: Any) -> str:
         if key == "quant.fit_tolerance":
@@ -375,8 +374,11 @@ def register(app) -> None:
         out: List[Any] = [_fmt_saved(k, common[k]) if k in common else "saved" for k in _number_keys]
         energy_range = common.get("quant.energy_range_keV")
         out += [f"{energy_range[0]:g}" if energy_range else "min", f"{energy_range[1]:g}" if energy_range else "max"]
+        loaded = bool(selected) and len(summaries) == len(selected)
         for k in _choice_keys:
-            saved_label = "saved" + (f" ({'yes' if common[k] else 'no'})" if k in common else "")
+            # 'saved (yes)', or 'saved (mixed)' when the ticked samples differ
+            saved_label = (be.saved_choice_label(common[k]) if k in common
+                           else f"{be.SAVED} (mixed)" if loaded and len(selected) > 1 else be.SAVED)
             out.append([{"label": saved_label if c == be.SAVED else c, "value": c}
                         for c in be.SPECS_BY_KEY[k].choices])
         saved_file = common.get("quant.project_std_dict_path")
@@ -728,7 +730,7 @@ def register(app) -> None:
             n_done = sum(p["state"] == "done" for p in progress)
             msg = html.Span(f"{job.description} running… sample {min(n_done + 1, len(progress))} of "
                             f"{len(progress)} · {job.elapsed() / 60:.1f} min", className="running")
-            # The samples table re-reads the ledgers changed since the last poll (see table_data)
+            # The samples table is refreshed at the end of the run (data-version)
             return (msg, _progress_view(progress), log[-20000:], True, False, no_update, False, True, no_update)
         for d in job_data.get("dirs", []):
             _info_cache.pop(d, None)

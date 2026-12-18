@@ -190,6 +190,8 @@ def _saved_quant_options(cfgs: Dict[str, Any], active: Optional[Dict[str, Any]])
                                                             defaults.use_project_specific_std_dict)),
         "quant.project_std_dict_path": opts.get("project_std_dict_path"),
         "quant.is_known_phase_mixture": bool(opts.get("is_known_phase_mixture", False)),
+        # Runs saved before this option existed were quantified without it
+        "quant.identify_missing_elements": bool(opts.get("identify_missing_elements", False)),
     }
 
 
@@ -1334,6 +1336,18 @@ def sample_param_values(info: SampleInfo, analysis: Optional[AnalysisRef] = None
                  "show_legend_clustering", "plot_best_mixture"):
         values[f"plot.{name}"] = getattr(plot_cfg, name)
     return values
+
+
+def saved_choice_label(value: Optional[bool]) -> str:
+    """Label of the 'saved' choice, with the value it stands for when known: e.g. 'saved (yes)'."""
+    return SAVED if value is None else f"{SAVED} ({YES if value else NO})"
+
+
+def saved_violin_plots(info: SampleInfo) -> bool:
+    """Whether intermixing violin plots are drawn with the sample's saved setting (by default, for known phase
+    mixtures)."""
+    setting = getattr(info.ledger.configs.plot_cfg, "intermixing_violin_plots", None)
+    return bool(quant_options(info).is_known_phase_mixture) if setting is None else bool(setting)
 
 
 def quant_options(info: SampleInfo) -> QuantificationOptionsConfig:
