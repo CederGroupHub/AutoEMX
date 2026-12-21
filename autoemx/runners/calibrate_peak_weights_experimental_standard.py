@@ -989,8 +989,12 @@ def calibrate_peak_weights_experimental_standard(
         message=f"Calibrating peak weights for '{std_ID}' using {len(spectrum_ids)} spectra"
     )
 
+    ref_peak = _select_reference_peak(free_area_el_lines)
+
     raw_rows: List[Dict[str, Any]] = []
-    latest_valid_quantifier = None
+    # Absorption-correction factors of each fitted spectrum (each with its own fitted particle geometry); their
+    # per-line median is used for all spectra, so that the result does not depend on any single spectrum.
+    per_spectrum_abs_factors: List[Dict[str, float]] = []
     for spectrum_id in spectrum_ids:
         quantifier = fit_and_quantify_spectrum_from_ledger(
             sample_ID=std_ID,
@@ -1021,8 +1025,15 @@ def calibrate_peak_weights_experimental_standard(
             logging.warning("Spectrum %s could not be fitted and will be skipped.", spectrum_id)
             continue
         
-        latest_valid_quantifier = quantifier
         raw_rows.append(_collect_fit_row(std_ID, spectrum_id, quantifier, free_area_el_lines))
+        per_spectrum_abs_factors.append(
+            _absorption_factor_per_line(
+                free_area_el_lines=free_area_el_lines,
+                quantifier=quantifier,
+                ref_peak=ref_peak,
+                direction="to_pure",
+            )
+        )
 
     if len(raw_rows) == 0:
         raise RuntimeError("No spectra were successfully fitted. No calibration output generated.")
@@ -1031,16 +1042,14 @@ def calibrate_peak_weights_experimental_standard(
     spectrum_ids_used = raw_df["spectrum_ID"].tolist()
     areas_by_line = raw_df[list(free_area_el_lines)].copy()
 
-    ref_peak = _select_reference_peak(free_area_el_lines)
-
     output_dir = _resolve_output_dir(sample_dir, std_ID, ref_peak, free_area_el_lines)
 
-    abs_factors = _absorption_factor_per_line(
-        free_area_el_lines=free_area_el_lines,
-        quantifier=latest_valid_quantifier,
-        ref_peak = ref_peak,
-        direction="to_pure",
-    )
+    # Median over spectra of each line's factor. A single spectrum's fitted geometry can move factors of lines
+    # close to an absorption edge a lot (e.g. Yb2O3 Mb: 0.70-1.40 across 13 spectra).
+    abs_factors = {
+        el_line: float(np.median([f[el_line] for f in per_spectrum_abs_factors]))
+        for el_line in free_area_el_lines
+    }
 
     return _finalize_calibration_outputs(
         std_id=std_ID,
