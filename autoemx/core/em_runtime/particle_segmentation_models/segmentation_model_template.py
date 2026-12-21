@@ -31,11 +31,8 @@ def segment_particles(frame_image : np.array,
         - `par_brightness_thresh` (int): The brightness threshold used for binary segmentation.
         Additional parameters can be added as needed to fine-tune segmentation behavior.
     
-    save_image : bool, optional
-        Optionally save masked image, through EM_controller function. Default: False
-    
-    EM_controller : EM_controller object, optional
-        Used to optionally save segmented image
+    save_image, EM : optional
+        Not needed: the particle finder saves the particle mask of the frame (``_par_mask`` image).
         
     Returns
     -------
@@ -64,9 +61,5 @@ def segment_particles(frame_image : np.array,
     # Example thresholding to create a binary mask
     _, par_mask = cv2.threshold(frame_image, powder_meas_config.par_brightness_thresh, 255, cv2.THRESH_BINARY)
     
-    # Use this code to masked image
-    if save_image and EM:
-        filename = f"{EM.sample_id}_fr{EM.current_frame_label}_ml_mask"
-        EM.save_frame_image(filename, frame_image = par_mask)
-    
+    # The particle finder saves the particle mask of the frame (no need to save it here)
     return par_mask

@@ -744,6 +744,13 @@ class EM_Particle_Finder:
             frame_id = unique_id
         return frame_id
 
+    def _stats_band_number(self) -> Optional[int]:
+        """Number (from 1) of the size band being collected, or None."""
+        progress, band = self._stats_progress, self._stats_band
+        if progress is None or band is None or band not in progress.bands:
+            return None
+        return progress.bands.index(band) + 1
+
     def _unique_image_stem(self, stem: str) -> str:
         """Name of the images of a frame (``<stem>_particles``), made unique among the saved images (``#2``, ...)."""
         folder = self.results_dir
@@ -1901,17 +1908,18 @@ class EM_Particle_Finder:
         mask_image: Optional[np.ndarray] = None,
     ) -> str:
         """
-        Save a frame image (``<filename>_particles``) and optionally its particle mask (``<filename>_par_mask``),
-        with the particles marked and a scale bar only if ``annotate_particle_images`` (they can be annotated later
-        from the ledger, see ``autoemx.runners.annotate_particle_images``). Returns the frame image file name.
+        Save a frame image (``<filename>_particles``), with the particles marked and a scale bar only if
+        ``annotate_particle_images`` (they can be annotated later from the ledger, see
+        ``autoemx.runners.annotate_particle_images``), and optionally its particle mask (``<filename>_par_mask``,
+        always with a scale bar, without raw copy). Returns the frame image file name.
         """
         annotate = bool(getattr(self.EM.measurement_cfg, "annotate_particle_images", False))
         annotations = particle_mark_annotations(particle_marks, self._im_width) if annotate else None
         self.EM.save_frame_image(filename + '_particles', im_annotations=annotations, scalebar=annotate,
                                  frame_image=frame_image)
         if mask_image is not None:
-            self.EM.save_frame_image(filename + '_par_mask', im_annotations=annotations, scalebar=annotate,
-                                     frame_image=mask_image)
+            self.EM.save_frame_image(filename + '_par_mask', im_annotations=annotations, scalebar=True,
+                                     frame_image=mask_image, save_raw_image=False)
         return f"{filename}_particles.{self.EM.measurement_cfg.saved_images_extension}"
 
     def _record_stats_frame(
@@ -2504,9 +2512,8 @@ class EM_Particle_Finder:
         # Select particles on substrate
         blurred_image = cv2.GaussianBlur(frame_image, (5, 5), 0)
         
-        # Get mask of particles on substrate
-        save_mask_img = True
-        par_mask, mask_img_path = self._get_particles_on_substrate_mask(blurred_image, save_image=save_mask_img)
+        # Get mask of particles on substrate (saved below as the frame's _par_mask image only)
+        par_mask, _ = self._get_particles_on_substrate_mask(blurred_image, save_image=False, persist_mask=False)
     
         # Find connected components
         num_labels, labels, stats, centroids = self._get_connected_components_with_stats(par_mask)
@@ -2519,19 +2526,20 @@ class EM_Particle_Finder:
         # Save the frame images (without annotations, unless annotate_particle_images), and record the frame for the
         # statistics, with the particles to mark on its image. Frames without particles are saved too, so that the
         # measurement can be reanalysed (see autoemx.runners.reanalyze_particle_statistics)
+        # Named after the size band, e.g. <sample>_band2_frA0_particles; the particle mask with a grey level per
+        # segmented particle
+        band_number = self._stats_band_number()
+        band_tag = f"_band{band_number}" if band_number is not None else ""
         image_file = self._save_frame_images(
-            self._unique_image_stem(f"{self._sample_id}_fr{frame_id}"), frame_image,
+            self._unique_image_stem(f"{self._sample_id}{band_tag}_fr{frame_id}"), frame_image,
             [(x, y, r, i) for i, (x, y, r) in enumerate(marks)],
-            mask_image=self.prepare_mask_for_visualization(par_mask),
+            mask_image=self.prepare_mask_for_visualization(labels),
         )
         self._record_stats_frame(frame_image.shape, frame_id, areas_um2, corrections, marks, image_file,
                                  self._particle_outlines(labels, stats, num_labels, counted))
 
         # Return True if at least 1 particle was found
         if par_cntr == 0:
-            # Mask image written above only in development mode (particle statistics masks are saved as _par_mask)
-            if save_mask_img and self.development_mode and os.path.exists(mask_img_path):
-                os.remove(mask_img_path)
             return False
         else:
             if is_acquired and not self.EM.measurement_cfg.is_manual_navigation and (time.time() - self.EM.microscope_ctrl._last_EM_adjustment_time > self.EM.microscope_ctrl.refresh_time):

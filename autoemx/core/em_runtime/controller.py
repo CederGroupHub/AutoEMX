@@ -657,7 +657,7 @@ class EM_Controller:
     
     
     def save_frame_image(self, filename, im_annotations=None, scalebar=True, 
-                         frame_image=None, save_dir=None):
+                         frame_image=None, save_dir=None, save_raw_image=None):
         """
         Save an annotated EM frame and optionally the raw frame.
         
@@ -675,6 +675,8 @@ class EM_Controller:
             Frame image to save. Acquires current if not provided.
         save_dir : str, optional
             Directory to save image file(s).
+        save_raw_image : bool, optional
+            Whether to also save a raw copy of an annotated image. Default: the acquisition setting.
         """
         if not save_dir:
             save_dir = self.results_dir
@@ -694,7 +696,7 @@ class EM_Controller:
             im_annotations=im_annotations,
             scalebar=scalebar,
             image_extension=self.acquisition_cfg.saved_images_extension,
-            save_raw_image=self.acquisition_cfg.save_raw_images,
+            save_raw_image=self.acquisition_cfg.save_raw_images if save_raw_image is None else save_raw_image,
             EM_driver=self.EM_driver,
             auto_adjust_bc=self.microscope_cfg.is_auto_BC
         )

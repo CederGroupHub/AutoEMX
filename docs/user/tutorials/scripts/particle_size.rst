@@ -142,9 +142,10 @@ In the sample output directory, the workflow writes:
 	and D10, D50, D90 marked (format set by ``size_stats_plot_format``).
 
 - ``SEM images/``
-	Every frame analysed, as ``<SampleID>_fr<FrameID>_particles.png`` with its particle
-	mask ``_par_mask.png``, saved without annotations so that it can be segmented again
-	(``Reanalyse_Particle_Stats.py``). Annotated copies can be made with
+	Every frame analysed, as ``<SampleID>_band<N>_fr<FrameID>_particles.png`` (``N``: its
+	size band), saved without annotations so that it can be segmented again
+	(``Reanalyse_Particle_Stats.py``), and its particle mask ``..._par_mask.png`` (one grey
+	level per segmented particle, with a scale bar). Annotated copies can be made with
 	``Annotate_Particle_Images.py``.
 
 - ``particle_outlines/``

@@ -89,10 +89,8 @@ def segment_particles(frame_image: np.ndarray,
         Greyscale frame image.
     powder_meas_config : PowderMeasurementConfig, optional
         Its ``par_segmentation_params`` are the options of the model (see the module documentation).
-    save_image : bool, optional
-        Save the label image as a mask through ``EM`` (default: False).
-    EM : EM_controller, optional
-        Used to save the mask image.
+    save_image, EM : optional
+        Not used (the particle finder saves the frame's particle mask).
     """
     if not is_available():
         raise ImportError(f"micro-sam is not installed: {INSTALL_HINT}")
@@ -100,7 +98,4 @@ def segment_particles(frame_image: np.ndarray,
     instances = instance_labels(frame_image, params)
     labels = particle_labels(instances, frame_image, **filter_options(params))
     logger.debug(f"micro-sam: {int(instances.max())} objects, {int(labels.max())} particles kept.")
-    if save_image and EM:
-        EM.save_frame_image(f"{EM.sample_id}_fr{EM.current_frame_label}_ml_mask",
-                            frame_image=np.where(labels > 0, 255, 0).astype(np.uint8))
     return labels

@@ -252,11 +252,12 @@ def test_particle_statistics_saved_to_csv_and_ledger(tmp_path: Path, fake_micros
 
     # Frame images saved without annotations; the particles to mark on them are in the ledger
     saved = _FakeEMController.last.saved_images
-    assert [name for name, _, _ in saved] == [f"{SAMPLE_ID}_frA{i}_{kind}" for i in range(N_FRAMES)
+    # (named after their size band), and their particle mask, with a scale bar
+    assert [name for name, _, _ in saved] == [f"{SAMPLE_ID}_band1_frA{i}_{kind}" for i in range(N_FRAMES)
                                               for kind in ("particles", "par_mask")]
-    assert all(annotations is None and scalebar is False for _, annotations, scalebar in saved)
+    assert all(annotations is None and scalebar is (name.endswith("_par_mask")) for name, annotations, scalebar in saved)
     for frame in ledger.frames:
-        assert frame.image_file == f"{SAMPLE_ID}_fr{frame.frame_id}_particles.png"
+        assert frame.image_file == f"{SAMPLE_ID}_band1_fr{frame.frame_id}_particles.png"
         result_0 = frame.segmentation(0)
         assert len(result_0.particle_marks_px) == result_0.n_particles == per_frame[frame.frame_id]
 
