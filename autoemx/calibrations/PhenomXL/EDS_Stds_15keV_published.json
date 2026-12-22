@@ -240,14 +240,26 @@
   "point|La_Mz1|LaB6": [
    "0915b1a803afb264"
   ],
+  "point|Lu_La1|Lu2O3_powder": [
+   "45751ee9cb85b4a9"
+  ],
   "point|Lu_La1|LuPO4": [
+   "25cf102b8409872e",
    "38e60eed177d22bd"
   ],
+  "point|Lu_Ma1|Lu2O3_powder": [
+   "83d681b16c901dab"
+  ],
   "point|Lu_Ma1|LuPO4": [
+   "9a084ec98b1da7a6",
    "c584296652446478"
   ],
+  "point|Lu_Mz1|Lu2O3_powder": [
+   "79ed9f10cee9d129"
+  ],
   "point|Lu_Mz1|LuPO4": [
-   "205c769709da008e"
+   "205c769709da008e",
+   "f75ec6072b71baf2"
   ],
   "point|Mg_Ka1|MgO": [
    "e829025d09a55947"
@@ -337,6 +349,9 @@
   ],
   "point|O_Ka1|Ir": [
    "40333af0d342efff"
+  ],
+  "point|O_Ka1|Lu2O3_powder": [
+   "665f0e0b4754c9f4"
   ],
   "point|O_Ka1|LuPO4": [
    "90745917dec1653e"
