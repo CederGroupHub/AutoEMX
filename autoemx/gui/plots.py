@@ -539,8 +539,12 @@ def sem_image_figure(
     selected: Optional[str] = None,
     show_spots: bool = True,
     uirevision: Optional[str] = None,
+    pixel_size_um: Optional[float] = None,
 ) -> go.Figure:
-    """SEM image (pixel coordinates) with the spectrum spots as clickable markers coloured by cluster."""
+    """
+    SEM image (pixel coordinates) with the spectrum spots as clickable markers coloured by cluster, and a scale
+    bar at the bottom left if ``pixel_size_um`` is given.
+    """
     if not image_src or not size:
         return _empty_figure("No SEM image for this spectrum")
     width, height = int(size[0]), int(size[1])
@@ -578,6 +582,8 @@ def sem_image_figure(
                     marker=dict(color="rgba(0,0,0,0)", size=26, line=dict(color=HIGHLIGHT_COLOR, width=3)),
                     hoverinfo="skip",
                 ))
+    if pixel_size_um:
+        _add_scalebar(fig, width, height, float(pixel_size_um))
     fig.update_layout(
         template="plotly_white",
         xaxis=dict(range=[0, width], visible=False, constrain="domain"),
@@ -588,6 +594,26 @@ def sem_image_figure(
         dragmode="pan",
     )
     return fig
+
+
+_SCALEBAR_LENGTHS_UM = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000)
+
+
+def _add_scalebar(fig: go.Figure, width: int, height: int, pixel_size_um: float, bar_width: float = 0.2) -> None:
+    """Scale bar at the bottom left of an image figure (pixel coordinates), as drawn on saved images."""
+    length_um = min(_SCALEBAR_LENGTHS_UM, key=lambda x: abs(x / pixel_size_um - width * bar_width))
+    length_px = length_um / pixel_size_um
+    margin, thickness = width / 40, max(height / 100, 2)
+    x0, y1 = margin, height - margin
+    # Dark box behind the bar and label, so that they show on bright images too
+    fig.add_shape(type="rect", xref="x", yref="y", x0=x0 - margin / 3, x1=x0 + length_px + margin / 3,
+                  y0=y1 - thickness - height / 14, y1=y1 + margin / 3,
+                  fillcolor="rgba(0,0,0,0.45)", line=dict(width=0), layer="above")
+    fig.add_shape(type="rect", xref="x", yref="y", x0=x0, x1=x0 + length_px, y0=y1 - thickness, y1=y1,
+                  fillcolor="white", line=dict(width=0), layer="above")
+    label = f"{length_um:g} µm" if length_um >= 1 else f"{length_um * 1000:g} nm"
+    fig.add_annotation(x=x0 + length_px / 2, y=y1 - thickness, xref="x", yref="y", text=label,
+                       showarrow=False, yanchor="bottom", yshift=2, font=dict(color="white", size=14))
 
 
 def single_spectrum_figure(

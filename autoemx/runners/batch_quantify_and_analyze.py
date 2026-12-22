@@ -282,6 +282,11 @@ def batch_quantify_and_analyze(
         
         if min_bckgrnd_cnts is not None:
             clustering_cfg.min_bckgrnd_cnts = min_bckgrnd_cnts
+        if run_analysis:
+            # Set before the quantification so that the clustering config registered with a new
+            # quantification matches the one used by analyse_data: otherwise analyse_data appends
+            # a second clustering config, and the outputs end up split over two analysis folders
+            clustering_cfg.max_analytical_error_percent = max_analytical_error
         if min_total_counts_fraction is not None:
             quant_cfg.min_total_counts_fraction = min_total_counts_fraction
         if identify_missing_elements is not None:

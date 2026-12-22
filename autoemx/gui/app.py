@@ -414,6 +414,8 @@ def _tabs() -> dcc.Tabs:
                     html.Div(id="sem-caption", className="sem-caption"),
                     dcc.Checklist(id="sem-spots", options=[{"label": "Show spectrum spots", "value": "on"}],
                                   value=["on"], className="param-check"),
+                    dcc.Checklist(id="sem-scalebar", options=[{"label": "Show scale bar", "value": "on"}],
+                                  value=["on"], className="param-check"),
                     html.Button("Open image", id="sem-open-btn", className="btn btn-small",
                                 title="Open the full-resolution image in your image viewer"),
                 ], className="sem-bar"),
@@ -1768,12 +1770,13 @@ def create_app(results_dir: Optional[str] = None) -> Dash:
         Input("sem-image", "data"),
         Input("selected-spectrum", "data"),
         Input("sem-spots", "value"),
+        Input("sem-scalebar", "value"),
         Input("analysis-dd", "value"),
         Input("data-version", "data"),
         State("sample-dd", "value"),
         State("sem-paths", "data"),
     )
-    def sem_view(path, sid, show_spots, key, _, sample_dir, paths):
+    def sem_view(path, sid, show_spots, show_scalebar, key, _, sample_dir, paths):
         classes = ["saved-fig sem-thumb" + (" active" if p == path else "") for p in (paths or [])]
         n_thumbs = len(ctx.outputs_list[3])
         classes = classes[:n_thumbs] + ["saved-fig sem-thumb"] * (n_thumbs - len(classes))
@@ -1788,11 +1791,14 @@ def create_app(results_dir: Optional[str] = None) -> Dash:
 
         with Image.open(path) as im:
             size = im.size
+        pixel_size = be.sem_image_pixel_size(sample_dir, image) if (show_scalebar and image is not None) else None
         fig = pl.sem_image_figure(
             f"/sem-image?max=1600&path={quote(path)}", size, spots, data, selected=sid,
-            show_spots=bool(show_spots), uirevision=path,
+            show_spots=bool(show_spots), uirevision=path, pixel_size_um=pixel_size,
         )
         caption = [html.B(image.label if image else Path(path).name)]
+        if show_scalebar and pixel_size is None:
+            caption.append(html.Span(" · pixel size unknown: no scale bar", className="muted"))
         if spots is not None and len(spots):
             caption.append(html.Span(f" · {len(spots)} spectra · click a spot to select it", className="muted"))
         if sid and (spots is None or str(sid) not in spots["spectrum"].astype(str).tolist()):

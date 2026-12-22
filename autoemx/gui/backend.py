@@ -2980,6 +2980,61 @@ def spectra_on_image(comps: pd.DataFrame, image: SemImage) -> pd.DataFrame:
     return rows[rows["frame"].astype(str) == str(image.frame)]
 
 
+_pixel_size_cache: Dict[Tuple[str, float], Dict[str, Any]] = {}
+
+
+def _ledger_pixel_sizes(sample_dir: str) -> Dict[str, Any]:
+    """Pixel sizes (um) of the particle and frame images recorded in a ledger, cached on its modification time."""
+    path = os.path.join(sample_dir, LEDGER_NAME)
+    try:
+        key = (path, os.path.getmtime(path))
+    except OSError:
+        return {"particles": {}, "frames": {}}
+    if key not in _pixel_size_cache:
+        out: Dict[str, Any] = {"particles": {}, "frames": {}}
+        try:
+            with open(path, encoding="utf-8") as fh:
+                ledger = json.load(fh)
+            for par in ledger.get("particles") or []:
+                if par.get("image_pixel_size_um"):
+                    out["particles"][int(par["id"])] = float(par["image_pixel_size_um"])
+            for fr in ledger.get("frames") or []:
+                if fr.get("pixel_size_um"):
+                    for k in (fr.get("frame_id"), fr.get("label")):
+                        if k is not None:
+                            out["frames"][str(k)] = float(fr["pixel_size_um"])
+        except (OSError, ValueError, TypeError, KeyError):
+            pass
+        _pixel_size_cache.clear()  # one sample at a time is enough
+        _pixel_size_cache[key] = out
+    return _pixel_size_cache[key]
+
+
+def sem_image_pixel_size(sample_dir: str, image: SemImage) -> Optional[float]:
+    """
+    Pixel size (um) of an SEM image: from its metadata (images saved by AutoEMX record it in their
+    description), else from the ledger (particle image or frame). None if unknown.
+    """
+    from PIL import Image
+
+    try:
+        with Image.open(image.path) as im:
+            desc = im.info.get("Description") or im.info.get("description")
+            if desc is None and hasattr(im, "tag_v2"):
+                desc = im.tag_v2.get(270)
+        value = json.loads(desc).get("pixel_size_um") if desc else None
+        if value:
+            return float(value)
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
+    sizes = _ledger_pixel_sizes(sample_dir)
+    if image.particle is not None and image.particle in sizes["particles"]:
+        return sizes["particles"][image.particle]
+    if image.frame is not None:
+        return sizes["frames"].get(str(image.frame))
+    return None
+
+
 def read_image_png(path: str, max_size: Optional[int] = None) -> Tuple[bytes, Tuple[int, int]]:
     """PNG bytes of an image (first page of TIFFs), optionally downscaled, and its original size."""
     import io
