@@ -39,22 +39,26 @@
    "5e45ec6b517b559b"
   ],
   "point|C_Ka1|EuPO4": [
+   "70337614e26d7d4a",
    "a5ddb2d48ad2dbb9"
   ],
   "point|C_Ka1|GdPO4": [
    "945fff93f1a85705"
   ],
   "point|C_Ka1|HoPO4": [
-   "069e76f959395b34"
+   "069e76f959395b34",
+   "077a01e308bd49ea"
   ],
   "point|C_Ka1|PrPO4": [
+   "1af34f93179b1617",
    "ee3c5a7fcfd12ae8"
   ],
   "point|C_Ka1|SmPO4": [
    "65d0f2f32d55ef16"
   ],
   "point|C_Ka1|TbPO4": [
-   "199f97d929eae992"
+   "199f97d929eae992",
+   "a3332c666fa9babd"
   ],
   "point|Ca_Ka1|CaF2": [
    "c8f4924d186b73cd"
@@ -186,6 +190,7 @@
    "f2b42fb1df4a1d1f"
   ],
   "point|Ho_La1|HoPO4": [
+   "5c25f755a39fefd5",
    "894222d9ad6f801e",
    "c45ec2c9959b4603"
   ],
@@ -194,13 +199,15 @@
   ],
   "point|Ho_Ma1|HoPO4": [
    "12821b94aae53ac9",
-   "9ba47d5bba023e66"
+   "9ba47d5bba023e66",
+   "fe3fa302540ef25f"
   ],
   "point|Ho_Mz1|Ho2O3_powder": [
    "a32d92ba9b7b51b4"
   ],
   "point|Ho_Mz1|HoPO4": [
    "0b31ae28f6b7b790",
+   "5a54fabad0d82602",
    "cc95e22711a7adaa"
   ],
   "point|In_La1|In": [
@@ -313,7 +320,8 @@
    "3d6a47ef8bce4fa9",
    "5057c6e0c24fab2f",
    "5eef0c00ed471161",
-   "96126963b94c607f"
+   "96126963b94c607f",
+   "f380e61baaecf134"
   ],
   "point|O_Ka1|GdPO4": [
    "378c4192576cd738",
@@ -323,6 +331,7 @@
    "50fe04a72456aba9"
   ],
   "point|O_Ka1|HoPO4": [
+   "2144d3e0ba4e2254",
    "c49dae68aeb2398c",
    "f157eba56280db46"
   ],
@@ -336,6 +345,7 @@
    "0eed686279413161"
   ],
   "point|O_Ka1|PrPO4": [
+   "588c0054d5a51b3b",
    "adccf9d3877f597c",
    "cf7a4983a0434b12"
   ],
@@ -356,7 +366,8 @@
   ],
   "point|O_Ka1|TbPO4": [
    "0ab207065b42c828",
-   "11e78532ad06d293"
+   "11e78532ad06d293",
+   "99dd787d111d9dba"
   ],
   "point|O_Ka1|Yb2O3_powder": [
    "e1a2176027036ba4"
@@ -370,6 +381,7 @@
   ],
   "point|P_Ka1|EuPO4": [
    "4564c2bf1d482ec3",
+   "640273c159ff58ed",
    "95cf40b847dd2417",
    "a691da137b2a86f2",
    "c13782167e8db1d3"
@@ -380,7 +392,8 @@
   ],
   "point|P_Ka1|HoPO4": [
    "2c2713a3ae736619",
-   "4f155050f56b0947"
+   "4f155050f56b0947",
+   "d9c7c1e1e3eb734a"
   ],
   "point|P_Ka1|InP": [
    "6a14ac8ce99d8ba3"
@@ -390,6 +403,7 @@
   ],
   "point|P_Ka1|PrPO4": [
    "5b9b5737298d2d20",
+   "8f10964a770476e3",
    "d3b1a62f6ec44442"
   ],
   "point|P_Ka1|SmPO4": [
@@ -398,6 +412,7 @@
   ],
   "point|P_Ka1|TbPO4": [
    "0a247b255d4e1d9b",
+   "2dbcc0547fca20de",
    "639c4a4b65569ae4"
   ],
   "point|Pb_La1|GdPO4": [
@@ -408,6 +423,7 @@
    "478626a4e67bacaa"
   ],
   "point|Pb_La1|PrPO4": [
+   "5563961c8d4f9712",
    "c46abd1ec80a2ceb",
    "cd7e24edad57536b"
   ],
@@ -423,6 +439,7 @@
    "c5822346ced74559"
   ],
   "point|Pb_Ma1|PrPO4": [
+   "5182f9c2655a81c5",
    "55ad1b0977dedd54",
    "ca4c6285282428df"
   ],
@@ -438,16 +455,19 @@
    "425fdbdaa7355348"
   ],
   "point|Pr_La1|PrPO4": [
+   "23de2e6963567b9d",
    "33b1d5bc14fdda33",
    "63f99271cf9a03ac"
   ],
   "point|Pr_Ma1|PrPO4": [
    "2f8ba873057afc9d",
-   "5d88f27abcbae965"
+   "5d88f27abcbae965",
+   "7a117bf27174ae79"
   ],
   "point|Pr_Mz1|PrPO4": [
    "ab47e16f08c46918",
-   "c2e1d4297d982c1e"
+   "c2e1d4297d982c1e",
+   "d7f7531389360994"
   ],
   "point|Re_La1|Re": [
    "ecebef7337ca968e"
@@ -524,6 +544,7 @@
    "c292ccd8a7829937"
   ],
   "point|Tb_La1|TbPO4": [
+   "1d4df28321088b69",
    "78f0eea18a7d77a3",
    "eea1d33b9e7e0e8f"
   ],
@@ -531,6 +552,7 @@
    "d9a40322ac32a386"
   ],
   "point|Tb_Ma1|TbPO4": [
+   "9e5a07df299db991",
    "bc36c2170ab4c32e",
    "d88b5aef712552d0"
   ],
@@ -539,7 +561,8 @@
   ],
   "point|Tb_Mz1|TbPO4": [
    "28f5a94afdd52524",
-   "5baf93be79bf6da0"
+   "5baf93be79bf6da0",
+   "ef404865efc6e3db"
   ],
   "point|Ti_Ka1|SrTiO3": [
    "204eafd173fcbed1",

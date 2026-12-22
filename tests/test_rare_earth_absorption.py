@@ -33,7 +33,7 @@ def test_tables_load():
         assert np.all(np.diff(E) > 0), el
         assert np.all(mu > 0), el
     factors = _line_self_abs_table()
-    assert {el: f for el, (f, *_) in factors.items()} == dict(Pr=0.93, Sm=1.73, Eu=1.30, Gd=1.39, Tb=1.21, Ho=1.96,
+    assert {el: f for el, (f, *_) in factors.items()} == dict(Pr=0.93, Sm=1.73, Eu=1.30, Gd=1.39, Ho=1.46,
                                                               Ge=0.23)
     for el, (_, lo, full, hi) in factors.items():
         assert lo < full <= hi, el

@@ -47,18 +47,18 @@ Recalibrated weights for Si, Bi, Pb, V, and In, along with the following:
 | 56 | Ba Mζ     | Previously calibrated, but at half the actual signal |
 | 57 | La Mζ     | Previously calibrated, but at 60% of the actual signal |
 | 59 | Pr Lα     | Slight recalibration of Lb1 and Lb4 |
-| 59 | Pr Mα     | Recalibration                                        |
+| 59 | Pr Mα     | Mz1+Mz2 = 3.397 (PrPO4 3.440, 15 spectra; Pr6O11 powder 3.355, 30 spectra), median per-spectrum geometry, C-corrected phosphate composition, Elam + effective absorption at k = 0.93 (22 Dec 2026), split kept: Mz1 3.710 → 3.2224, Mz2 0.201 → 0.1746 |
 | 60 | Nd Lα     | Slight recalibration of Lb1, Lb4, Ll, Lb3             |
 | 60 | Nd Mα     | Recalibration of M2N4, Mz1, Mz2             |
 | 62 | Sm Mα     | Mz1+Mz2 = 2.226 (SmPO4, 30 spectra; Sm2O3 powder 2.365), Elam + effective absorption, split Mz2/Mz1 0.034 → 0.17; Mg 0.249 |
 | 62 | Sm Lα     | Lb1 + Lb4 = 0.489 (SmPO4, 30 spectra), library split kept: Lb1 0.4351 → 0.4078, Lb4 0.0869 → 0.0814; Lb3 + Lb6 = 0.093 (same spectra), library split kept: Lb3 0.12669 → 0.0841, Lb6 0.014 → 0.0093 |
-| 63 | Eu Mα     | Mz1+Mz2 = 1.68 (EuPO4 1.665, Eu2O3 1.692, Elam + effective absorption), split Mz2/Mz1 2.0 → 0.17 (as Tb–Er); Mg 0.202 |
+| 63 | Eu Mα     | Mz1+Mz2 = 1.68 (EuPO4 1.665, Eu2O3 1.692, Elam + effective absorption), split Mz2/Mz1 2.0 → 0.17 (as Tb–Er); Mg 0.202. 1.534 (median per-spectrum geometry, C-corrected EuPO4, 22 Dec 2026) was tried and rejected: it raised the quantification-fit chi2 of EuPO4 by 3.5 % (13/15 spectra worse) and Eu2O3 by 1.3 %, and Eu in Eu2O3 by 1 % |
 | 63 | Eu Lα     | Lb1 + Lb4 = 0.540 (EuPO4, 15 spectra), library split kept: Lb1 0.460 → 0.4113, Lb4 0.144 → 0.1287; Lb3 + Lb6 = 0.099 (same spectra), library split kept: Lb3 0.0998 → 0.0824, Lb6 0.0199 → 0.0164 |
 | 64 | Gd Mα     | Mz1+Mz2 = 1.265 (GdPO4, 15 spectra; Gd2O3 powder 1.325), Elam + effective absorption; Mg 0.147 |
 | 64 | Gd Lα     | Lb1 + Lb4 = 0.534 (GdPO4, 15 spectra), library split kept: Lb1 0.496 → 0.4381, Lb4 0.109 → 0.0963; Lb3 + Lb6 = 0.103 (same spectra), library split kept: Lb3 0.0873 → 0.0773, Lb6 0.0287 → 0.0254 |
-| 65 | Tb Mα     | Mz1+Mz2 = 1.204 (TbPO4, 10 spectra; Tb4O7 powder 1.216), Elam + effective absorption; Mg 0.190 |
+| 65 | Tb Mα     | Mz1+Mz2 = 1.153 (TbPO4 1.180, 10 spectra; Tb4O7 powder 1.126, 14 spectra), median per-spectrum geometry, C-corrected phosphate composition, Elam without effective factor (22 Dec 2026), split kept: Mz1 1.029 → 0.9854, Mz2 0.175 → 0.1676 (earlier 1.204); Mg 0.190 |
 | 65 | Tb Lα     | Lb1 + Lb4 = 0.477 (TbPO4, 10 spectra), library split kept: Lb1 0.4410 → 0.3979, Lb4 0.0874 → 0.0789; Lb3 + Lb6 = 0.077 (same spectra), library split kept: Lb3 0.124 → 0.0694, Lb6 0.014 → 0.0078 |
-| 67 | Ho Mα     | Mz1+Mz2 = 0.888 (HoPO4, 15 spectra; Ho2O3 powder 0.976), Elam + effective absorption; Mg 0.151 |
+| 67 | Ho Mα     | Mz1+Mz2 = 0.849 (HoPO4 0.849, 15 spectra; Ho2O3 powder 0.849, 14 spectra), median per-spectrum geometry, C-corrected phosphate composition, Elam + effective absorption at k = 1.46 (22 Dec 2026), split kept: Mz1 0.759 → 0.7257, Mz2 0.129 → 0.1233 (earlier 0.888); Mg 0.151 |
 | 67 | Ho Lα     | Lb1 + Lb4 = 0.471 (HoPO4, 15 spectra), library split kept: Lb1 0.508 → 0.4125, Lb4 0.0722 → 0.0586; Lb3 + Lb6 = 0.092 (same spectra), library split kept: Lb3 0.106 → 0.0841, Lb6 0.0105 → 0.0083 |
 | 69 | Er Lα     | Slight recalibration of Lb1, Lb4, Lb7, Lb10, Lb3, Lb6, Ll|
 | 69 | Er Mα     | Recalibration of Mb, Mg, M2N4, Mz1, Mz2              |

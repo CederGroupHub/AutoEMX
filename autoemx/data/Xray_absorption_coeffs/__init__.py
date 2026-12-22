@@ -14,7 +14,7 @@ every standard tested.
 
 Why an extra factor for the element's own M lines: Ma and Mb coincide with the 3d->4f absorption resonance at the
 M5/M4 edges (white line; Fischer & Baun, J. Appl. Phys. 38 (1967) 4830), which no atomic table describes. They are
-absorbed more than the continuum (0.93-1.96 x Elam), while the background and other elements' lines follow Elam.
+absorbed more than the continuum (0.93-1.73 x Elam), while the background and other elements' lines follow Elam.
 
 How it was tested (December 2026): 22 standards of Pr, Nd, Sm, Eu, Gd, Tb, Ho, Er, Yb and Lu, each element with two
 chemistries (oxide powders, phosphates, fluoride, garnet, metal), up to 20 spectra each, Ma1, Mz1, Mz2 and Mg free.
