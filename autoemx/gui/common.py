@@ -489,14 +489,25 @@ class SummaryLoader:
         except OSError:
             return None
 
-    def get(self, sample_dirs: Sequence[str]) -> Tuple[Dict[str, Dict[str, Any]], int]:
-        """Summaries available now (by sample dir), and the number still loading. Starts loading the others."""
+    def get(self, sample_dirs: Sequence[str], frozen: Sequence[str] = ()) -> Tuple[Dict[str, Dict[str, Any]], int]:
+        """
+        Summaries available now (by sample dir), and the number still loading. Starts loading the others.
+
+        Samples in frozen (e.g. being quantified, their ledger rewritten after every spectrum) keep their
+        previous summary and are not re-read; they are re-read once no longer frozen.
+        """
         out: Dict[str, Dict[str, Any]] = {}
         to_load = []
+        frozen = set(frozen)
         with self._lock:
             for d in sample_dirs:
-                stamp = self._stamp(d)
                 cached = self._disk.get(d)
+                if d in frozen:
+                    previous = self._summaries.get(d) or (cached or {}).get("summary")
+                    if previous is not None:
+                        out[d] = previous
+                        continue
+                stamp = self._stamp(d)
                 if cached and stamp is not None and cached.get("stamp") == stamp and "meas_type" in cached["summary"]:
                     out[d] = cached["summary"]
                 else:

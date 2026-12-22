@@ -289,10 +289,14 @@ def register(app) -> None:
         Input("q-summary-poll", "n_intervals"),
         Input("data-version", "data"),
         State("q-edits", "data"),
+        State("q-job-store", "data"),
+        State("q-table", "data"),
     )
-    def table_data(options, _, __, edits):
+    def table_data(options, _, __, edits, job_data, current_rows):
         dirs = [o["value"] for o in (options or [])]
-        summaries, n_loading = SUMMARIES.get(dirs)
+        # Samples being quantified keep their values until the run ends (data-version refreshes them)
+        running = job_data.get("dirs", []) if job_data and not job_data.get("done") else []
+        summaries, n_loading = SUMMARIES.get(dirs, frozen=running)
         rows = []
         for d in dirs:
             s = summaries.get(d)
@@ -304,7 +308,8 @@ def register(app) -> None:
             rows.append(row)
         n_missing = sum(d not in summaries for d in dirs)  # changed ledgers keep their previous values meanwhile
         msg = f"reading {n_missing} ledger(s)…" if n_missing else ""
-        return rows, n_loading == 0, msg
+        # Re-sending identical rows would re-render the table (flicker, lost scroll)
+        return (no_update if rows == current_rows else rows), n_loading == 0, msg
 
     @app.callback(
         Output("q-edits", "data"),
