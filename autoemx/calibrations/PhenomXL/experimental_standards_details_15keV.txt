@@ -10,7 +10,7 @@ Standards files found: 1
 Coverage by voltage and current
 --------------------------------------------------------------------------------
 Voltage 15 keV (EDS_Stds_15keV.json)
-  - Mode=point; current=4.3; n_elements=59; n_peaks=119; elements=[B, C, N, O, F, Na, Mg, Al, Si, P, S, Cl, K, Ca, Sc, Ti, V, Cr, Mn, Fe, Co, Ni, Cu, Zn, Ga, Ge, Se, Br, Sr, Y, Zr, Nb, Mo, Ag, Cd, In, Sn, Sb, Ba, La, Ce, Pr, Nd, Sm, Eu, Gd, Tb, Dy, Ho, Er, Yb, Lu, Hf, Ta, W, Re, Ir, Pb, Bi]
+  - Mode=point; current=4.3; n_elements=60; n_peaks=122; elements=[B, C, N, O, F, Na, Mg, Al, Si, P, S, Cl, K, Ca, Sc, Ti, V, Cr, Mn, Fe, Co, Ni, Cu, Zn, Ga, Ge, Se, Br, Sr, Y, Zr, Nb, Mo, Ag, Cd, In, Sn, Sb, Ba, La, Ce, Pr, Nd, Sm, Eu, Gd, Tb, Dy, Ho, Er, Tm, Yb, Lu, Hf, Ta, W, Re, Ir, Pb, Bi]
   - Mode=map; current=5.1; n_elements=0; n_peaks=0; elements=[none]
 
 
@@ -32,6 +32,8 @@ Mode: point | current: 4.3
     - ID=EuPO4; Corrected_PB=6831.4; Use_for_mean_calc=False
     - ID=TbPO4; Corrected_PB=5187.9; Use_for_mean_calc=False
     - ID=HoPO4; Corrected_PB=5658.8; Use_for_mean_calc=False
+    - ID=DyPO4; Corrected_PB=5047.7; Use_for_mean_calc=False
+    - ID=TmPO4; Corrected_PB=6819; Use_for_mean_calc=False
     - Mean Corrected_PB=5544.8
   Peak N_Ka1
     - ID=GaN; Corrected_PB=4802.7; Use_for_mean_calc=True
@@ -42,7 +44,6 @@ Mode: point | current: 4.3
     - ID=MgO; Corrected_PB=7883.2; Use_for_mean_calc=True
     - ID=LuPO4; Corrected_PB=6891.8; Use_for_mean_calc=False
     - ID=Ir; Corrected_PB=360.5; Use_for_mean_calc=False
-    - ID=DyPO4; Corrected_PB=7053; Use_for_mean_calc=False
     - ID=ErPO4; Corrected_PB=9143.1; Use_for_mean_calc=False
     - ID=SrTiO3; Corrected_PB=7257.9; Use_for_mean_calc=False
     - ID=CeO2_powder; Corrected_PB=7131.1; Use_for_mean_calc=False
@@ -54,6 +55,8 @@ Mode: point | current: 4.3
     - ID=TbPO4; Corrected_PB=9448.7; Use_for_mean_calc=False
     - ID=HoPO4; Corrected_PB=9490.3; Use_for_mean_calc=False
     - ID=Lu2O3_powder; Corrected_PB=7400.9; Use_for_mean_calc=False
+    - ID=DyPO4; Corrected_PB=8416.2; Use_for_mean_calc=False
+    - ID=TmPO4; Corrected_PB=9443.5; Use_for_mean_calc=False
     - Mean Corrected_PB=7701.9
   Peak F_Ka1
     - ID=CaF2; Corrected_PB=7334; Use_for_mean_calc=True
@@ -74,7 +77,6 @@ Mode: point | current: 4.3
   Peak P_Ka1
     - ID=InP; Corrected_PB=10151.5; Use_for_mean_calc=True
     - ID=LuPO4; Corrected_PB=8879.3; Use_for_mean_calc=False
-    - ID=DyPO4; Corrected_PB=11804.5; Use_for_mean_calc=False
     - ID=ErPO4; Corrected_PB=11218.8; Use_for_mean_calc=False
     - ID=SmPO4; Corrected_PB=11366.8; Use_for_mean_calc=False
     - ID=GdPO4; Corrected_PB=11439.1; Use_for_mean_calc=False
@@ -82,6 +84,8 @@ Mode: point | current: 4.3
     - ID=EuPO4; Corrected_PB=11064.5; Use_for_mean_calc=False
     - ID=TbPO4; Corrected_PB=11241.7; Use_for_mean_calc=False
     - ID=HoPO4; Corrected_PB=11645.4; Use_for_mean_calc=False
+    - ID=DyPO4; Corrected_PB=11062.7; Use_for_mean_calc=False
+    - ID=TmPO4; Corrected_PB=11317.8; Use_for_mean_calc=False
     - Mean Corrected_PB=10151.5
   Peak S_Ka1
     - ID=BaSO4; Corrected_PB=10777.3; Use_for_mean_calc=True
@@ -313,14 +317,14 @@ Mode: point | current: 4.3
     - ID=TbPO4; Corrected_PB=285; Use_for_mean_calc=True
     - Mean Corrected_PB=285
   Peak Dy_La1
-    - ID=DyPO4; Corrected_PB=1412.9; Use_for_mean_calc=True
-    - Mean Corrected_PB=1412.9
+    - ID=DyPO4; Corrected_PB=1582.5; Use_for_mean_calc=True
+    - Mean Corrected_PB=1582.5
   Peak Dy_Ma1
-    - ID=DyPO4; Corrected_PB=899.3; Use_for_mean_calc=True
-    - Mean Corrected_PB=899.3
+    - ID=DyPO4; Corrected_PB=360; Use_for_mean_calc=True
+    - Mean Corrected_PB=360
   Peak Dy_Mz1
-    - ID=DyPO4; Corrected_PB=258.8; Use_for_mean_calc=True
-    - Mean Corrected_PB=258.8
+    - ID=DyPO4; Corrected_PB=200.2; Use_for_mean_calc=True
+    - Mean Corrected_PB=200.2
   Peak Ho_La1
     - ID=HoPO4; Corrected_PB=1625.2; Use_for_mean_calc=True
     - Mean Corrected_PB=1625.2
@@ -339,6 +343,15 @@ Mode: point | current: 4.3
   Peak Er_Mz1
     - ID=ErPO4; Corrected_PB=224.7; Use_for_mean_calc=True
     - Mean Corrected_PB=224.7
+  Peak Tm_La1
+    - ID=TmPO4; Corrected_PB=1313.6; Use_for_mean_calc=True
+    - Mean Corrected_PB=1313.6
+  Peak Tm_Ma1
+    - ID=TmPO4; Corrected_PB=461.3; Use_for_mean_calc=True
+    - Mean Corrected_PB=461.3
+  Peak Tm_Mz1
+    - ID=TmPO4; Corrected_PB=192.3; Use_for_mean_calc=True
+    - Mean Corrected_PB=192.3
   Peak Yb_La1
     - ID=Yb2O3_powder; Corrected_PB=1627.3; Use_for_mean_calc=True
     - ID=Yb; Corrected_PB=1484.8; Use_for_mean_calc=False

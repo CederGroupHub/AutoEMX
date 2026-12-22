@@ -185,13 +185,47 @@
               "mass-averaged": 41.43,
               "atomic-averaged": 14.7
             }
+          },
+          {
+            "Corrected_PB": 5047.7,
+            "Rel_stdev_PB (%)": 8.71,
+            "Measured_PB": 176.9,
+            "Stdev_PB": 15.4,
+            "ID": "DyPO4",
+            "datetime": "2026-12-22 15:40:46",
+            "Formula": "DyPO4",
+            "Std_type": "bulk",
+            "Use_for_mean_calc": false,
+            "Mean_Z": {
+              "Statham2016": 31.07,
+              "Markowicz1984": 38.38,
+              "mass-averaged": 41.22,
+              "atomic-averaged": 14.98
+            }
+          },
+          {
+            "Corrected_PB": 6819.0,
+            "Rel_stdev_PB (%)": 45.4,
+            "Measured_PB": 383.3,
+            "Stdev_PB": 174.0,
+            "ID": "TmPO4",
+            "datetime": "2026-12-22 16:27:55",
+            "Formula": "TmPO4",
+            "Std_type": "bulk",
+            "Use_for_mean_calc": false,
+            "Mean_Z": {
+              "Statham2016": 29.63,
+              "Markowicz1984": 37.62,
+              "mass-averaged": 40.58,
+              "atomic-averaged": 13.53
+            }
           }
         ],
         "reference_mean": {
           "Corrected_PB": 5544.8,
           "Rel_stdev_PB (%)": 0.0,
           "Stdev_PB": 0.0,
-          "datetime": "2026-06-18 14:27:46"
+          "datetime": "2026-12-22 15:40:46"
         }
       },
       "N_Ka1": {
@@ -306,23 +340,6 @@
               "Markowicz1984": 60.01,
               "mass-averaged": 62.68,
               "atomic-averaged": 24.65
-            }
-          },
-          {
-            "Corrected_PB": 7053.0,
-            "Rel_stdev_PB (%)": 3.94,
-            "Measured_PB": 685.1,
-            "Stdev_PB": 27.0,
-            "ID": "DyPO4",
-            "datetime": "2026-05-19 15:42:30",
-            "Formula": "DyPO4",
-            "Std_type": "bulk",
-            "Use_for_mean_calc": false,
-            "Mean_Z": {
-              "Statham2016": 36.04,
-              "Markowicz1984": 42.81,
-              "mass-averaged": 45.45,
-              "atomic-averaged": 18.83
             }
           },
           {
@@ -511,13 +528,47 @@
               "mass-averaged": 63.4,
               "atomic-averaged": 33.2
             }
+          },
+          {
+            "Corrected_PB": 8416.2,
+            "Rel_stdev_PB (%)": 2.63,
+            "Measured_PB": 744.4,
+            "Stdev_PB": 19.6,
+            "ID": "DyPO4",
+            "datetime": "2026-12-22 15:40:46",
+            "Formula": "DyPO4",
+            "Std_type": "bulk",
+            "Use_for_mean_calc": false,
+            "Mean_Z": {
+              "Statham2016": 31.07,
+              "Markowicz1984": 38.38,
+              "mass-averaged": 41.22,
+              "atomic-averaged": 14.98
+            }
+          },
+          {
+            "Corrected_PB": 9443.5,
+            "Rel_stdev_PB (%)": 10.35,
+            "Measured_PB": 747.0,
+            "Stdev_PB": 77.3,
+            "ID": "TmPO4",
+            "datetime": "2026-12-22 16:27:55",
+            "Formula": "TmPO4",
+            "Std_type": "bulk",
+            "Use_for_mean_calc": false,
+            "Mean_Z": {
+              "Statham2016": 29.63,
+              "Markowicz1984": 37.62,
+              "mass-averaged": 40.58,
+              "atomic-averaged": 13.53
+            }
           }
         ],
         "reference_mean": {
           "Corrected_PB": 7701.9,
           "Rel_stdev_PB (%)": 2.35,
           "Stdev_PB": 181.3,
-          "datetime": "2026-12-10 15:23:30"
+          "datetime": "2026-12-22 15:40:46"
         }
       },
       "F_Ka1": {
@@ -709,23 +760,6 @@
             }
           },
           {
-            "Corrected_PB": 11804.5,
-            "Rel_stdev_PB (%)": 6.47,
-            "Measured_PB": 792.5,
-            "Stdev_PB": 51.2,
-            "ID": "DyPO4",
-            "datetime": "2026-05-19 15:42:30",
-            "Formula": "DyPO4",
-            "Std_type": "bulk",
-            "Use_for_mean_calc": false,
-            "Mean_Z": {
-              "Statham2016": 36.04,
-              "Markowicz1984": 42.81,
-              "mass-averaged": 45.45,
-              "atomic-averaged": 18.83
-            }
-          },
-          {
             "Corrected_PB": 11218.8,
             "Rel_stdev_PB (%)": 3.44,
             "Measured_PB": 677.4,
@@ -843,13 +877,47 @@
               "mass-averaged": 41.43,
               "atomic-averaged": 14.7
             }
+          },
+          {
+            "Corrected_PB": 11062.7,
+            "Rel_stdev_PB (%)": 1.13,
+            "Measured_PB": 706.5,
+            "Stdev_PB": 8.0,
+            "ID": "DyPO4",
+            "datetime": "2026-12-22 15:40:46",
+            "Formula": "DyPO4",
+            "Std_type": "bulk",
+            "Use_for_mean_calc": false,
+            "Mean_Z": {
+              "Statham2016": 31.07,
+              "Markowicz1984": 38.38,
+              "mass-averaged": 41.22,
+              "atomic-averaged": 14.98
+            }
+          },
+          {
+            "Corrected_PB": 11317.8,
+            "Rel_stdev_PB (%)": 4.07,
+            "Measured_PB": 658.7,
+            "Stdev_PB": 26.8,
+            "ID": "TmPO4",
+            "datetime": "2026-12-22 16:27:55",
+            "Formula": "TmPO4",
+            "Std_type": "bulk",
+            "Use_for_mean_calc": false,
+            "Mean_Z": {
+              "Statham2016": 29.63,
+              "Markowicz1984": 37.62,
+              "mass-averaged": 40.58,
+              "atomic-averaged": 13.53
+            }
           }
         ],
         "reference_mean": {
           "Corrected_PB": 10151.5,
           "Rel_stdev_PB (%)": 0.0,
           "Stdev_PB": 0.0,
-          "datetime": "2026-12-10 15:23:30"
+          "datetime": "2026-12-22 15:40:46"
         }
       },
       "S_Ka1": {
@@ -2948,82 +3016,82 @@
       "Dy_La1": {
         "entries": [
           {
-            "Corrected_PB": 1412.9,
-            "Rel_stdev_PB (%)": 4.89,
-            "Measured_PB": 1146.8,
-            "Stdev_PB": 56.1,
+            "Corrected_PB": 1582.5,
+            "Rel_stdev_PB (%)": 2.48,
+            "Measured_PB": 1258.9,
+            "Stdev_PB": 31.2,
             "ID": "DyPO4",
-            "datetime": "2026-05-19 15:42:30",
+            "datetime": "2026-12-22 15:40:46",
             "Formula": "DyPO4",
             "Std_type": "bulk",
             "Use_for_mean_calc": true,
             "Mean_Z": {
-              "Statham2016": 36.04,
-              "Markowicz1984": 42.81,
-              "mass-averaged": 45.45,
-              "atomic-averaged": 18.83
+              "Statham2016": 31.07,
+              "Markowicz1984": 38.38,
+              "mass-averaged": 41.22,
+              "atomic-averaged": 14.98
             }
           }
         ],
         "reference_mean": {
-          "Corrected_PB": 1412.9,
+          "Corrected_PB": 1582.5,
           "Rel_stdev_PB (%)": 0.0,
           "Stdev_PB": 0.0,
-          "datetime": "2026-05-19 15:42:30"
+          "datetime": "2026-12-22 15:40:46"
         }
       },
       "Dy_Ma1": {
         "entries": [
           {
-            "Corrected_PB": 899.3,
-            "Rel_stdev_PB (%)": 8.73,
-            "Measured_PB": 568.3,
-            "Stdev_PB": 49.6,
+            "Corrected_PB": 360.0,
+            "Rel_stdev_PB (%)": 1.23,
+            "Measured_PB": 220.4,
+            "Stdev_PB": 2.7,
             "ID": "DyPO4",
-            "datetime": "2026-05-19 15:42:30",
+            "datetime": "2026-12-22 15:40:46",
             "Formula": "DyPO4",
             "Std_type": "bulk",
             "Use_for_mean_calc": true,
             "Mean_Z": {
-              "Statham2016": 36.04,
-              "Markowicz1984": 42.81,
-              "mass-averaged": 45.45,
-              "atomic-averaged": 18.83
+              "Statham2016": 31.07,
+              "Markowicz1984": 38.38,
+              "mass-averaged": 41.22,
+              "atomic-averaged": 14.98
             }
           }
         ],
         "reference_mean": {
-          "Corrected_PB": 899.3,
+          "Corrected_PB": 360.0,
           "Rel_stdev_PB (%)": 0.0,
           "Stdev_PB": 0.0,
-          "datetime": "2026-05-19 15:42:30"
+          "datetime": "2026-12-22 15:40:46"
         }
       },
       "Dy_Mz1": {
         "entries": [
           {
-            "Corrected_PB": 258.8,
-            "Rel_stdev_PB (%)": 2.77,
-            "Measured_PB": 162.4,
-            "Stdev_PB": 4.5,
+            "Corrected_PB": 200.2,
+            "Rel_stdev_PB (%)": 1.37,
+            "Measured_PB": 117.0,
+            "Stdev_PB": 1.6,
             "ID": "DyPO4",
-            "datetime": "2026-05-19 15:42:30",
+            "datetime": "2026-12-22 15:40:46",
             "Formula": "DyPO4",
             "Std_type": "bulk",
             "Use_for_mean_calc": true,
             "Mean_Z": {
-              "Statham2016": 36.04,
-              "Markowicz1984": 42.81,
-              "mass-averaged": 45.45,
-              "atomic-averaged": 18.83
+              "Statham2016": 31.07,
+              "Markowicz1984": 38.38,
+              "mass-averaged": 41.22,
+              "atomic-averaged": 14.98
             }
           }
         ],
         "reference_mean": {
-          "Corrected_PB": 258.8,
+          "Corrected_PB": 200.2,
           "Rel_stdev_PB (%)": 0.0,
           "Stdev_PB": 0.0,
-          "datetime": "2026-05-19 15:42:30"
+          "datetime": "2026-12-22 15:40:46"
         }
       },
       "Ho_La1": {
@@ -3186,6 +3254,87 @@
           "Rel_stdev_PB (%)": 0.0,
           "Stdev_PB": 0.0,
           "datetime": "2026-06-18 14:27:46"
+        }
+      },
+      "Tm_La1": {
+        "entries": [
+          {
+            "Corrected_PB": 1313.6,
+            "Rel_stdev_PB (%)": 7.76,
+            "Measured_PB": 1060.4,
+            "Stdev_PB": 82.3,
+            "ID": "TmPO4",
+            "datetime": "2026-12-22 16:27:55",
+            "Formula": "TmPO4",
+            "Std_type": "bulk",
+            "Use_for_mean_calc": true,
+            "Mean_Z": {
+              "Statham2016": 29.63,
+              "Markowicz1984": 37.62,
+              "mass-averaged": 40.58,
+              "atomic-averaged": 13.53
+            }
+          }
+        ],
+        "reference_mean": {
+          "Corrected_PB": 1313.6,
+          "Rel_stdev_PB (%)": 0.0,
+          "Stdev_PB": 0.0,
+          "datetime": "2026-12-22 16:27:55"
+        }
+      },
+      "Tm_Ma1": {
+        "entries": [
+          {
+            "Corrected_PB": 461.3,
+            "Rel_stdev_PB (%)": 3.43,
+            "Measured_PB": 282.8,
+            "Stdev_PB": 9.7,
+            "ID": "TmPO4",
+            "datetime": "2026-12-22 16:27:55",
+            "Formula": "TmPO4",
+            "Std_type": "bulk",
+            "Use_for_mean_calc": true,
+            "Mean_Z": {
+              "Statham2016": 29.63,
+              "Markowicz1984": 37.62,
+              "mass-averaged": 40.58,
+              "atomic-averaged": 13.53
+            }
+          }
+        ],
+        "reference_mean": {
+          "Corrected_PB": 461.3,
+          "Rel_stdev_PB (%)": 0.0,
+          "Stdev_PB": 0.0,
+          "datetime": "2026-12-22 16:27:55"
+        }
+      },
+      "Tm_Mz1": {
+        "entries": [
+          {
+            "Corrected_PB": 192.3,
+            "Rel_stdev_PB (%)": 3.5,
+            "Measured_PB": 111.5,
+            "Stdev_PB": 3.9,
+            "ID": "TmPO4",
+            "datetime": "2026-12-22 16:27:55",
+            "Formula": "TmPO4",
+            "Std_type": "bulk",
+            "Use_for_mean_calc": true,
+            "Mean_Z": {
+              "Statham2016": 29.63,
+              "Markowicz1984": 37.62,
+              "mass-averaged": 40.58,
+              "atomic-averaged": 13.53
+            }
+          }
+        ],
+        "reference_mean": {
+          "Corrected_PB": 192.3,
+          "Rel_stdev_PB (%)": 0.0,
+          "Stdev_PB": 0.0,
+          "datetime": "2026-12-22 16:27:55"
         }
       },
       "Yb_La1": {

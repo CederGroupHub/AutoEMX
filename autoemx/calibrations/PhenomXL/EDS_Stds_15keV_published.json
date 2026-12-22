@@ -35,6 +35,9 @@
   "point|C_Ka1|C": [
    "1d89f6a10879afde"
   ],
+  "point|C_Ka1|DyPO4": [
+   "3e928ee2b8b746b3"
+  ],
   "point|C_Ka1|ErPO4": [
    "5e45ec6b517b559b"
   ],
@@ -59,6 +62,9 @@
   "point|C_Ka1|TbPO4": [
    "199f97d929eae992",
    "a3332c666fa9babd"
+  ],
+  "point|C_Ka1|TmPO4": [
+   "797c6eee40ba8e32"
   ],
   "point|Ca_Ka1|CaF2": [
    "c8f4924d186b73cd"
@@ -100,12 +106,15 @@
    "cbcb06e8764aa4f1"
   ],
   "point|Dy_La1|DyPO4": [
+   "74b5fd2a0dcabb3e",
    "c8da107dba5f4adb"
   ],
   "point|Dy_Ma1|DyPO4": [
+   "43a6d9f31fb685af",
    "50d0b8027b1fc307"
   ],
   "point|Dy_Mz1|DyPO4": [
+   "507b18b342579cdc",
    "a5563419b1918db4"
   ],
   "point|Er_La1|ErPO4": [
@@ -322,7 +331,8 @@
    "06e8c007f7f504b1"
   ],
   "point|O_Ka1|DyPO4": [
-   "3c17f04050662817"
+   "3c17f04050662817",
+   "ab11e18dd1bcd8bf"
   ],
   "point|O_Ka1|ErPO4": [
    "0e0b3113a37eb26d",
@@ -384,11 +394,15 @@
    "11e78532ad06d293",
    "99dd787d111d9dba"
   ],
+  "point|O_Ka1|TmPO4": [
+   "96f46ddf4fedaa4b"
+  ],
   "point|O_Ka1|Yb2O3_powder": [
    "e1a2176027036ba4"
   ],
   "point|P_Ka1|DyPO4": [
-   "a997bca8014afb6d"
+   "a997bca8014afb6d",
+   "f7e83eeb723f382c"
   ],
   "point|P_Ka1|ErPO4": [
    "7fddc2f3ccc5b799",
@@ -429,6 +443,9 @@
    "0a247b255d4e1d9b",
    "2dbcc0547fca20de",
    "639c4a4b65569ae4"
+  ],
+  "point|P_Ka1|TmPO4": [
+   "be8832d4bfc12c44"
   ],
   "point|Pb_La1|GdPO4": [
    "515a02491b9bcf8e",
@@ -594,6 +611,15 @@
   ],
   "point|Ti_La1|Ti": [
    "f76686ad841c616b"
+  ],
+  "point|Tm_La1|TmPO4": [
+   "5b7c3397ae92b020"
+  ],
+  "point|Tm_Ma1|TmPO4": [
+   "131888f96351ac84"
+  ],
+  "point|Tm_Mz1|TmPO4": [
+   "b2389d41517159a7"
   ],
   "point|V_Ka1|V": [
    "912625553214fbf4"
