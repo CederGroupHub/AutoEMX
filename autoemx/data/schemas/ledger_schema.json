@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/CederGroupHub/AutoEMX/v1.9.1/autoemx/data/schemas/ledger_schema.json",
-  "title": "AutoEMX sample ledger (AutoEMX 1.9.1)",
+  "$id": "https://raw.githubusercontent.com/CederGroupHub/AutoEMX/v1.9.2/autoemx/data/schemas/ledger_schema.json",
+  "title": "AutoEMX sample ledger (AutoEMX 1.9.2)",
   "$defs": {
     "AcquisitionDetails": {
       "additionalProperties": false,
@@ -243,7 +243,7 @@
           "type": "integer"
         },
         "autoemx_version": {
-          "default": "1.9.1",
+          "default": "1.9.2",
           "title": "Autoemx Version",
           "type": "string"
         },
@@ -1621,7 +1621,7 @@
           "type": "integer"
         },
         "autoemx_version": {
-          "default": "1.9.1",
+          "default": "1.9.2",
           "title": "Autoemx Version",
           "type": "string"
         },
@@ -2554,7 +2554,7 @@
           "type": "string"
         },
         "autoemx_version": {
-          "default": "1.9.1",
+          "default": "1.9.2",
           "title": "Autoemx Version",
           "type": "string"
         },
@@ -2647,7 +2647,7 @@
           "type": "integer"
         },
         "autoemx_version": {
-          "default": "1.9.1",
+          "default": "1.9.2",
           "title": "Autoemx Version",
           "type": "string"
         },
@@ -2841,13 +2841,13 @@
   "description": "Single-sample ledger with per-spectrum pointers and configuration bundle.",
   "properties": {
     "$schema": {
-      "default": "https://raw.githubusercontent.com/CederGroupHub/AutoEMX/v1.9.1/autoemx/data/schemas/ledger_schema.json",
+      "default": "https://raw.githubusercontent.com/CederGroupHub/AutoEMX/v1.9.2/autoemx/data/schemas/ledger_schema.json",
       "description": "URL of the JSON schema of this ledger, for the AutoEMX version that saved it.",
       "title": "$Schema",
       "type": "string"
     },
     "autoemx_version": {
-      "default": "1.9.1",
+      "default": "1.9.2",
       "title": "Autoemx Version",
       "type": "string"
     },
