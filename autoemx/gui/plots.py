@@ -128,6 +128,18 @@ def _ellipsoid(center: np.ndarray, radii: np.ndarray, n: int = 24):
     return x, y, z
 
 
+def in_clustering_plot(data: Optional[AnalysisData], spectrum_id: Optional[str],
+                       options: Iterable[str] = DEFAULT_OPTIONS) -> bool:
+    """Whether a spectrum is a point of the clustering plot: quantified, and not discarded unless these are shown."""
+    if data is None or spectrum_id is None:
+        return False
+    rows = data.comps[data.comps["spectrum"].astype(str) == str(spectrum_id)]
+    if rows.empty:
+        return False
+    status = rows.iloc[0]["status"]
+    return status != "not quantified" and (status != "discarded" or OPT_DISCARDED in set(options or []))
+
+
 def clustering_figure(
     data: Optional[AnalysisData],
     axes: Sequence[str],

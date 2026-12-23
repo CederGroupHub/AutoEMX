@@ -269,6 +269,8 @@ def _spectrum_panel() -> html.Div:
                 html.Button("Cancel", id="fit-cancel-btn", className="btn btn-danger", hidden=True),
                 html.Button("Show in SEM image", id="show-image-btn", className="btn",
                             title="Show the image of the particle where this spectrum was collected"),
+                html.Button("Show in clustering plot", id="show-cluster-btn", className="btn",
+                            title="Show this spectrum, highlighted, in the clustering plot"),
                 html.Button("Open in Single spectrum", id="to-single-btn", className="btn",
                             title="Fit and quantify this spectrum with custom settings in the Single spectrum tab"),
                 dcc.Checklist(id="log-y", options=[{"label": "Log scale", "value": "on"}], value=[],
@@ -1819,14 +1821,72 @@ def create_app(results_dir: Optional[str] = None) -> Dash:
         return {"sample_dir": sample_dir, "spectrum_id": str(sid), "n": n}, "single"
 
     @app.callback(
+        Output("show-cluster-btn", "disabled"),
+        Output("show-cluster-btn", "title"),
+        Output("show-image-btn", "disabled"),
+        Output("show-image-btn", "title"),
+        Output("fit-btn", "disabled"),
+        Output("fit-btn", "title"),
+        Output("to-single-btn", "disabled"),
+        Output("to-single-btn", "title"),
+        Input("selected-spectrum", "data"),
+        Input("plot-opts", "value"),
+        Input("tabs", "value"),
+        Input("analysis-dd", "value"),
+        Input("data-version", "data"),
+        Input("fit-job-store", "data"),
+        Input("fit-result", "data"),
+        State("sample-dd", "value"),
+    )
+    def spectrum_buttons_state(sid, opts, tab, key, _, fit_job, fit_result, sample_dir):
+        # Greyed out (with the reason as tooltip) when already on that tab or when there is nothing to show
+        try:
+            _, data = get_analysis(sample_dir, key) if sample_dir else (None, None)
+        except Exception:
+            data = None
+        if not sid:
+            cluster_reason = image_reason = "No spectrum selected"
+        else:
+            cluster_reason = image_reason = None
+            if tab == "plot":
+                cluster_reason = "Already showing the clustering plot"
+            elif not pl.in_clustering_plot(data, sid, opts):
+                cluster_reason = "This spectrum is not in the clustering plot (not quantified, or discarded and these are hidden)"
+            if tab == "sem":
+                image_reason = "Already showing the images"
+            else:
+                row = data.comps[data.comps["spectrum"].astype(str) == str(sid)] if data is not None else None
+                image = None
+                if row is not None and not row.empty:
+                    image = be.sem_image_for_spectrum(be.find_sem_images(sample_dir), row.iloc[0]["particle"],
+                                                      row.iloc[0]["frame"])
+                if image is None:
+                    image_reason = "No image with this spectrum's spot"
+        fit_reason = "No spectrum selected" if not sid else None
+        if fit_job and not fit_job.get("done"):
+            fit_reason = "A fit is running"
+        elif sid and fit_result and fit_result.get("sample_dir") == sample_dir \
+                and str(fit_result.get("spectrum_id")) == str(sid):
+            fit_reason = "This spectrum is already fitted (shown above)"
+        return (cluster_reason is not None, cluster_reason or "Show this spectrum, highlighted, in the clustering plot",
+                image_reason is not None, image_reason or "Show the image of the particle where this spectrum was collected",
+                fit_reason is not None, fit_reason or "Re-fit and quantify this spectrum to show the fitted model (≈10 s)",
+                not sid, "No spectrum selected" if not sid else
+                "Fit and quantify this spectrum with custom settings in the Single spectrum tab")
+
+    @app.callback(
         Output("tabs", "value"),
         Input("show-image-btn", "n_clicks"),
+        Input("show-cluster-btn", "n_clicks"),
         State("selected-spectrum", "data"),
         prevent_initial_call=True,
     )
-    def show_spectrum_image(_, sid):
-        # The image of the selected spectrum is already chosen by choose_sem_image.
-        return "sem" if sid else no_update
+    def show_spectrum_elsewhere(_img, _clu, sid):
+        # The selected spectrum is already highlighted in the clustering plot, and its image chosen
+        # by choose_sem_image: only the tab changes.
+        if not sid:
+            return no_update
+        return "plot" if ctx.triggered_id == "show-cluster-btn" else "sem"
 
     app.clientside_callback(
         """
