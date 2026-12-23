@@ -69,10 +69,7 @@ def load_legacy_configurations_from_json(
         raw_powder_cfg = raw_acq_payload.get(cnst.POWDER_MEASUREMENT_CFG_KEY)
     if isinstance(raw_powder_cfg, dict):
         try:
-            # Legacy measurements zoomed in on particles with no frame width limit
-            powder_cfg_obj = PowderMeasurementConfig.model_validate(
-                {"par_zoom_max_frame_width_um": None, **raw_powder_cfg}
-            )
+            powder_cfg_obj = PowderMeasurementConfig.model_validate(raw_powder_cfg)
         except Exception:
             powder_cfg_obj = None
 
@@ -100,6 +97,8 @@ def load_legacy_configurations_from_json(
         "powder_meas_cfg": powder_cfg_obj,
         "bulk_meas_cfg": bulk_cfg_obj,
         "exp_stds_cfg": exp_cfg_obj,
+        # Legacy measurements acquired spectra with no frame width limit
+        "max_spot_frame_width_um": None,
     }
     if saved_images_extension is not None:
         update_payload["saved_images_extension"] = saved_images_extension

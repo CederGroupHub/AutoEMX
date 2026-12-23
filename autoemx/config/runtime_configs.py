@@ -34,11 +34,14 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pymatgen.core.periodic_table import Element # type: ignore
 from pymatgen.core import Composition # type: ignore
 
+from autoemx._logging import get_logger
 from autoemx.utils.helper import composition_as_weight_dict
 
 import autoemx.utils.constants as cnst
 import autoemx.config.defaults as dflt
 import autoemx.core.em_runtime.particle_segmentation_models as par_seg_models
+
+logger = get_logger(__name__)
 
 class MicroscopeConfig(BaseModel):
     """
@@ -246,6 +249,11 @@ class MeasurementConfig(BaseModel):
         beam_current (Optional[float]): Beam current; must be provided at initialization or via detector channel calibration file.
         emergence_angle (Optional[float]): Emergence angle; updated from microscope driver file if not provided.
         is_manual_navigation (bool): If True, instrument navigation is performed manually.
+        max_spot_frame_width_um (float, optional): Largest frame width, in µm, of the frames in which spectra are
+            acquired automatically (default: 25 µm), so that the pixels stay small: the zoom on a particle (larger
+            particles are not seen whole) and the frames of grid acquisitions (bulk image_frame_width_um is capped
+            to it, and is this value if unset). Frames chosen in manual navigation and particle search frames are
+            not limited. None: no limit.
         max_acquisition_time (float): Maximum X-ray spectral acquisition time in seconds.
         target_acquisition_counts (int): Target number of counts for acquisition of X-ray spectrum.
         min_n_spectra (int): Minimum number of spectra to acquire.
@@ -271,6 +279,9 @@ class MeasurementConfig(BaseModel):
     beam_current: Optional[float] = Field(None, description="Beam current, in instrument units.")
     emergence_angle: Optional[float] = Field(None, description="X-ray emergence (take-off) angle, in degrees.")
     is_manual_navigation: bool = False
+    max_spot_frame_width_um: Optional[float] = Field(25.0,
+        description="Largest frame width of the frames in which spectra are acquired automatically, in µm; "
+                    "None: no limit.")
     max_acquisition_time: float = Field(30.0, description="Maximum acquisition time of a spectrum, in s.")
     target_acquisition_counts: int = dflt.target_Xsp_counts
     min_n_spectra: int = dflt.min_n_spectra
@@ -290,8 +301,25 @@ class MeasurementConfig(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
+    @model_validator(mode="before")
+    @classmethod
+    def _move_legacy_zoom_frame_width(cls, data: Any) -> Any:
+        """AutoEMX 1.9.1: the limit was the powder setting par_zoom_max_frame_width_um."""
+        if not isinstance(data, dict):
+            return data
+        powder = data.get("powder_meas_cfg")
+        if not isinstance(powder, dict) or "par_zoom_max_frame_width_um" not in powder:
+            return data
+        powder = dict(powder)
+        value = powder.pop("par_zoom_max_frame_width_um")
+        data = {**data, "powder_meas_cfg": powder}
+        data.setdefault("max_spot_frame_width_um", value)
+        return data
+
     @model_validator(mode="after")
     def _validate(self) -> "MeasurementConfig":
+        if self.max_spot_frame_width_um is not None and self.max_spot_frame_width_um <= 0:
+            raise ValueError("max_spot_frame_width_um must be positive (or None for no limit).")
         if self.type not in self.ALLOWED_TYPES:
             raise ValueError(f"Measurement type must be one of {self.ALLOWED_TYPES}, got '{self.type}'.")
         if self.type == "WDS":
@@ -431,9 +459,6 @@ class PowderMeasurementConfig(BaseModel):
         img_shift_tracking (bool): Whether to use image shift tracking during acquisition (Default = True).
         par_search_frame_width_um (float, optional): Frame width used when searching for particles, in um.
             Default: min(20*max_par_radius, 500 um)
-        par_zoom_max_frame_width_um (float, optional): Largest frame width, in um, when zooming in on a particle to
-            acquire its spot spectra (default: 25 um), so that the pixels stay small enough to place the spots.
-            Particles larger than this are not seen whole. None: the frame fits the whole particle.
         max_n_par_per_frame (int): Maximum number of particles analyzed in a single frame.
             Used to ensure spatial representation of the analyzed sample.
         max_spectra_per_par (int): Maximum number of spot X-ray spectra collected in a single particle.
@@ -475,8 +500,6 @@ class PowderMeasurementConfig(BaseModel):
     par_selection_mode: Literal['auto', 'manual', 'list'] = 'auto'
     img_shift_tracking: bool = True
     par_search_frame_width_um: Optional[float] = None
-    par_zoom_max_frame_width_um: Optional[float] = Field(25.0,
-        description="Largest frame width when zooming in on a particle to acquire spectra, in µm; None: no limit.")
     max_n_par_per_frame: int = 30
     max_spectra_per_par: int = 3
     max_area_par: float = Field(300.0, description="Maximum area of a particle to be measured, in µm².")
@@ -524,6 +547,10 @@ class PowderMeasurementConfig(BaseModel):
                 cleaned["par_selection_mode"] = "manual" if legacy_manual else "auto"
             # Now QuantificationOptionsConfig.is_known_phase_mixture (moved there by SampleLedger for old ledgers)
             cleaned.pop("is_known_powder_mixture_meas", None)
+            # AutoEMX 1.9.1: now MeasurementConfig.max_spot_frame_width_um (moved there by MeasurementConfig)
+            if cleaned.pop("par_zoom_max_frame_width_um", None) is not None:
+                logger.warning("⚠️ par_zoom_max_frame_width_um of the powder settings is now the measurement setting "
+                               "max_spot_frame_width_um: ignored here.")
             return cleaned
         return data
 
@@ -578,8 +605,6 @@ class PowderMeasurementConfig(BaseModel):
             raise ValueError("par_brightness_thresh must be in 0..255.")
         if not (0 <= self.par_xy_spots_thresh <= 255):
             raise ValueError("par_xy_spots_thresh must be in 0..255.")
-        if self.par_zoom_max_frame_width_um is not None and self.par_zoom_max_frame_width_um <= 0:
-            raise ValueError("par_zoom_max_frame_width_um must be positive (or None for no limit).")
         if self.par_search_frame_width_um is None:
             max_par_radius = np.sqrt(self.max_area_par / np.pi)  # in µm
             self.par_search_frame_width_um = min(20 * max_par_radius, 500.0)  # µm
@@ -599,8 +624,8 @@ class BulkMeasurementConfig(BaseModel):
         does not contain enough spots to measure the required number
         of spectra, in micrometers (µm).
     image_frame_width_um : float, optional
-        Width of the image frame in micrometers (µm). If not specified,
-        defaults to 10 × grid_spot_spacing_um.
+        Width of the image frame in micrometers (µm), capped to MeasurementConfig.max_spot_frame_width_um.
+        If not specified, that limit, or 10 × grid_spot_spacing_um if there is none (see effective_frame_width_um).
     randomize_frames : bool
         Whether to randomize the order of spectra acquisition in the constructed grid.
     exclude_sample_margin : bool
@@ -623,9 +648,18 @@ class BulkMeasurementConfig(BaseModel):
             raise ValueError("min_xsp_spots_distance_um must be positive.")
         if self.min_xsp_spots_distance_um > self.grid_spot_spacing_um:
             raise ValueError("min_xsp_spots_distance_um should not exceed grid_spot_spacing_um.")
-        if self.image_frame_width_um is None:
-            self.image_frame_width_um = 10 * self.grid_spot_spacing_um
         return self
+
+    def effective_frame_width_um(self, max_spot_frame_width_um: Optional[float]) -> float:
+        """Width of the grid frames, in µm: image_frame_width_um capped to max_spot_frame_width_um (the limit if
+        image_frame_width_um is unset, 10 × grid_spot_spacing_um if neither is set)."""
+        if self.image_frame_width_um is None:
+            if max_spot_frame_width_um is not None:
+                return float(max_spot_frame_width_um)
+            return 10 * self.grid_spot_spacing_um
+        if max_spot_frame_width_um is not None:
+            return float(min(self.image_frame_width_um, max_spot_frame_width_um))
+        return float(self.image_frame_width_um)
 
 
 class ExpStandardsConfig(BaseModel):

@@ -188,12 +188,14 @@ class FrameNavigator:
         
         elif self.sample_cfg.is_grid_acquisition:
             if self.EM_driver.is_microscope_connected():
+                max_spot_fw_um = self.measurement_cfg.max_spot_frame_width_um
+                frame_width_um = self.bulk_meas_cfg.effective_frame_width_um(max_spot_fw_um)
+                set_fw_um = self.bulk_meas_cfg.image_frame_width_um
+                if set_fw_um is not None and frame_width_um < set_fw_um:
+                    logger.info(f"Grid frame width {set_fw_um:g} µm limited to {frame_width_um:g} µm "
+                                f"(max_spot_frame_width_um)")
                 min_fw, max_fw = self.EM_driver.get_range_frame_width()
-                self.grid_search_fw_mm = np.clip(
-                    self.bulk_meas_cfg.image_frame_width_um / 1000, 
-                    min_fw, 
-                    max_fw
-                )
+                self.grid_search_fw_mm = np.clip(frame_width_um / 1000, min_fw, max_fw)
             self.EM_controller.microscope_ctrl.set_frame_width(self.grid_search_fw_mm)
             # Construct grid of acquisition spots
             self._calc_bulk_grid_acquisition_spots()

@@ -1122,6 +1122,7 @@ def build_acq_specs() -> List[ParamSpec]:
         "aacq.min_n_spectra": "Number of spectra after which convergence is checked (only when quantifying during acquisition).",
         "aacq.max_n_spectra": "Maximum number of spectra collected per sample, when the clustering does not converge.",
         "aacq.is_manual_navigation": "Navigate manually: a window asks you to center each acquisition spot.",
+        "aacq.max_spot_frame_width_um": "Largest frame width of the frames in which spectra are acquired automatically, so that the pixels stay small: the zoom on each particle (larger particles are not seen whole) and the grid frames. Frames chosen in manual navigation are not limited. Empty: no limit.",
         "aacq.auto_adjust_brightness_contrast": "Adjust brightness and contrast automatically.",
         "aacq.contrast": "Contrast, used when automatic brightness/contrast is off.",
         "aacq.brightness": "Brightness, used when automatic brightness/contrast is off.",
@@ -1168,6 +1169,8 @@ def build_acq_specs() -> List[ParamSpec]:
         ParamSpec("aacq", "min_n_spectra", "min spectra", "int", 50),
         ParamSpec("aacq", "max_n_spectra", "max spectra", "int", 100),
         ParamSpec("aacq", "is_manual_navigation", "manual navigation", "bool", False),
+        ParamSpec("aacq", "max_spot_frame_width_um", "max frame width for spectra", "float_opt", 25.0,
+                  placeholder="no limit", unit="µm"),
         ParamSpec("aacq", "auto_adjust_brightness_contrast", "automatic brightness/contrast", "bool", True),
         ParamSpec("aacq", "contrast", "contrast", "float_opt", None),
         ParamSpec("aacq", "brightness", "brightness", "float_opt", None),
@@ -1199,20 +1202,17 @@ def build_acq_specs() -> List[ParamSpec]:
             spec.kind, spec.choices = "multi", multi[spec.name]
         if spec.name == "par_search_frame_width_um":
             spec.placeholder = "auto"
-        if spec.name == "par_zoom_max_frame_width_um":
-            spec.placeholder = "no limit"
         if spec.name == "par_segmentation_model":
             spec.choice_labels = {m: segmentation_model_label(m) for m in spec.choices}
     bulk = _model_specs("abulk", BulkMeasurementConfig)
     for spec in bulk:
         if spec.name == "image_frame_width_um":
-            spec.placeholder = "10 × grid"
+            spec.placeholder = "max frame width for spectra"
     # Readable labels (field names abbreviate "particle" as "par") and units shown next to the fields
     labels = {
         "par_selection_mode": ("particle selection mode", ""),
         "img_shift_tracking": ("image drift tracking", ""),
         "par_search_frame_width_um": ("particle search frame width", "µm"),
-        "par_zoom_max_frame_width_um": ("max particle zoom frame width", "µm"),
         "max_n_par_per_frame": ("max particles per frame", ""),
         "max_spectra_per_par": ("max spectra per particle", ""),
         "max_area_par": ("max particle area", "µm²"),
@@ -1239,7 +1239,6 @@ def build_acq_specs() -> List[ParamSpec]:
         "par_selection_mode": "auto: frames are scanned and particles detected automatically; manual: a window asks you to centre each particle.",
         "img_shift_tracking": "Track and correct the image drift while acquiring spectra on a particle.",
         "par_search_frame_width_um": "Width of the frames in which particles are searched. Empty = min(20 × max particle radius, 500 µm).",
-        "par_zoom_max_frame_width_um": "Largest frame width when zooming in on a particle to acquire its spectra, so that the pixels stay small. Larger particles are not seen whole. Empty: the frame fits the whole particle.",
         "max_n_par_per_frame": "Maximum number of particles analysed in a frame, for a representative sampling.",
         "max_spectra_per_par": "Maximum number of spectra acquired on a particle, so that more particles are analysed.",
         "max_area_par": "Particles larger than this are ignored.",
@@ -1260,7 +1259,7 @@ def build_acq_specs() -> List[ParamSpec]:
         "size_stats_max_time_min": "Maximum duration of a measurement stopping at precision. Empty: no limit.",
         "grid_spot_spacing_um": "Distance between the spots of the acquisition grid.",
         "min_xsp_spots_distance_um": "Offset of the grid when it does not contain enough spots.",
-        "image_frame_width_um": "Width of the image frames. Empty = 10 × grid spot spacing.",
+        "image_frame_width_um": "Width of the image frames, limited to the max frame width for spectra. Empty = that limit (10 × grid spot spacing if there is none).",
         "randomize_frames": "Acquire the grid spots in random order.",
         "exclude_sample_margin": "Exclude the margin of the sample (e.g. when contaminated).",
     }
@@ -1818,6 +1817,7 @@ def acquisition_kwargs(values: Dict[str, Any], mode: str = "eds") -> Dict[str, A
         min_n_spectra=values["aacq.min_n_spectra"] if quantify else values["aacq.n_spectra"],
         max_n_spectra=values["aacq.max_n_spectra"] if quantify else values["aacq.n_spectra"],
         is_manual_navigation=values["aacq.is_manual_navigation"],
+        max_spot_frame_width_um=values["aacq.max_spot_frame_width_um"],
         auto_adjust_brightness_contrast=values["aacq.auto_adjust_brightness_contrast"],
         contrast=values["aacq.contrast"],
         brightness=values["aacq.brightness"],

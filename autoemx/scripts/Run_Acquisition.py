@@ -59,6 +59,9 @@ beam_energy = 15  # keV
 
 is_manual_navigation = False # Whether to manually navigate the microscope to the desired frame to analyse
 
+max_spot_frame_width_um = 25 # µm. Largest frame width of the frames in which spectra are acquired automatically
+                             # (particle zooms, grid frames), so that pixels stay small. None: no limit
+
 is_auto_substrate_detection = True # Whether to activate automated detection of substrate.
                                     # Only sample_substrate_type = 'Ctape' is currently supported for this option.
                                     # C tape must appear black on a brighter support stub, e.g. aluminum
@@ -122,7 +125,7 @@ powder_meas_cfg_kwargs = dict(
 bulk_meas_cfg_kwargs = dict(
     grid_spot_spacing_um = 100.0, # µm
     min_xsp_spots_distance_um = 5.0, # µm
-    image_frame_width_um = 50, # µm
+    image_frame_width_um = None, # µm. None: max_spot_frame_width_um (larger values are capped to it)
     randomize_frames = False,
     exclude_sample_margin = False
 )
@@ -149,6 +152,7 @@ comp_analyzer = batch_acquire_and_analyze(
     max_n_clusters=max_n_clusters,
     show_unused_comps_clust=show_unused_comps_clust,
     is_manual_navigation=is_manual_navigation,
+    max_spot_frame_width_um=max_spot_frame_width_um,
     is_auto_substrate_detection=is_auto_substrate_detection,
     auto_adjust_brightness_contrast=auto_adjust_brightness_contrast,
     contrast=contrast,

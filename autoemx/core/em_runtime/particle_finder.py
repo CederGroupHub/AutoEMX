@@ -515,8 +515,9 @@ class EM_Particle_Finder:
                 self._ledger = ledger
 
     def _cap_zoom_frame_width_mm(self, frame_width_mm):
-        """Limit particle zoom FOV(s) (mm) to powder_meas_cfg.par_zoom_max_frame_width_um, so pixels stay small."""
-        max_fw_um = self.powder_meas_cfg.par_zoom_max_frame_width_um
+        """Limit particle zoom FOV(s) (mm) to measurement_cfg.max_spot_frame_width_um, so pixels stay small."""
+        measurement_cfg = getattr(self.EM, "measurement_cfg", None)
+        max_fw_um = getattr(measurement_cfg, "max_spot_frame_width_um", None)
         if max_fw_um is None:
             return frame_width_mm
         return np.minimum(frame_width_mm, max_fw_um / 1000.0)

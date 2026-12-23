@@ -90,6 +90,7 @@ def batch_acquire_and_analyze(
     max_n_clusters: int = dflt.max_n_clusters,
     show_unused_comps_clust: bool = True,
     is_manual_navigation: bool = False,
+    max_spot_frame_width_um: Optional[float] = 25.0,
     is_auto_substrate_detection: bool = False,
     auto_adjust_brightness_contrast: bool = True,
     contrast: Optional[float] = None,
@@ -211,6 +212,11 @@ def batch_acquire_and_analyze(
     is_manual_navigation : bool, optional
         If True, navigation to sample positions is manual.
         Default is `False` (MeasurementConfig.is_manual_navigation).
+    max_spot_frame_width_um : float, optional
+        Largest frame width, in µm, of the frames in which spectra are acquired automatically: particle zooms
+        and grid frames (bulk image_frame_width_um is capped to it, and is this value if unset), so that the
+        pixels stay small. Frames chosen in manual navigation are not limited. None: no limit.
+        Default is `25.0` (MeasurementConfig.max_spot_frame_width_um).
     is_auto_substrate_detection : bool, optional
         If True, substrate elements are detected automatically.
         Implemented only for `'Ctape'` substrates.
@@ -373,6 +379,7 @@ def batch_acquire_and_analyze(
         working_distance_tolerance = working_distance_tolerance,
         beam_energy_keV=beam_energy,
         is_manual_navigation=is_manual_navigation,
+        max_spot_frame_width_um=max_spot_frame_width_um,
         max_acquisition_time=max_XSp_acquisition_time,
         target_acquisition_counts=target_Xsp_counts,
         min_n_spectra=min_n_spectra,

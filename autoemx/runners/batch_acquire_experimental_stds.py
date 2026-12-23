@@ -101,6 +101,7 @@ def batch_acquire_experimental_stds(
     verbose: bool = True,
     exp_std_dir: Optional[str] = None,
     is_manual_meas: bool = False,
+    max_spot_frame_width_um: Optional[float] = 25.0,
     dataset_metadata: Optional[Union[DatasetMetadata, Dict[str, Any]]] = None,
 ) -> List[Optional[EMXSp_Composition_Analyzer]]:
     """
@@ -227,6 +228,11 @@ def batch_acquire_experimental_stds(
         Default is `None`.
     is_manual_meas : bool, optional
         If True, all samples are measured in manual navigation mode unless overridden by 'is_manual_meas' in the sample dict. Default is False.
+    max_spot_frame_width_um : float, optional
+        Largest frame width, in µm, of the frames in which spectra are acquired automatically: particle zooms
+        and grid frames (bulk image_frame_width_um is capped to it, and is this value if unset), so that the
+        pixels stay small. Frames chosen in manual navigation are not limited. None: no limit.
+        Default is `25.0` (MeasurementConfig.max_spot_frame_width_um).
     dataset_metadata : DatasetMetadata or dict, optional
         Creators, license, description and identifiers recorded in the ledgers created, e.g.
         ``{'creators': [{'name': 'A. Smith', 'orcid': '0000-0002-1825-0097'}], 'license': 'CC-BY-4.0'}``.
@@ -307,6 +313,7 @@ def batch_acquire_experimental_stds(
             working_distance_tolerance = working_distance_tolerance,
             beam_energy_keV=beam_energy,
             is_manual_navigation=is_manual_meas,
+            max_spot_frame_width_um=max_spot_frame_width_um,
             max_acquisition_time=max_XSp_acquisition_time,
             target_acquisition_counts=target_Xsp_counts,
             min_n_spectra=min_n_spectra,
