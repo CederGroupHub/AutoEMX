@@ -431,6 +431,9 @@ class PowderMeasurementConfig(BaseModel):
         img_shift_tracking (bool): Whether to use image shift tracking during acquisition (Default = True).
         par_search_frame_width_um (float, optional): Frame width used when searching for particles, in um.
             Default: min(20*max_par_radius, 500 um)
+        par_zoom_max_frame_width_um (float, optional): Largest frame width, in um, when zooming in on a particle to
+            acquire its spot spectra (default: 25 um), so that the pixels stay small enough to place the spots.
+            Particles larger than this are not seen whole. None: the frame fits the whole particle.
         max_n_par_per_frame (int): Maximum number of particles analyzed in a single frame.
             Used to ensure spatial representation of the analyzed sample.
         max_spectra_per_par (int): Maximum number of spot X-ray spectra collected in a single particle.
@@ -472,6 +475,8 @@ class PowderMeasurementConfig(BaseModel):
     par_selection_mode: Literal['auto', 'manual', 'list'] = 'auto'
     img_shift_tracking: bool = True
     par_search_frame_width_um: Optional[float] = None
+    par_zoom_max_frame_width_um: Optional[float] = Field(25.0,
+        description="Largest frame width when zooming in on a particle to acquire spectra, in µm; None: no limit.")
     max_n_par_per_frame: int = 30
     max_spectra_per_par: int = 3
     max_area_par: float = Field(300.0, description="Maximum area of a particle to be measured, in µm².")
@@ -573,6 +578,8 @@ class PowderMeasurementConfig(BaseModel):
             raise ValueError("par_brightness_thresh must be in 0..255.")
         if not (0 <= self.par_xy_spots_thresh <= 255):
             raise ValueError("par_xy_spots_thresh must be in 0..255.")
+        if self.par_zoom_max_frame_width_um is not None and self.par_zoom_max_frame_width_um <= 0:
+            raise ValueError("par_zoom_max_frame_width_um must be positive (or None for no limit).")
         if self.par_search_frame_width_um is None:
             max_par_radius = np.sqrt(self.max_area_par / np.pi)  # in µm
             self.par_search_frame_width_um = min(20 * max_par_radius, 500.0)  # µm

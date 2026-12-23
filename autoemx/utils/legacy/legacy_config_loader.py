@@ -69,7 +69,10 @@ def load_legacy_configurations_from_json(
         raw_powder_cfg = raw_acq_payload.get(cnst.POWDER_MEASUREMENT_CFG_KEY)
     if isinstance(raw_powder_cfg, dict):
         try:
-            powder_cfg_obj = PowderMeasurementConfig.model_validate(raw_powder_cfg)
+            # Legacy measurements zoomed in on particles with no frame width limit
+            powder_cfg_obj = PowderMeasurementConfig.model_validate(
+                {"par_zoom_max_frame_width_um": None, **raw_powder_cfg}
+            )
         except Exception:
             powder_cfg_obj = None
 

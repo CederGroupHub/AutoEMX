@@ -1199,6 +1199,8 @@ def build_acq_specs() -> List[ParamSpec]:
             spec.kind, spec.choices = "multi", multi[spec.name]
         if spec.name == "par_search_frame_width_um":
             spec.placeholder = "auto"
+        if spec.name == "par_zoom_max_frame_width_um":
+            spec.placeholder = "no limit"
         if spec.name == "par_segmentation_model":
             spec.choice_labels = {m: segmentation_model_label(m) for m in spec.choices}
     bulk = _model_specs("abulk", BulkMeasurementConfig)
@@ -1210,6 +1212,7 @@ def build_acq_specs() -> List[ParamSpec]:
         "par_selection_mode": ("particle selection mode", ""),
         "img_shift_tracking": ("image drift tracking", ""),
         "par_search_frame_width_um": ("particle search frame width", "µm"),
+        "par_zoom_max_frame_width_um": ("max particle zoom frame width", "µm"),
         "max_n_par_per_frame": ("max particles per frame", ""),
         "max_spectra_per_par": ("max spectra per particle", ""),
         "max_area_par": ("max particle area", "µm²"),
@@ -1236,6 +1239,7 @@ def build_acq_specs() -> List[ParamSpec]:
         "par_selection_mode": "auto: frames are scanned and particles detected automatically; manual: a window asks you to centre each particle.",
         "img_shift_tracking": "Track and correct the image drift while acquiring spectra on a particle.",
         "par_search_frame_width_um": "Width of the frames in which particles are searched. Empty = min(20 × max particle radius, 500 µm).",
+        "par_zoom_max_frame_width_um": "Largest frame width when zooming in on a particle to acquire its spectra, so that the pixels stay small. Larger particles are not seen whole. Empty: the frame fits the whole particle.",
         "max_n_par_per_frame": "Maximum number of particles analysed in a frame, for a representative sampling.",
         "max_spectra_per_par": "Maximum number of spectra acquired on a particle, so that more particles are analysed.",
         "max_area_par": "Particles larger than this are ignored.",

@@ -514,11 +514,18 @@ class EM_Particle_Finder:
             if ledger is not None:
                 self._ledger = ledger
 
+    def _cap_zoom_frame_width_mm(self, frame_width_mm):
+        """Limit particle zoom FOV(s) (mm) to powder_meas_cfg.par_zoom_max_frame_width_um, so pixels stay small."""
+        max_fw_um = self.powder_meas_cfg.par_zoom_max_frame_width_um
+        if max_fw_um is None:
+            return frame_width_mm
+        return np.minimum(frame_width_mm, max_fw_um / 1000.0)
+
     def _default_particle_frame_width_mm(self) -> float:
         """Zoom FOV (mm) when particle size is unknown (coordinate list mode)."""
         max_radius_um = float(np.sqrt(self.powder_meas_cfg.max_area_par / np.pi))
         fw_um = max_radius_um * 2.0 * 1.8 + 10.0
-        return float(fw_um / 1000.0)
+        return float(self._cap_zoom_frame_width_mm(fw_um / 1000.0))
 
     def _frame_width_mm_for_particle(self, particle: ParticleInfo) -> float:
         """Zoom FOV (mm) from an existing ParticleInfo size when available."""
@@ -529,7 +536,7 @@ class EM_Particle_Finder:
         else:
             return self._default_particle_frame_width_mm()
         fw_um = eq_d_um * 1.8 + 10.0
-        return float(fw_um / 1000.0)
+        return float(self._cap_zoom_frame_width_mm(fw_um / 1000.0))
 
     def _go_to_listed_particle(
         self,
@@ -1034,6 +1041,7 @@ class EM_Particle_Finder:
         par_pos_abs_mm = self.EM.convert_pixel_pos_to_mm(par_pos_pixels)
         # Convert the frame width to mm
         par_fw_mm = (np.array(par_fw_pixels) * self.EM.pixel_size_um + 2 * fw_margin_um) * 10**-3
+        par_fw_mm = self._cap_zoom_frame_width_mm(par_fw_mm)
         
         # Store particle information
         self.par_pos_abs_mm = par_pos_abs_mm

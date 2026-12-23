@@ -198,6 +198,21 @@ class SampleLedger(BaseModel):
             quantifications.append(quant_config)
         return {**data, "quantifications": quantifications}
 
+    @model_validator(mode="before")
+    @classmethod
+    def fill_legacy_zoom_frame_width(cls, data: Any) -> Any:
+        """Legacy compatibility: ledgers saved before par_zoom_max_frame_width_um existed zoomed in on particles with
+        no frame width limit, so they get None rather than the default of new measurements."""
+        if not isinstance(data, dict) or not isinstance(data.get("configs"), dict):
+            return data
+        measurement_cfg = data["configs"].get("measurement_cfg")
+        powder_meas_cfg = measurement_cfg.get("powder_meas_cfg") if isinstance(measurement_cfg, dict) else None
+        if not isinstance(powder_meas_cfg, dict) or "par_zoom_max_frame_width_um" in powder_meas_cfg:
+            return data
+        powder_meas_cfg = {**powder_meas_cfg, "par_zoom_max_frame_width_um": None}
+        configs = {**data["configs"], "measurement_cfg": {**measurement_cfg, "powder_meas_cfg": powder_meas_cfg}}
+        return {**data, "configs": configs}
+
     @field_validator("sample_path")
     @classmethod
     def validate_sample_path(cls, v: Optional[str]) -> Optional[str]:
